@@ -20,4 +20,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "CaminApp"
-include ':app'
+include ':frontend-android-app'
+
