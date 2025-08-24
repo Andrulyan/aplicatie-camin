@@ -1,0 +1,74 @@
+-- V4__finalize_rooms_schema.sql (MySQL 8+, idempotent, ASCII-safe)
+
+SET @db := DATABASE();
+
+-- 0) Normalize data tables (helps future joins, not related to INFORMATION_SCHEMA)
+SET @has := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE BINARY TABLE_SCHEMA = BINARY DATABASE() AND TABLE_NAME='rooms');
+SET @ddl := IF(@has=1,'ALTER TABLE rooms CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci','SELECT 1');
+PREPARE v4_s0a FROM @ddl; EXECUTE v4_s0a; DEALLOCATE PREPARE v4_s0a;
+
+SET @has := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE BINARY TABLE_SCHEMA = BINARY DATABASE() AND TABLE_NAME='dorms');
+SET @ddl := IF(@has=1,'ALTER TABLE dorms CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci','SELECT 1');
+PREPARE v4_s0b FROM @ddl; EXECUTE v4_s0b; DEALLOCATE PREPARE v4_s0b;
+
+-- 1) Clamp data into valid bounds
+UPDATE rooms
+SET beds_occupied = GREATEST(0, LEAST(beds_occupied, COALESCE(capacity,0)))
+WHERE beds_occupied IS NOT NULL;
+
+-- 2) Make dorm_id NOT NULL only if there are no NULL rows
+SET @nulls := (SELECT COUNT(*) FROM rooms WHERE dorm_id IS NULL);
+SET @ddl := IF(@nulls=0, 'ALTER TABLE rooms MODIFY COLUMN dorm_id BIGINT NOT NULL', 'SELECT 1');
+PREPARE v4_s1 FROM @ddl; EXECUTE v4_s1; DEALLOCATE PREPARE v4_s1;
+
+-- 3) CHECK constraints (add if missing)
+SET @ck := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+            WHERE BINARY TABLE_SCHEMA = BINARY DATABASE() AND TABLE_NAME='rooms' AND CONSTRAINT_NAME='chk_rooms_beds_bounds');
+SET @ddl := IF(@ck=0,
+  'ALTER TABLE rooms ADD CONSTRAINT chk_rooms_beds_bounds CHECK (beds_occupied >= 0 AND beds_occupied <= capacity)',
+  'SELECT 1');
+PREPARE v4_s2 FROM @ddl; EXECUTE v4_s2; DEALLOCATE PREPARE v4_s2;
+
+SET @ck := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+            WHERE BINARY TABLE_SCHEMA = BINARY DATABASE() AND TABLE_NAME='rooms' AND CONSTRAINT_NAME='chk_rooms_type');
+SET @ddl := IF(@ck=0,
+  'ALTER TABLE rooms ADD CONSTRAINT chk_rooms_type CHECK (type IN (''DOUBLE'',''QUAD'') OR type IS NULL)',
+  'SELECT 1');
+PREPARE v4_s3 FROM @ddl; EXECUTE v4_s3; DEALLOCATE PREPARE v4_s3;
+
+-- 4) UNIQUE (dorm_id, number)
+SET @uk := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+            WHERE BINARY TABLE_SCHEMA = BINARY DATABASE() AND TABLE_NAME='rooms' AND CONSTRAINT_NAME='uk_rooms_dorm_number');
+SET @ddl := IF(@uk=0,
+  'ALTER TABLE rooms ADD CONSTRAINT uk_rooms_dorm_number UNIQUE (dorm_id, number)',
+  'SELECT 1');
+PREPARE v4_s4 FROM @ddl; EXECUTE v4_s4; DEALLOCATE PREPARE v4_s4;
+
+-- 5) FK to dorms
+SET @fk := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS
+            WHERE BINARY CONSTRAINT_SCHEMA = BINARY DATABASE() AND CONSTRAINT_NAME='fk_rooms_dorm');
+SET @ddl := IF(@fk=0,
+  'ALTER TABLE rooms ADD CONSTRAINT fk_rooms_dorm FOREIGN KEY (dorm_id) REFERENCES dorms(id) ON DELETE RESTRICT',
+  'SELECT 1');
+PREPARE v4_s5 FROM @ddl; EXECUTE v4_s5; DEALLOCATE PREPARE v4_s5;
+
+-- 6) Indexes (add if missing)
+SET @ix := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE BINARY TABLE_SCHEMA = BINARY DATABASE() AND TABLE_NAME='rooms' AND INDEX_NAME='idx_rooms_dorm_id');
+SET @ddl := IF(@ix=0,'CREATE INDEX idx_rooms_dorm_id ON rooms(dorm_id)','SELECT 1');
+PREPARE v4_s6 FROM @ddl; EXECUTE v4_s6; DEALLOCATE PREPARE v4_s6;
+
+SET @ix := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE BINARY TABLE_SCHEMA = BINARY DATABASE() AND TABLE_NAME='rooms' AND INDEX_NAME='idx_rooms_floor');
+SET @ddl := IF(@ix=0,'CREATE INDEX idx_rooms_floor ON rooms(floor)','SELECT 1');
+PREPARE v4_s7 FROM @ddl; EXECUTE v4_s7; DEALLOCATE PREPARE v4_s7;
+
+SET @ix := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE BINARY TABLE_SCHEMA = BINARY DATABASE() AND TABLE_NAME='rooms' AND INDEX_NAME='idx_rooms_type');
+SET @ddl := IF(@ix=0,'CREATE INDEX idx_rooms_type ON rooms(type)','SELECT 1');
+PREPARE v4_s8 FROM @ddl; EXECUTE v4_s8; DEALLOCATE PREPARE v4_s8;
+
+SET @ix := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE BINARY TABLE_SCHEMA = BINARY DATABASE() AND TABLE_NAME='rooms' AND INDEX_NAME='idx_rooms_active');
+SET @ddl := IF(@ix=0,'CREATE INDEX idx_rooms_active ON rooms(active)','SELECT 1');
+PREPARE v4_s9 FROM @ddl; EXECUTE v4_s9; DEALLOCATE PREPARE v4_s9;
+
+SET @ix := (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE BINARY TABLE_SCHEMA = BINARY DATABASE() AND TABLE_NAME='rooms' AND INDEX_NAME='idx_rooms_monthly_rent');
+SET @ddl := IF(@ix=0,'CREATE INDEX idx_rooms_monthly_rent ON rooms(monthly_rent)','SELECT 1');
+PREPARE v4_s10 FROM @ddl; EXECUTE v4_s10; DEALLOCATE PREPARE v4_s10;

@@ -1,3 +1,105 @@
 <resources>
     <string name="app_name">CaminApp</string>
+    
+    <!-- Status Messages -->
+    <string name="app_starting">App is starting...</string>
+    <string name="initializing_retrofit">Initializing Retrofit...</string>
+    <string name="retrofit_success">Retrofit initialized successfully!</string>
+    <string name="testing_backend">Testing backend connection...</string>
+    <string name="backend_working">BACKEND IS WORKING!</string>
+    <string name="loading_rooms">Loading rooms...</string>
+    <string name="rooms_loaded_success">SUCCESS: Loaded %d rooms from backend!</string>
+    
+    <!-- Error Messages -->
+    <string name="error_retrofit_init">ERROR initializing Retrofit!</string>
+    <string name="error_no_internet">No internet connection!</string>
+    <string name="error_backend_connection">Backend connection error!</string>
+    <string name="error_loading_rooms">Error loading rooms!</string>
+    <string name="error_empty_response">Empty response (null)</string>
+    <string name="error_json_parsing">JSON PARSING ERROR</string>
+    <string name="error_connection">Connection error</string>
+    <string name="error_unknown">Unknown error</string>
+    
+    <!-- Connection Info -->
+    <string name="connection_internet">Internet connection: %s</string>
+    <string name="connection_wifi">WiFi</string>
+    <string name="connection_mobile">Mobile</string>
+    <string name="connection_none">None</string>
+    
+    <!-- Debug Info -->
+    <string name="debug_info">DEBUG INFO:</string>
+    <string name="debug_android_version">Android Version: %s</string>
+    <string name="debug_sdk_level">SDK Level: %d</string>
+    <string name="debug_backend_url">Backend URL: %s</string>
+    <string name="debug_package">Package: %s</string>
+    <string name="debug_build_type">Build Type: %s</string>
+    <string name="debug_device">Device: %s %s</string>
+    <string name="debug_hardware">Hardware: %s</string>
+    <string name="debug_product">Product: %s</string>
+    
+    <!-- Room Info -->
+    <string name="rooms_available">AVAILABLE ROOMS (%d):</string>
+    <string name="room_number">Room Number: %s</string>
+    <string name="room_building">Building: %s</string>
+    <string name="room_floor">Floor: %s</string>
+    <string name="room_capacity">Capacity: %s</string>
+    <string name="room_type">Type: %s</string>
+    <string name="room_available">Available: %s</string>
+    <string name="room_price">Price: %s</string>
+    <string name="room_description">Description: %s</string>
+    <string name="value_null">NULL</string>
+    <string name="value_yes">YES</string>
+    <string name="value_no">NO</string>
+    
+    <!-- Instructions -->
+    <string name="instructions_no_internet">To test the app:\n• Check WiFi or mobile data\n• Make sure backend is running\n• Try again after connection</string>
+    <string name="instructions_backend_error">Check:\n• Backend running on PC?\n• Port 8080 open?\n• Firewall allows connections?\n• Endpoint /api/test exists?</string>
+    <string name="instructions_no_rooms">To add rooms:\n• Use Postman\n• POST %s\n• Or add directly from backend</string>
+    
+    <!-- Next Steps -->
+    <string name="next_step">NEXT STEP:</string>
+    <string name="implement_add_rooms">Let\'s implement room addition screen!</string>
+    
+    <!-- Backend Messages -->
+    <string name="backend_response_empty">Backend responds but returns no data!</string>
+    <string name="backend_error_reading">Error reading backend response!</string>
+    <string name="backend_status">Backend: %s</string>
+    <string name="call_created_success">Call object created successfully!</string>
+    <string name="creating_call_error">ERROR creating call!</string>
+    <string name="creating_rooms_call_error">ERROR creating call for rooms!</string>
+    
+    <!-- Room Messages -->
+    <string name="no_rooms_database">NO ROOMS IN DATABASE</string>
+    <string name="rooms_list_null">ERROR: Rooms list is null!</string>
+    
+    <!-- Response Messages -->
+    <string name="response_code">Response code: %d</string>
+    <string name="endpoint_label">Endpoint: %s</string>
+    <string name="full_url_label">Full URL: %s</string>
+    <string name="response_received">Response received:</string>
+    <string name="headers_received">Headers received: %s</string>
+    <string name="content_type">Content-Type: %s</string>
+    <string name="content_length">Content-Length: %s</string>
+    <string name="server_header">Server: %s</string>
+    <string name="date_header">Date: %s</string>
+    
+    <!-- Check Messages -->
+    <string name="check_suggestions">Check:</string>
+    <string name="check_backend_running">• Backend running?</string>
+    <string name="check_endpoint_exists">• Endpoint exists?</string>
+    <string name="check_returns_json">• Returns valid JSON?</string>
+    <string name="check_pc_phone_network">• PC and phone on same WiFi network?</string>
+    <string name="check_pc_ip_correct">• PC IP address correct?</string>
+    <string name="check_backend_running_pc">• Backend running on PC?</string>
+    
+    <!-- Technical Details -->
+    <string name="technical_details">Technical details:</string>
+    <string name="error_type">Error type: %s</string>
+    <string name="full_message">Full message: %s</string>
+    <string name="stack_trace">Stack trace: %s</string>
+    
+    <!-- JSON Status -->
+    <string name="json_valid">JSON valid ✓</string>
+    <string name="json_invalid">❌ Response is not valid JSON - %s</string>
+    <string name="json_status">JSON Status: %s</string>
 </resources>

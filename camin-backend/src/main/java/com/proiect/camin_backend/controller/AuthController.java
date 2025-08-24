@@ -1,0 +1,58 @@
+package com.proiect.camin_backend.controller;
+
+import com.proiect.camin_backend.dto.*;
+import com.proiect.camin_backend.service.AuthService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+public class AuthController {
+
+    private final AuthService auth;
+
+    public AuthController(AuthService auth) { this.auth = auth; }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/register") // protect this with ADMIN-only later
+    public ResponseEntity<Void> register(@RequestBody @Valid RegisterRequest req) {
+        auth.register(req, true);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(@RequestBody @Valid LoginRequest req) {
+        return ResponseEntity.ok(auth.login(req));
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refresh(@RequestBody @Valid RefreshRequest req) {
+        return ResponseEntity.ok(auth.refresh(req));
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','STUDENT')")
+    @PostMapping("/change-password")
+    public ResponseEntity<Void> changePassword(@AuthenticationPrincipal UserDetails ud,
+                                               @RequestBody @Valid ChangePasswordRequest req) {
+        auth.changePassword(ud.getUsername(), req);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','STUDENT')")
+    @GetMapping("/me")
+    public ResponseEntity<UserProfileDto> me(@AuthenticationPrincipal UserDetails ud) {
+        return ResponseEntity.ok(auth.me(ud.getUsername()));
+    }
+
+//    @GetMapping("/me")
+//    @PreAuthorize("isAuthenticated()")  // TEMP — dupa ce verifici, revii la roluri
+//    public ResponseEntity<UserProfileDto> me(@AuthenticationPrincipal UserDetails ud) {
+//        if (ud == null) { return ResponseEntity.status(401).build(); } // protectie anti-NPE => evita 500
+//        return ResponseEntity.ok(auth.me(ud.getUsername()));
+//    }
+
+}

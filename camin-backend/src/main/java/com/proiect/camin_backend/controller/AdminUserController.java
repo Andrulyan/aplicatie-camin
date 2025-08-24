@@ -1,0 +1,70 @@
+package com.proiect.camin_backend.controller;
+
+import com.proiect.camin_backend.dto.*;
+import com.proiect.camin_backend.service.AdminUserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+@RestController
+@RequestMapping("/api/v1/admin/users")
+@RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN')")
+public class AdminUserController {
+
+    private final AdminUserService service;
+
+    @GetMapping
+    public Page<UserListItemDto> list(@RequestParam(defaultValue="0") int page,
+                                      @RequestParam(defaultValue="20") int size,
+                                      @RequestParam(required=false) String search) {
+        return service.list(search, page, size);
+    }
+
+    @PostMapping("/{id}/reset-password")
+    public ResetPasswordResponse reset(@PathVariable Long id) {
+        return service.resetPassword(id);
+    }
+
+    // deja aveai PATCH /{id}/role; il pastram:
+    @PatchMapping("/{id}/role")
+    public void role(@PathVariable Long id, @RequestBody RoleUpdateRequest req) {
+        service.updateRole(id, req.getRole());
+    }
+
+    // alias-uri prietenoase:
+    @PostMapping("/{id}/promote")
+    public void promote(@PathVariable Long id) {
+        service.updateRole(id, "ADMIN");
+    }
+
+    @PostMapping("/{id}/demote")
+    public void demote(@PathVariable Long id) {
+        service.updateRole(id, "STUDENT");
+    }
+
+    // EXPORT CSV
+    @GetMapping(value="/export.csv", produces="text/csv")
+    public void exportCsv(HttpServletResponse response,
+                          @RequestParam(required=false) String search,
+                          @RequestParam(required=false) String role,
+                          @RequestParam(required=false) String studyLevel,
+                          @RequestParam(required=false) String fundingType) throws IOException {
+
+        String ts = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmm"));
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("text/csv; charset=UTF-8");
+        response.setHeader("Content-Disposition", "attachment; filename=\"users-export-"+ts+".csv\"");
+
+        // BOM pt. Excel (opțional, util)
+        response.getOutputStream().write(new byte[]{(byte)0xEF,(byte)0xBB,(byte)0xBF});
+
+        service.exportCsv(response.getOutputStream(), search, role, studyLevel, fundingType);
+    }
+}

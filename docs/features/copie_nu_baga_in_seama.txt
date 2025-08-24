@@ -1,0 +1,320 @@
+FEATURE: Inventar Cămine & Camere (Dorm/Room)
+
+Scop: Introducere entitate `Dorm` și remodelare `Room` pentru inventar corect, filtre și agregate, cu import CSV și ocupare/eliberare temporară. Respectă convențiile: JSON camelCase, DB snake_case, API `/api/v1`, JWT (Bearer), erori JSON standardizate.
+
+(A) Data layer (entities, DTOs, DB schema migrations)
+
+1) Entități noi/actualizate
+- Dorm
+  - JSON: { id, name, address, genderPolicy, active, totalRooms, totalBeds, bedsOccupied, availableBeds, createdAt, updatedAt }
+  - DB: dorms
+    - id BIGSERIAL PK
+    - name VARCHAR(150) NOT NULL UNIQUE
+    - address VARCHAR(255) NULL
+    - gender_policy VARCHAR(10) NULL CHECK (gender_policy IN ('MALE','FEMALE'))
+    - active BOOLEAN NOT NULL DEFAULT TRUE
+    - total_rooms INT NOT NULL DEFAULT 0
+    - total_beds INT NOT NULL DEFAULT 0
+    - beds_occupied INT NOT NULL DEFAULT 0 CHECK (beds_occupied >= 0)
+    - created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+    - updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+    - Indexe: (active), (gender_policy), (name UNIQUE)
+  - computed: available_beds = total_beds - beds_occupied (nu se stochează în DB; expus în JSON ca availableBeds)
+
+- Room (migrată să aparțină de Dorm)
+  - JSON: { id, dormId, number, floor, type, capacity, bedsOccupied, genderPolicy, active, createdAt, updatedAt, availableBeds }
+  - DB: rooms (există; se migrează)
+    - id BIGSERIAL PK
+    - dorm_id BIGINT NOT NULL REFERENCES dorms(id) ON DELETE RESTRICT
+    - number VARCHAR(50) NOT NULL
+    - floor INT NULL
+    - type VARCHAR(20) NULL CHECK (type IN ('DOUBLE','QUAD'))
+    - capacity INT NOT NULL CHECK (capacity >= 0)
+    - beds_occupied INT NOT NULL DEFAULT 0 CHECK (beds_occupied >= 0 AND beds_occupied <= capacity)
+    - gender_policy VARCHAR(10) NULL CHECK (gender_policy IN ('MALE','FEMALE'))
+    - active BOOLEAN NOT NULL DEFAULT TRUE
+    - created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+    - updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+    - Constrângeri/Indexe:
+      - UNIQUE (dorm_id, number)
+      - INDEX (dorm_id), (floor), (type), (active)
+      - CHECK(beds_occupied <= capacity)
+  - computed: available_beds = capacity - beds_occupied
+
+2) Migrarea DB (migrations)
+- V2__create_dorms.sql: creare tabel `dorms`.
+- V3__migrate_rooms_add_dorm_fk.sql:
+  - Adaugă `dorm_id` (temporar NULL, apoi populate).
+  - Rename coloane dacă e necesar:
+    - room_number -> number
+    - occupied_slots -> beds_occupied
+    - adaugă created_at, updated_at (default now()) dacă lipsesc.
+    - păstrează coloane existente nefolosite în noul feature (ex: monthly_rent, has_bathroom, has_kitchen, description) ca opționale; nu intră în fluxurile noi.
+  - Populare `dorm_id`: dacă există `building` în `rooms`, creează/atașează un `dorm` cu name=building (address NULL) și mută valoarea în `dorm_id`.
+  - Adaugă constrângeri UNIQUE (dorm_id, number) și CHECK-uri.
+  - Șterge coloana veche `building` după migrare.
+- V4__recalc_dorm_aggregates.sql: rulează agregate inițiale:
+  - total_rooms = COUNT(*)
+  - total_beds = SUM(capacity)
+  - beds_occupied = SUM(beds_occupied)
+
+3) DTO-uri
+- DormDto: id, name, address, genderPolicy, active, totalRooms, totalBeds, bedsOccupied, availableBeds, createdAt, updatedAt
+- DormCreateRequest: name, address?, genderPolicy?, active?
+- DormUpdateRequest: name?, address?, genderPolicy?, active?
+- RoomDto: id, dormId, number, floor, type, capacity, bedsOccupied, availableBeds, genderPolicy?, active, createdAt, updatedAt
+- RoomCreateRequest: dormId, number, floor?, type?, capacity, bedsOccupied?, genderPolicy?, active?
+- RoomUpdateRequest: number?, floor?, type?, capacity?, bedsOccupied?, genderPolicy?, active?
+- RoomFilter: dormId?, type?, floor?, availableOnly? (bool)
+
+(B) Backend API (controllers, services, repos, validation, security)
+
+1) Conventii
+- Base path: /api/v1
+- Swagger tags:
+  - dorm-controller
+  - room-controller
+  - admin-import-controller
+- Auth: JWT (Bearer)
+  - GET-urile cer autentificare: roles STUDENT sau ADMIN
+  - ADMIN are drepturi pentru CRUD + import + patch occupy/free
+
+2) Endpoints Dorms (tag: dorm-controller)
+- GET /api/v1/dorms
+  - query: active?, genderPolicy?
+  - răspuns: List<DormDto> (include availableBeds)
+  - securitate: hasAnyRole('STUDENT','ADMIN')
+- GET /api/v1/dorms/{id}
+  - răspuns: DormDto
+  - securitate: hasAnyRole('STUDENT','ADMIN')
+- POST /api/v1/dorms
+  - body: DormCreateRequest
+  - răspuns: DormDto
+  - securitate: hasRole('ADMIN')
+  - validări: name non-empty, unique
+- PUT /api/v1/dorms/{id}
+  - body: DormUpdateRequest
+  - răspuns: DormDto
+  - securitate: hasRole('ADMIN')
+- DELETE /api/v1/dorms/{id}
+  - securitate: hasRole('ADMIN'); refuză dacă există rooms asociate (409)
+
+3) Endpoints Rooms (tag: room-controller)
+- GET /api/v1/rooms
+  - query (toate opționale): dormId, type, floor, availableOnly
+  - răspuns: List<RoomDto>
+  - securitate: hasAnyRole('STUDENT','ADMIN')
+- GET /api/v1/rooms/{id}
+  - răspuns: RoomDto
+  - securitate: hasAnyRole('STUDENT','ADMIN')
+- POST /api/v1/rooms
+  - body: RoomCreateRequest
+  - răspuns: RoomDto
+  - securitate: hasRole('ADMIN')
+  - validări: capacity >= 0; bedsOccupied default 0; genderPolicy conform CHECK
+- PUT /api/v1/rooms/{id}
+  - body: RoomUpdateRequest
+  - răspuns: RoomDto
+  - securitate: hasRole('ADMIN')
+  - regulă de integritate: dacă capacity scade sub bedsOccupied, setează bedsOccupied = capacity (min(...))
+- DELETE /api/v1/rooms/{id}
+  - securitate: hasRole('ADMIN')
+- PATCH /api/v1/rooms/{id}/occupy
+  - query: count (default 1, >=1)
+  - efect: increment bedsOccupied cu min(count, capacity - bedsOccupied)
+  - răspuns: RoomDto
+  - securitate: hasRole('ADMIN')
+- PATCH /api/v1/rooms/{id}/free
+  - query: count (default 1, >=1)
+  - efect: decrement bedsOccupied cu min(count, bedsOccupied)
+  - răspuns: RoomDto
+  - securitate: hasRole('ADMIN')
+
+4) Endpoints Import CSV Camere (tag: admin-import-controller)
+- POST /api/v1/admin/import/rooms (multipart/form-data; file=CSV)
+  - CSV header recomandat: dormName, address?, dormGenderPolicy?, roomNumber, floor?, type?, capacity, bedsOccupied?, roomGenderPolicy?, active?
+  - comportament: pentru fiecare linie
+    - găsește sau creează dorm după dormName (+address/genderPolicy dacă e nou)
+    - creează sau upsert room (cheie unică (dorm, roomNumber))
+    - aplică regulile de integritate (bedsOccupied ≤ capacity)
+  - recalc agregate Dorm la final (per dorm afectat)
+  - răspuns: ImportSummary { created, updated?, skipped, errors[] }
+  - securitate: hasRole('ADMIN')
+
+5) Repositories
+- DormRepository:
+  - findAllByActiveAndGenderPolicy(Optional params)
+  - agregate pe rooms (sum, count) via query sau folosind RoomRepository
+- RoomRepository:
+  - findByDormId
+  - findByDormIdAndType
+  - findByDormIdAndFloor
+  - findAvailableByFilters(dormId?, type?, floor?) => occupied < capacity AND active = true
+
+6) Services
+- DormService:
+  - CRUD + recalcAggregates(dormId): total_rooms, total_beds, beds_occupied
+  - recalcGlobal() (opțional; pentru mentenanță)
+- RoomService:
+  - CRUD + filtre
+  - adjustOccupancy(roomId, delta): aplică regulile occupy/free
+  - onRoomChanged(room): recalcAggregates(room.dormId) (în tranzacție)
+- AdminImportService (extensie existentă):
+  - importRooms(inputStream): parse CSV, upsert, colectează erori, recalc pe dorm afectate
+
+7) Validări & Erori
+- Validări:
+  - Dorm.name obligatoriu, unic
+  - capacity >= 0
+  - bedsOccupied implicit 0; la create ≤ capacity; la update taie la min(bedsOccupied, capacity)
+  - genderPolicy/type valori permise
+  - la DELETE dorm: dacă are rooms -> 409 Conflict
+- Erori JSON standard:
+  - { timestamp, status, error, message, path, validationErrors? }
+- Status codes:
+  - 200/201 pentru succes
+  - 400 pentru input invalid
+  - 401/403 pentru auth/permisiuni
+  - 404 dacă nu există
+  - 409 pentru conflicte (ex: unique, delete dorm cu camere)
+
+8) Securitate
+- PreAuthorize:
+  - GET rooms/dorms: hasAnyRole('STUDENT','ADMIN')
+  - Admin CRUD + import + patch occupy/free: hasRole('ADMIN')
+- OpenAPI:
+  - @SecurityRequirement(name="bearerAuth") la nivel controller
+  - @Tag(name="dorm-controller" | "room-controller" | "admin-import-controller")
+
+(C) Android app (Java: ecrane, ViewModels, Retrofit APIs, adapters, state & errors)
+
+1) Modele
+- Dorm (nou): id, name, address, genderPolicy, active, totalRooms, totalBeds, bedsOccupied, availableBeds, createdAt, updatedAt
+- Room (actualizat): id, dormId, number, floor, type, capacity, bedsOccupied, availableBeds, genderPolicy, active, createdAt, updatedAt
+  - Deprecare `building` (migrare UI către `dormName` afisat; primit din asociere Dorm dacă endpointul îl include separat)
+
+2) Retrofit
+- Base path: asigură `Constants.BASE_URL` să includă trailing slash; endpoint-uri `/api/v1/...`
+- Interceptor Authorization (Bearer <token>) pentru toate requesturile (adaugă în `OkHttpClient`)
+- Interfețe:
+  - GET `/api/v1/dorms` -> List<Dorm>
+  - GET `/api/v1/rooms` cu @Query dormId, type, floor, availableOnly -> List<Room>
+  - Admin:
+    - POST `/api/v1/rooms`
+    - PUT `/api/v1/rooms/{id}`
+    - DELETE `/api/v1/rooms/{id}`
+    - PATCH `/api/v1/rooms/{id}/occupy?count=1`
+    - PATCH `/api/v1/rooms/{id}/free?count=1`
+    - POST multipart `/api/v1/admin/import/rooms` (upload CSV)
+- Timeouts/retry: păstrează 30s; retry cu backoff simplu (opțional)
+
+3) Ecrane
+- DormsListActivity/Fragment:
+  - listă dormuri, afisează `availableBeds`; filtrare după genderPolicy/active
+  - click -> RoomsList pentru dorm selectat
+- RoomsListActivity/Fragment:
+  - filtre: type, floor, availableOnly
+  - listă cu number, capacity, availableBeds, type
+- RoomDetailsActivity/Fragment:
+  - detalii cameră; butoane admin (dacă user are rol ADMIN) pentru occupy/free
+- AdminImportActivity:
+  - upload CSV, afișează rezumat ImportSummary
+
+4) ViewModels / State
+- DormsViewModel: state { isLoading, error, list }, metode: loadDorms(filters)
+- RoomsViewModel: state { isLoading, error, list, filters }, metode: loadRooms(filters), occupy(id,count), free(id,count)
+- AdminImportViewModel: state { isUploading, error, summary }, metode: uploadCsv(uri)
+- Tratează erori: mapare erori JSON standard la mesaje UI; retry
+
+5) Adapters
+- RecyclerView adapters pentru dormuri și camere; DiffUtil
+
+(D) Algoritmi / Flows (pas-cu-pas)
+
+1) Create/Update Room
+- validate capacity >= 0
+- if request.bedsOccupied absent -> default 0
+- if request.bedsOccupied > capacity -> set bedsOccupied = capacity
+- save room (în tranzacție)
+- recalcAggregates(dormId)
+
+2) Update Room capacity
+- if newCapacity < current bedsOccupied -> set bedsOccupied = newCapacity
+- save; recalcAggregates(dormId)
+
+3) Occupy flow
+- input count >= 1 (default 1)
+- delta = min(count, capacity - bedsOccupied)
+- bedsOccupied += delta
+- save; recalcAggregates(dormId)
+- răspuns RoomDto actualizat
+
+4) Free flow
+- input count >= 1 (default 1)
+- delta = min(count, bedsOccupied)
+- bedsOccupied -= delta
+- save; recalcAggregates(dormId)
+
+5) Import CSV camere
+- parse CSV (header obligatoriu)
+- pentru fiecare rând:
+  - dorm = findByName(dormName) or create(name,address?,genderPolicy?)
+  - roomKey = (dorm.id, roomNumber)
+  - dacă există -> update (capacity, floor, type, genderPolicy, active, bedsOccupied cu tăiere la min)
+  - altfel -> create
+  - colectează erori per rând
+- la final recalcAggregates pentru dormurile afectate
+- întoarce ImportSummary { created, updated, skipped, errors[] }
+
+6) List rooms cu filtre
+- predicate:
+  - if dormId -> WHERE dorm_id=?
+  - if type -> AND type=?
+  - if floor -> AND floor=?
+  - if availableOnly -> AND beds_occupied < capacity AND active=TRUE
+- order implicit: number ASC
+
+(E) Phasing
+
+- Faza 1 (Backend, DB)
+  - Migrations V2..V4
+  - Entități + Repo + Service + Controllers noi sub `/api/v1`
+  - Validări + erori standard
+  - Swagger tags + securitate
+- Faza 2 (Android)
+  - Modele + Retrofit + ecrane listă dormuri/camere + filtre + erori
+  - Token interceptor
+- Faza 3 (Admin)
+  - Import CSV camere (UI/Retrofit)
+  - Butoane occupy/free în UI admin
+- Faza 4 (Stabilizare)
+  - Optimizări, indexe, QA, documentare
+
+Observații securitate & performanță
+- Securitate:
+  - Verifică roluri pe endpoint-uri; log de audit pentru import
+  - Rate limiting pentru import și patch occupy/free
+- Performanță:
+  - Indexe pe `rooms(dorm_id, floor, type, active)` pentru filtre
+  - Batch recalc agregate după import
+  - Evită N+1: dacă se expune numele dormului în RoomDto, prefer join select (DTO projection)
+- Consistență:
+  - Toate operațiile care modifică rooms/dorms în tranzacții
+  - Recalc agregate în aceeași tranzacție sau prin domain events sincron
+
+Decizii finale (TODO închis):
+- Enumerări:
+  - genderPolicy: MALE, FEMALE (fără MIXED)
+  - type: DOUBLE, QUAD (fără SINGLE, TRIPLE, OTHER)
+- RoomDto include și dormName (read-only) pentru UX în liste.
+- Câmpuri adiționale:
+  - Room: monthlyRent (obligatoriu), hasBathroom, hasKitchen
+  - Dorm: hasSharedKitchen (comună, ex. P22)
+- Liste/DTO:
+  - În listele de camere păstrăm monthlyRent/hasBathroom/hasKitchen (utile la filtrare).
+- API Android:
+  - Da, migrare la prefix `/api/v1/...`. Vechile rute se depreciază.
+- CSV:
+  - Câmpuri obligatorii: dormName, roomNumber, type, capacity, genderPolicy, monthlyRent.
+  - Dacă dormul există cu alt genderPolicy decât în CSV → rândul e respins (error).
+
