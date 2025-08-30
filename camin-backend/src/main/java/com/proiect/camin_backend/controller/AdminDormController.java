@@ -15,6 +15,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 @RestController
 @RequestMapping("/api/v1/admin/dorms")
@@ -25,6 +29,16 @@ import java.net.URI;
 public class AdminDormController {
     
     private final DormService dormService;
+    
+    @GetMapping
+    @Operation(summary = "Get all dorms for admin")
+    public ResponseEntity<Page<DormDto>> getAllDorms(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<DormDto> dorms = dormService.findAll(pageable);
+        return ResponseEntity.ok(dorms);
+    }
     
     @PostMapping
     @Operation(summary = "Create a new dorm")
@@ -65,4 +79,6 @@ public class AdminDormController {
         return ResponseEntity.ok(updatedDorm);
     }
 }
+
+
 

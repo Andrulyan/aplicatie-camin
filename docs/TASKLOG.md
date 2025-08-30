@@ -13,3 +13,10 @@ Branch: main (branch-ul folosit pentru migrări)
 Tag: mod01_done
 Commit: 3fb4dde
 Note: Migrari V13..V25 + entitati JPA (gender/exemption, pricing_policy, preference_profiles, housing_requests, contracts, payments, room_assignments, indexuri/unique).
+
+## mod02-import-csv
+Status: DONE
+Branch: main
+Tag: mod02_done
+Commit: (current)
+Note: AdminImportService extins cu gender, exemption, exemption_pct; AdminImportPreferencesService, AdminImportRequestsService, AdminImportPricingService implementate; endpoint-uri POST /api/v1/admin/import/{users,preferences,requests,pricing}; fișiere CSV sample în resources/seed/.

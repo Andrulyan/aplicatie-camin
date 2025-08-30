@@ -1,18 +1,29 @@
 package com.proiect.camin.models;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
 public class Room {
     private Long id;
-    private String roomNumber;
-    private String building;
+    private Long dormId; // Backend uses dorm object, but we'll use dormId for simplicity
+    private String dormName; // Read-only field for UI
+    private String roomNumber; // Maps to backend 'number'
+    private String building; // Legacy field, maps to dorm name
     private Integer floor;
     private Integer capacity;
-    private Integer occupiedSlots;
+    private Integer occupiedSlots; // Maps to backend 'bedsOccupied'
+    private Integer bedsOccupied; // New field to match backend
+    private Integer availableBeds; // Computed field
     private Double monthlyRent; // Changed from BigDecimal to Double for compatibility
     private String roomType; // SINGLE, DOUBLE, TRIPLE, QUAD
     private Boolean hasBathroom;
     private Boolean hasKitchen;
-    private Boolean isAvailable;
+    private Boolean isAvailable; // Maps to backend 'active'
+    private Boolean active; // New field to match backend
+    private String genderPolicy; // Maps to backend enum
     private String description;
+    private String createdAt; // Changed from LocalDateTime to String for compatibility
+    private String updatedAt; // Changed from LocalDateTime to String for compatibility
 
     // Constructors
     public Room() {}
@@ -20,9 +31,13 @@ public class Room {
     public Room(String roomNumber, String building, Integer capacity) {
         this.roomNumber = roomNumber;
         this.building = building;
+        this.dormName = building; // Set dormName to building for backward compatibility
         this.capacity = capacity;
         this.occupiedSlots = 0;
+        this.bedsOccupied = 0;
+        this.availableBeds = capacity;
         this.isAvailable = true;
+        this.active = true;
     }
 
     // Getters and Setters
@@ -32,6 +47,26 @@ public class Room {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getDormId() {
+        return dormId;
+    }
+
+    public void setDormId(Long dormId) {
+        this.dormId = dormId;
+    }
+
+    public String getDormName() {
+        return dormName;
+    }
+
+    public void setDormName(String dormName) {
+        this.dormName = dormName;
+        // Update building for backward compatibility
+        if (this.building == null) {
+            this.building = dormName;
+        }
     }
 
     public String getRoomNumber() {
@@ -48,6 +83,10 @@ public class Room {
 
     public void setBuilding(String building) {
         this.building = building;
+        // Update dormName for consistency
+        if (this.dormName == null) {
+            this.dormName = building;
+        }
     }
 
     public Integer getFloor() {
@@ -64,6 +103,10 @@ public class Room {
 
     public void setCapacity(Integer capacity) {
         this.capacity = capacity;
+        // Update availableBeds
+        if (this.bedsOccupied != null) {
+            this.availableBeds = capacity - this.bedsOccupied;
+        }
     }
 
     public Integer getOccupiedSlots() {
@@ -72,6 +115,41 @@ public class Room {
 
     public void setOccupiedSlots(Integer occupiedSlots) {
         this.occupiedSlots = occupiedSlots;
+        // Update bedsOccupied for consistency
+        this.bedsOccupied = occupiedSlots;
+        // Update availableBeds
+        if (this.capacity != null) {
+            this.availableBeds = this.capacity - occupiedSlots;
+        }
+    }
+
+    public Integer getBedsOccupied() {
+        return bedsOccupied != null ? bedsOccupied : occupiedSlots;
+    }
+
+    public void setBedsOccupied(Integer bedsOccupied) {
+        this.bedsOccupied = bedsOccupied;
+        // Update occupiedSlots for backward compatibility
+        this.occupiedSlots = bedsOccupied;
+        // Update availableBeds
+        if (this.capacity != null) {
+            this.availableBeds = this.capacity - bedsOccupied;
+        }
+    }
+
+    public Integer getAvailableBeds() {
+        if (availableBeds != null) {
+            return availableBeds;
+        }
+        // Compute if not set
+        if (capacity != null && bedsOccupied != null) {
+            return capacity - bedsOccupied;
+        }
+        return null;
+    }
+
+    public void setAvailableBeds(Integer availableBeds) {
+        this.availableBeds = availableBeds;
     }
 
     public Double getMonthlyRent() {
@@ -107,11 +185,31 @@ public class Room {
     }
 
     public Boolean getIsAvailable() {
-        return isAvailable;
+        return isAvailable != null ? isAvailable : active;
     }
 
     public void setIsAvailable(Boolean isAvailable) {
         this.isAvailable = isAvailable;
+        // Update active for consistency
+        this.active = isAvailable;
+    }
+
+    public Boolean getActive() {
+        return active != null ? active : isAvailable;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+        // Update isAvailable for backward compatibility
+        this.isAvailable = active;
+    }
+
+    public String getGenderPolicy() {
+        return genderPolicy;
+    }
+
+    public void setGenderPolicy(String genderPolicy) {
+        this.genderPolicy = genderPolicy;
     }
 
     public String getDescription() {
@@ -122,13 +220,25 @@ public class Room {
         this.description = description;
     }
 
-    // Business methods
-    public Boolean hasAvailableSlots() {
-        return occupiedSlots < capacity;
+    public String getCreatedAt() {
+        return createdAt;
     }
 
-    public Integer getAvailableSlots() {
-        return capacity - occupiedSlots;
+    public void setCreatedAt(String createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public String getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(String updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    // Business methods
+    public Boolean hasAvailableSlots() {
+        return getAvailableBeds() > 0;
     }
 
     public String getFormattedRent() {

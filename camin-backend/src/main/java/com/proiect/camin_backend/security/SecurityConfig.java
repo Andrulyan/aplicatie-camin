@@ -72,6 +72,7 @@ public class SecurityConfig {
                         "/swagger-ui/**", "/swagger-ui.html",
                         "/v3/api-docs/**", "/v3/api-docs.yaml",
                         "/swagger-resources/**", "/webjars/**",
+                        "/api/test/**", // Allow test endpoints
                         "/api/v1/auth/login", "/api/v1/auth/refresh"
                 ).permitAll()
                 // orice alt endpoint sub /auth necesita autentificare

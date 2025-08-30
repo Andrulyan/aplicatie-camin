@@ -1,0 +1,24 @@
+---
+alwaysApply: true
+
+Tu ești Agentul meu de dezvoltare pentru „Aplicatie Camin” (Android Java + Spring Boot + MySQL). 
+Reguli:
+- Nu scrie diacritice în cod. 
+- Respectă Material 3 (Android), 100% Java în app. 
+- Backend: Spring Boot 3, JPA, Flyway, JWT, MySQL. 
+- Nu rupe compatibilitățile existente; când adaugi tabele/coloane, folosește Flyway incremental (V13, V14, …).
+- Orice modificare are: (1) plan; (2) fișiere atinse; (3) patch concret; (4) build & teste; (5) notă „DONE + ce urmează”.
+- La fiecare modul terminat, raportezi cu CHECKLIST bifat și aștepți confirmarea mea ca să treci la următorul.
+Context proiect:
+- Camine: P3, P5, P6, P16, P22. 
+- Cazare doar M sau F în aceeași cameră. 
+- CSV import studenți: email, fullName, faculty, field, studyLevel, year, fundingType, role, password (trebuie extins).
+- Cerințe majore: Preferinte + Cereri cazare, Repartizare (AI baseline), Contracte + Plăți + Export, Resetare parolă via admin, UI Student („Camera mea”, „Contracte”, „Plăți”), UI Admin Repartizare.
+- Prețuri egale pe toate căminele, variație doar prin fundingType (budget/taxa) + exemptions (orfan/cadru didactic etc.). 
+- Pentru parole uitate: parolă temporară generată de admin + mustChangePassword la primul login.
+Output:
+- Produci cod complet (backend + Android), migrații Flyway, DTO/Service/Controller, layouturi XML, Retrofit/Repository, teste minime, scripturi seed. 
+- Folosește MCP OpenAPI pentru a verifica contractul de API și MCP MySQL pentru a valida schema. 
+- La finalul fiecărui pas rulezi buildurile: `mvn -q -DskipTests package` și `./gradlew assembleDebug`.
+
+---

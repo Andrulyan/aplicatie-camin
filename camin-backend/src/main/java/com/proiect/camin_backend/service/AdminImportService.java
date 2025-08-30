@@ -3,6 +3,8 @@ package com.proiect.camin_backend.service;
 import com.proiect.camin_backend.dto.ImportSummary;
 import com.proiect.camin_backend.model.Role;
 import com.proiect.camin_backend.model.User;
+import com.proiect.camin_backend.model.FundingType;
+import com.proiect.camin_backend.model.Gender;
 import com.proiect.camin_backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.csv.*;
@@ -39,9 +41,12 @@ public class AdminImportService {
                 String field = getOrDefault(r,"field","IS");
                 String level = getOrDefault(r,"studyLevel","L");
                 int year = parseInt(getOrDefault(r,"year","1"), 1);
-                String funding = getOrDefault(r,"fundingType","buget");
+                String funding = getOrDefault(r,"fundingType","BUDGET");
                 String roleS = getOrDefault(r,"role","STUDENT");
                 String pwd = getOrDefault(r,"password","Start123!");
+                String genderS = getOrDefault(r,"gender","M");
+                String exemption = getOrDefault(r,"exemption","none");
+                int exemptionPct = parseInt(getOrDefault(r,"exemption_pct","0"), 0);
 
                 if (!email.toLowerCase().endsWith("@stud.acs.upb.ro"))
                     throw new IllegalArgumentException("invalid email domain: " + email);
@@ -58,6 +63,10 @@ public class AdminImportService {
                 seen.add(candidate);
 
                 Role role = "ADMIN".equalsIgnoreCase(roleS) ? Role.ADMIN : Role.STUDENT;
+                FundingType fundingType = "TAXA".equalsIgnoreCase(funding) ? FundingType.TAXA : FundingType.BUDGET;
+                Gender gender = parseGender(genderS);
+                String normalizedExemption = normalizeExemption(exemption);
+                int normalizedExemptionPct = Math.max(0, Math.min(100, exemptionPct));
 
                 User u = User.builder()
                         .email(candidate)
@@ -67,7 +76,10 @@ public class AdminImportService {
                         .field(field)
                         .studyLevel(level)
                         .year(year)
-                        .fundingType(funding)
+                        .fundingType(fundingType)
+                        .gender(gender)
+                        .exemption(normalizedExemption)
+                        .exemptionPct(normalizedExemptionPct)
                         .role(role)
                         .mustChangePassword(true)
                         .createdAt(Instant.now())
@@ -97,5 +109,24 @@ public class AdminImportService {
     }
     private static int parseInt(String s, int d) {
         try { return Integer.parseInt(s); } catch(Exception e) { return d; }
+    }
+    
+    private static Gender parseGender(String gender) {
+        if (gender == null) return Gender.M;
+        String g = gender.trim().toUpperCase();
+        if ("M".equals(g) || "MALE".equals(g) || "MASCULIN".equals(g)) return Gender.M;
+        if ("F".equals(g) || "FEMALE".equals(g) || "FEMININ".equals(g)) return Gender.F;
+        return Gender.M; // default fallback
+    }
+    
+    private static String normalizeExemption(String exemption) {
+        if (exemption == null) return "none";
+        String e = exemption.trim().toLowerCase();
+        if ("none".equals(e) || "niciuna".equals(e)) return "none";
+        if ("orfan1".equals(e) || "orfan_1".equals(e) || "orfan1".equals(e)) return "orfan1";
+        if ("orfan2".equals(e) || "orfan_2".equals(e) || "orfan2".equals(e)) return "orfan2";
+        if ("cadru_didactic".equals(e) || "cadru".equals(e) || "profesor".equals(e)) return "cadru_didactic";
+        if ("social".equals(e) || "sociala".equals(e)) return "social";
+        return "none"; // default fallback
     }
 }

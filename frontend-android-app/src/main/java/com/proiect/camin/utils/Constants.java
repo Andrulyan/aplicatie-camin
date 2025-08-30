@@ -9,10 +9,10 @@ public class Constants {
     // Asigură-te că PC-ul și telefonul sunt în aceeași rețea WiFi
     
     // Folosește 10.0.2.2 pentru emulator sau IP-ul real al PC-ului pentru dispozitiv fizic
-    public static final String BASE_URL = "http://10.0.2.2:8080/";  // Pentru emulator
-    // public static final String BASE_URL = "http://192.168.205.211:8080/";  // Pentru dispozitiv fizic
+    public static final String BASE_URL = "http://192.168.205.211:8080/";  // Pentru dispozitiv fizic
+    // public static final String BASE_URL = "http://10.0.2.2:8080/";  // Pentru emulator
     
-    public static final String API_VERSION = "api/";
+    public static final String API_VERSION = "api/v1/";
     
     // Debug: Afișează URL-ul complet pentru debugging
     public static final String DEBUG_FULL_URL = BASE_URL + API_VERSION;

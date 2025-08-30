@@ -1,13 +1,16 @@
 package com.proiect.camin_backend.repository;
 
 import com.proiect.camin_backend.model.User;
+import com.proiect.camin_backend.model.Role;
+import com.proiect.camin_backend.model.Gender;
+import com.proiect.camin_backend.model.FundingType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import java.util.List;
-
-
 
 public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmail(String email);
@@ -20,4 +23,23 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findByEmailContainingIgnoreCaseOrFullNameContainingIgnoreCase(
             String email, String fullName, Sort sort);
+            
+    Page<User> findByRole(Role role, Pageable pageable);
+    
+    Page<User> findByRoleAndEmailContainingIgnoreCaseOrFullNameContainingIgnoreCase(
+            Role role, String email, String fullName, Pageable pageable);
+    
+    // Noi metode pentru câmpurile adăugate
+    List<User> findByGender(Gender gender);
+    
+    List<User> findByFundingType(FundingType fundingType);
+    
+    List<User> findByExemption(String exemption);
+    
+    @Query("SELECT u FROM User u WHERE u.exemptionPct > :minExemptionPct")
+    List<User> findByExemptionPctGreaterThan(@Param("minExemptionPct") Integer minExemptionPct);
+    
+    Page<User> findByGenderAndRole(Gender gender, Role role, Pageable pageable);
+    
+    Page<User> findByFundingTypeAndRole(FundingType fundingType, Role role, Pageable pageable);
 }

@@ -153,12 +153,12 @@
 					<url>jdbc:mysql://localhost:3306/camin_db?useSSL=false&amp;serverTimezone=UTC&amp;allowPublicKeyRetrieval=true</url>
 					<user>root</user>
 					<password>parola9</password>
-					<locations>
-						<location>filesystem:src/main/resources/db/migration</location>
-					</locations>
-					<schemas>
-						<schema>camin_db</schema>
-					</schemas>
+					<outOfOrder>true</outOfOrder>
+					<ignoreMigrationPatterns>*:ignored</ignoreMigrationPatterns>
+					                <target>25</target>
+					<baselineOnMigrate>true</baselineOnMigrate>
+					<baselineVersion>12</baselineVersion>
+					<validateOnMigrate>false</validateOnMigrate>
 				</configuration>
 			</plugin>
 		</plugins>

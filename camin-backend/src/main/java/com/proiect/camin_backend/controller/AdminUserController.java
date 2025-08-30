@@ -26,6 +26,28 @@ public class AdminUserController {
                                       @RequestParam(required=false) String search) {
         return service.list(search, page, size);
     }
+    
+    @GetMapping("/students")
+    public Page<UserListItemDto> listStudents(@RequestParam(defaultValue="0") int page,
+                                             @RequestParam(defaultValue="20") int size,
+                                             @RequestParam(required=false) String search) {
+        return service.listStudents(search, page, size);
+    }
+
+    @PostMapping
+    public UserListItemDto createUser(@RequestBody UserUpdateRequest request) {
+        return service.createUser(request);
+    }
+
+    @PutMapping("/{id}")
+    public UserListItemDto updateUser(@PathVariable Long id, @RequestBody UserUpdateRequest request) {
+        return service.updateUser(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteUser(@PathVariable Long id) {
+        service.deleteUser(id);
+    }
 
     @PostMapping("/{id}/reset-password")
     public ResetPasswordResponse reset(@PathVariable Long id) {

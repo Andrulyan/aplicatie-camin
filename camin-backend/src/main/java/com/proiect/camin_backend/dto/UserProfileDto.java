@@ -12,6 +12,9 @@ public class UserProfileDto {
     private String studyLevel;
     private Integer year;
     private String fundingType;
+    private String gender;
+    private String exemption;
+    private Integer exemptionPct;
     private String role;
     private String createdAt;
 }

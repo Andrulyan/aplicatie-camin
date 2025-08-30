@@ -1,6 +1,5 @@
 package com.proiect.camin_backend.dto;
 
-import com.proiect.camin_backend.model.GenderPolicy;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -9,8 +8,8 @@ import java.time.LocalDateTime;
 public class DormDto {
     private Long id;
     private String name;
+    private String dormCode;
     private String address;
-    private GenderPolicy genderPolicy;
     private Boolean hasSharedKitchen;
     private Boolean active;
     private Integer totalRooms;
@@ -20,4 +19,5 @@ public class DormDto {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
+
 

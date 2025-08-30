@@ -4,7 +4,9 @@ import com.proiect.camin_backend.dto.*;
 import com.proiect.camin_backend.exception.ResourceConflictException;
 import com.proiect.camin_backend.exception.ResourceNotFoundException;
 import com.proiect.camin_backend.model.Dorm;
+import com.proiect.camin_backend.model.DormCode;
 import com.proiect.camin_backend.model.Room;
+import com.proiect.camin_backend.model.RoomType;
 import com.proiect.camin_backend.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,6 +48,7 @@ public class RoomService {
                 filter.getDormId(),
                 filter.getType(),
                 filter.getFloor(),
+                filter.getGenderPolicy(),
                 filter.getAvailableOnly(),
                 filter.getHasBathroom(),
                 filter.getHasKitchen(),
@@ -59,6 +62,7 @@ public class RoomService {
                 filter.getDormId(),
                 filter.getType(),
                 filter.getFloor(),
+                filter.getGenderPolicy(),
                 filter.getAvailableOnly(),
                 filter.getHasBathroom(),
                 filter.getHasKitchen(),
@@ -74,21 +78,32 @@ public class RoomService {
         return mapToDto(room);
     }
     
+    @Transactional(readOnly = true)
+    public RoomViewDto findByDormCodeAndNumber(String dormCode, String number) {
+        DormCode dormCodeEnum = DormCode.valueOf(dormCode.toUpperCase());
+        Room room = roomRepository.findByDorm_DormCodeAndNumber(dormCodeEnum, number)
+                .orElseThrow(() -> new ResourceNotFoundException("Room not found with dorm code: " + dormCode + " and number: " + number));
+        return mapToViewDto(room);
+    }
+    
+    @Transactional(readOnly = true)
+    public Page<RoomViewDto> findByDormCode(String dormCode, Pageable pageable) {
+        DormCode dormCodeEnum = DormCode.valueOf(dormCode.toUpperCase());
+        return roomRepository.findByDorm_DormCode(dormCodeEnum, pageable)
+                .map(this::mapToViewDto);
+    }
+    
     // CREATE operation
     public RoomDto create(RoomCreateRequest request) {
         // Get dorm and validate
-        Dorm dorm = dormService.findEntityById(request.getDormId());
+        Dorm dorm = resolveDorm(request.getDormId(), request.getDormCode());
         
         // Check uniqueness of (dormId, number)
-        if (roomRepository.existsByDormIdAndNumberIgnoreCase(request.getDormId(), request.getNumber())) {
+        if (roomRepository.existsByDormIdAndNumberIgnoreCase(dorm.getId(), request.getNumber())) {
             throw new ResourceConflictException("Room number '" + request.getNumber() + "' already exists in this dorm");
         }
         
-        // Validate gender policy matches dorm
-        if (request.getGenderPolicy() != null && dorm.getGenderPolicy() != null 
-            && !request.getGenderPolicy().equals(dorm.getGenderPolicy())) {
-            throw new ResourceConflictException("Room gender policy must match dorm gender policy: " + dorm.getGenderPolicy());
-        }
+
         
         Room room = Room.builder()
                 .dorm(dorm)
@@ -97,7 +112,7 @@ public class RoomService {
                 .type(request.getType())
                 .capacity(request.getCapacity())
                 .bedsOccupied(0) // Always start with 0 occupied beds
-                .genderPolicy(request.getGenderPolicy() != null ? request.getGenderPolicy() : dorm.getGenderPolicy())
+                .genderPolicy(request.getGenderPolicy())
                 .active(request.getActive() != null ? request.getActive() : true)
                 .monthlyRent(request.getMonthlyRent())
                 .hasBathroom(request.getHasBathroom() != null ? request.getHasBathroom() : false)
@@ -120,10 +135,28 @@ public class RoomService {
         
         boolean needsAggregateRecalc = false;
         
+        // Update dorm if provided
+        if (request.getDormId() != null || request.getDormCode() != null) {
+            Dorm newDorm = resolveDorm(request.getDormId(), request.getDormCode());
+            
+            // Check uniqueness if changing dorm or number
+            if (!newDorm.getId().equals(room.getDorm().getId()) || 
+                (request.getNumber() != null && !request.getNumber().equalsIgnoreCase(room.getNumber()))) {
+                String numberToCheck = request.getNumber() != null ? request.getNumber() : room.getNumber();
+                if (roomRepository.existsByDormIdAndNumberIgnoreCase(newDorm.getId(), numberToCheck)) {
+                    throw new ResourceConflictException("Room number '" + numberToCheck + "' already exists in this dorm");
+                }
+            }
+            
+            room.setDorm(newDorm);
+            needsAggregateRecalc = true;
+        }
+        
         // Update fields
         if (request.getNumber() != null) {
-            // Check uniqueness if changing number
-            if (!request.getNumber().equalsIgnoreCase(room.getNumber()) &&
+            // Check uniqueness if changing number (and not already checked above)
+            if (request.getDormId() == null && request.getDormCode() == null &&
+                !request.getNumber().equalsIgnoreCase(room.getNumber()) &&
                 roomRepository.existsByDormIdAndNumberIgnoreCase(room.getDorm().getId(), request.getNumber())) {
                 throw new ResourceConflictException("Room number '" + request.getNumber() + "' already exists in this dorm");
             }
@@ -155,10 +188,6 @@ public class RoomService {
         }
         
         if (request.getGenderPolicy() != null) {
-            // Validate against dorm policy
-            if (room.getDorm().getGenderPolicy() != null && !request.getGenderPolicy().equals(room.getDorm().getGenderPolicy())) {
-                throw new RuntimeException("Room gender policy must match dorm gender policy: " + room.getDorm().getGenderPolicy());
-            }
             room.setGenderPolicy(request.getGenderPolicy());
         }
         
@@ -300,5 +329,54 @@ public class RoomService {
                 .createdAt(room.getCreatedAt())
                 .updatedAt(room.getUpdatedAt())
                 .build();
+    }
+
+    private RoomViewDto mapToViewDto(Room room) {
+        return RoomViewDto.builder()
+                .dormId(room.getDorm().getId())
+                .dormCode(room.getDorm().getDormCode())
+                .dormName(room.getDorm().getName())
+                .dormAddress(room.getDorm().getAddress())
+                .roomId(room.getId())
+                .number(room.getNumber())
+                .floor(room.getFloor())
+                .type(room.getType())
+                .capacity(room.getCapacity())
+                .bedsOccupied(room.getBedsOccupied())
+                .active(room.getActive())
+                .hasBathroom(room.getHasBathroom())
+                .hasKitchen(room.getHasKitchen())
+                .monthlyRent(room.getMonthlyRent())
+                .genderPolicy(room.getGenderPolicy())
+                .createdAt(room.getCreatedAt())
+                .updatedAt(room.getUpdatedAt())
+                .build();
+    }
+
+    private Dorm resolveDorm(Long dormId, DormCode dormCode) {
+        Dorm dorm;
+        if (dormId != null) {
+            dorm = dormService.findEntityById(dormId);
+        } else if (dormCode != null) {
+            dorm = dormService.findEntityByCode(dormCode.name());
+        } else {
+            throw new IllegalArgumentException("Either dormId or dormCode must be provided");
+        }
+        return dorm;
+    }
+    
+    // BY-CODE operations
+    public void occupyByCode(String dormCode, String number, Integer count) {
+        DormCode dormCodeEnum = DormCode.valueOf(dormCode.toUpperCase());
+        Room room = roomRepository.findByDorm_DormCodeAndNumber(dormCodeEnum, number)
+                .orElseThrow(() -> new ResourceNotFoundException("Room not found with dorm code: " + dormCode + " and number: " + number));
+        changeOccupancy(room.getId(), count);
+    }
+    
+    public void freeByCode(String dormCode, String number, Integer count) {
+        DormCode dormCodeEnum = DormCode.valueOf(dormCode.toUpperCase());
+        Room room = roomRepository.findByDorm_DormCodeAndNumber(dormCodeEnum, number)
+                .orElseThrow(() -> new ResourceNotFoundException("Room not found with dorm code: " + dormCode + " and number: " + number));
+        changeOccupancy(room.getId(), -count);
     }
 }

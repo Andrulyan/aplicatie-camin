@@ -1,0 +1,142 @@
+package com.proiect.camin.ui.dashboard;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import com.proiect.camin.data.TokenStore;
+import com.proiect.camin.databinding.ActivityDashboardBinding;
+import com.proiect.camin.ui.login.LoginActivity;
+import com.proiect.camin.ui.profile.ProfileActivity;
+import com.proiect.camin.services.ConnectivityService;
+
+public class DashboardActivity extends AppCompatActivity {
+    private static final String TAG = "DashboardActivity";
+    private ActivityDashboardBinding binding;
+    private TokenStore tokenStore;
+    private ConnectivityService connectivityService;
+    
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityDashboardBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        
+        // Initialize ConnectivityService
+        connectivityService = new ConnectivityService(this);
+        
+        tokenStore = TokenStore.getInstance(this);
+        
+        setupViews();
+        displayUserInfo();
+        setupRoleBasedMenu();
+        checkConnectivityStatus();
+    }
+    
+    private void setupViews() {
+        Log.d(TAG, "Setting up views");
+        binding.btnLogout.setOnClickListener(v -> logout());
+        
+        // Admin menu buttons
+        binding.btnManageStudents.setOnClickListener(v -> startStudentManagement());
+        binding.btnManageRooms.setOnClickListener(v -> startRoomManagement());
+        binding.btnManageDorms.setOnClickListener(v -> startDormManagement());
+        
+        // Manager menu buttons
+        binding.btnViewStudents.setOnClickListener(v -> showFeatureNotImplemented("Vizualizare Studenti"));
+        binding.btnViewRooms.setOnClickListener(v -> showFeatureNotImplemented("Vizualizare Camere"));
+        
+        // Student menu buttons
+        binding.btnMyProfile.setOnClickListener(v -> startProfileActivity());
+        binding.btnMyRoom.setOnClickListener(v -> showFeatureNotImplemented("Camera mea"));
+    }
+    
+    private void checkConnectivityStatus() {
+        // Check and display connectivity status
+        if (!connectivityService.isConnected()) {
+            Toast.makeText(this, "Nu ai conexiune la internet. Funcționalitățile vor fi limitate.", Toast.LENGTH_LONG).show();
+        } else if (!connectivityService.isBackendAvailable()) {
+            Toast.makeText(this, "Backend-ul nu este disponibil momentan. Se folosesc datele locale.", Toast.LENGTH_LONG).show();
+        }
+    }
+    
+    private void startProfileActivity() {
+        Log.d(TAG, "Starting ProfileActivity");
+        Intent intent = new Intent(this, ProfileActivity.class);
+        startActivity(intent);
+    }
+    
+    private void startStudentManagement() {
+        Log.d(TAG, "Starting StudentManagementActivity");
+        Intent intent = new Intent(this, com.proiect.camin.ui.admin.StudentManagementActivity.class);
+        startActivity(intent);
+    }
+    
+    private void startRoomManagement() {
+        Log.d(TAG, "Starting RoomManagementActivity");
+        Intent intent = new Intent(this, com.proiect.camin.ui.admin.RoomManagementActivity.class);
+        startActivity(intent);
+    }
+    
+    private void startDormManagement() {
+        Log.d(TAG, "Starting DormManagementActivity");
+        Intent intent = new Intent(this, com.proiect.camin.ui.admin.DormManagementActivity.class);
+        startActivity(intent);
+    }
+    
+    private void displayUserInfo() {
+        String role = tokenStore.getUserRole();
+        String userInfo = "Rol: " + role;
+        
+        // Add connectivity status to user info
+        if (!connectivityService.isConnected()) {
+            userInfo += " | Offline";
+        } else if (!connectivityService.isBackendAvailable()) {
+            userInfo += " | Local Mode";
+        } else {
+            userInfo += " | Online";
+        }
+        
+        binding.tvUserInfo.setText(userInfo);
+    }
+    
+    private void setupRoleBasedMenu() {
+        String role = tokenStore.getUserRole();
+        
+        // Hide all menus first
+        binding.llAdminMenu.setVisibility(View.GONE);
+        binding.llManagerMenu.setVisibility(View.GONE);
+        binding.llStudentMenu.setVisibility(View.GONE);
+        
+        // Show appropriate menu based on role
+        if ("ADMIN".equals(role)) {
+            binding.llAdminMenu.setVisibility(View.VISIBLE);
+        } else if ("MANAGER".equals(role)) {
+            binding.llManagerMenu.setVisibility(View.VISIBLE);
+        } else if ("STUDENT".equals(role)) {
+            binding.llStudentMenu.setVisibility(View.VISIBLE);
+        }
+    }
+    
+    private void showFeatureNotImplemented(String featureName) {
+        Toast.makeText(this, featureName + " va fi implementata in curand", Toast.LENGTH_SHORT).show();
+        // TODO: Implement these features in future iterations
+    }
+    
+    private void logout() {
+        tokenStore.clearAll();
+        
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+    
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        binding = null;
+    }
+}

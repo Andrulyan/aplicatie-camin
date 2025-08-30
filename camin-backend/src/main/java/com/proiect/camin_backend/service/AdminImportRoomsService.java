@@ -49,13 +49,7 @@ public class AdminImportRoomsService {
                     log.info("Created new dorm: {}", dorm.getName());
                 }
                 
-                // Validate gender policy consistency
-                if (row.dormGenderPolicy != null && dorm.getGenderPolicy() != null 
-                    && !row.dormGenderPolicy.equals(dorm.getGenderPolicy())) {
-                    throw new IllegalArgumentException("Dorm '" + dorm.getName() + 
-                        "' has gender policy " + dorm.getGenderPolicy() + 
-                        " but row specifies " + row.dormGenderPolicy);
-                }
+
                 
                 // Check if room exists for update or create
                 boolean roomExists = roomService.existsByDormIdAndNumber(dorm.getId(), row.roomNumber);
@@ -114,7 +108,6 @@ public class AdminImportRoomsService {
         
         // Optional fields
         row.address = getOptional(record, "address");
-        row.dormGenderPolicy = parseOptionalGenderPolicy(getOptional(record, "dormGenderPolicy"));
         row.floor = parseOptionalInteger(getOptional(record, "floor"));
         row.active = parseOptionalBoolean(getOptional(record, "active"), true);
         row.hasBathroom = parseOptionalBoolean(getOptional(record, "hasBathroom"), false);
@@ -139,12 +132,9 @@ public class AdminImportRoomsService {
         }
         
         // Create new dorm
-        GenderPolicy genderPolicy = row.dormGenderPolicy != null ? row.dormGenderPolicy : row.roomGenderPolicy;
-        
         return Dorm.builder()
                 .name(row.dormName)
                 .address(row.address)
-                .genderPolicy(genderPolicy)
                 .hasSharedKitchen(false)
                 .active(true)
                 .totalRooms(0)
@@ -286,7 +276,6 @@ public class AdminImportRoomsService {
     private static class RoomImportRow {
         String dormName;
         String address;
-        GenderPolicy dormGenderPolicy;
         String roomNumber;
         Integer floor;
         RoomType type;

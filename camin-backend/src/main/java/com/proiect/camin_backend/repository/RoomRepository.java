@@ -1,7 +1,9 @@
 package com.proiect.camin_backend.repository;
 
+import com.proiect.camin_backend.model.DormCode;
 import com.proiect.camin_backend.model.Room;
 import com.proiect.camin_backend.model.RoomType;
+import com.proiect.camin_backend.model.GenderPolicy;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,6 +35,11 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     
     List<Room> findByActive(Boolean active);
     
+    // Noi metode pentru gender_policy
+    List<Room> findByGenderPolicy(GenderPolicy genderPolicy);
+    
+    List<Room> findByDormIdAndGenderPolicy(Long dormId, GenderPolicy genderPolicy);
+    
     // Paginated versions
     Page<Room> findByDormId(Long dormId, Pageable pageable);
     
@@ -46,6 +53,10 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     
     Page<Room> findByActive(Boolean active, Pageable pageable);
     
+    Page<Room> findByGenderPolicy(GenderPolicy genderPolicy, Pageable pageable);
+    
+    Page<Room> findByDormIdAndGenderPolicy(Long dormId, GenderPolicy genderPolicy, Pageable pageable);
+    
     // Available rooms filtering
     @Query("SELECT r FROM Room r WHERE r.bedsOccupied < r.capacity AND r.active = true")
     List<Room> findAvailableRooms();
@@ -58,6 +69,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
            "(:dormId IS NULL OR r.dorm.id = :dormId) AND " +
            "(:type IS NULL OR r.type = :type) AND " +
            "(:floor IS NULL OR r.floor = :floor) AND " +
+           "(:genderPolicy IS NULL OR r.genderPolicy = :genderPolicy) AND " +
            "r.active = true AND " +
            "(:availableOnly = false OR r.bedsOccupied < r.capacity) AND " +
            "(:hasBathroom IS NULL OR r.hasBathroom = :hasBathroom) AND " +
@@ -66,6 +78,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     Page<Room> findByFilters(@Param("dormId") Long dormId,
                            @Param("type") RoomType type,
                            @Param("floor") Integer floor,
+                           @Param("genderPolicy") GenderPolicy genderPolicy,
                            @Param("availableOnly") Boolean availableOnly,
                            @Param("hasBathroom") Boolean hasBathroom,
                            @Param("hasKitchen") Boolean hasKitchen,
@@ -76,6 +89,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
            "(:dormId IS NULL OR r.dorm.id = :dormId) AND " +
            "(:type IS NULL OR r.type = :type) AND " +
            "(:floor IS NULL OR r.floor = :floor) AND " +
+           "(:genderPolicy IS NULL OR r.genderPolicy = :genderPolicy) AND " +
            "r.active = true AND " +
            "(:availableOnly = false OR r.bedsOccupied < r.capacity) AND " +
            "(:hasBathroom IS NULL OR r.hasBathroom = :hasBathroom) AND " +
@@ -84,6 +98,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     List<Room> findByFilters(@Param("dormId") Long dormId,
                            @Param("type") RoomType type,
                            @Param("floor") Integer floor,
+                           @Param("genderPolicy") GenderPolicy genderPolicy,
                            @Param("availableOnly") Boolean availableOnly,
                            @Param("hasBathroom") Boolean hasBathroom,
                            @Param("hasKitchen") Boolean hasKitchen,
@@ -93,6 +108,14 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT r FROM Room r WHERE r.id = :id")
     Optional<Room> lockById(@Param("id") Long id);
+    
+    // Find by dorm code and room number
+    Optional<Room> findByDorm_DormCodeAndNumber(DormCode dormCode, String number);
+    
+    // Find rooms by dorm code
+    Page<Room> findByDorm_DormCode(DormCode dormCode, Pageable pageable);
+    
+    List<Room> findByDorm_DormCode(DormCode dormCode);
     
     // Price range queries
     @Query("SELECT r FROM Room r WHERE r.monthlyRent BETWEEN :minPrice AND :maxPrice")

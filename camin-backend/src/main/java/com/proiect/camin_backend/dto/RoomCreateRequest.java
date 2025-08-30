@@ -1,5 +1,6 @@
 package com.proiect.camin_backend.dto;
 
+import com.proiect.camin_backend.model.DormCode;
 import com.proiect.camin_backend.model.GenderPolicy;
 import com.proiect.camin_backend.model.RoomType;
 import jakarta.validation.constraints.*;
@@ -10,8 +11,9 @@ import java.math.BigDecimal;
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class RoomCreateRequest {
     
-    @NotNull(message = "Dorm ID is required")
     private Long dormId;
+    
+    private DormCode dormCode;
     
     @NotBlank(message = "Room number is required")
     @Size(max = 50, message = "Room number must be at most 50 characters")
@@ -38,5 +40,11 @@ public class RoomCreateRequest {
     private Boolean hasBathroom;
     
     private Boolean hasKitchen;
+    
+    // Custom validation method
+    public boolean isDormIdentifierProvided() {
+        return dormId != null || dormCode != null;
+    }
 }
+
 

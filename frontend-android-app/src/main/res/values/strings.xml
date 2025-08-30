@@ -33,7 +33,7 @@
     <string name="debug_backend_url">Backend URL: %s</string>
     <string name="debug_package">Package: %s</string>
     <string name="debug_build_type">Build Type: %s</string>
-    <string name="debug_device">Device: %s %s</string>
+    <string name="debug_device" formatted="false">Device: %s %s</string>
     <string name="debug_hardware">Hardware: %s</string>
     <string name="debug_product">Product: %s</string>
     

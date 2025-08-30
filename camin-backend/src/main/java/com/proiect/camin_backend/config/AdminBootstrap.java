@@ -2,6 +2,8 @@ package com.proiect.camin_backend.config;
 
 import com.proiect.camin_backend.model.Role;
 import com.proiect.camin_backend.model.User;
+import com.proiect.camin_backend.model.FundingType;
+import com.proiect.camin_backend.model.Gender;
 import com.proiect.camin_backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +28,7 @@ public class AdminBootstrap {
     @Value("${app.admin.fullName:Andrei Iulian Din}")            private String fullName;
     @Value("${app.admin.studyLevel:M}")                   private String studyLevel;
     @Value("${app.admin.year:1}")                         private Integer year;
-    @Value("${app.admin.fundingType:buget}")              private String fundingType;
+    @Value("${app.admin.fundingType:BUDGET}")              private String fundingType;
     @Value("${app.admin.field:IS}")                       private String field;
     @Value("${app.admin.resetOnStartup:false}")
     private boolean resetOnStartup;
@@ -45,7 +47,10 @@ public class AdminBootstrap {
                 admin.setField(field);
                 admin.setStudyLevel(studyLevel);
                 admin.setYear(year);
-                admin.setFundingType(fundingType);
+                admin.setFundingType(FundingType.valueOf(fundingType.toUpperCase()));
+                admin.setGender(Gender.M); // Default pentru admin
+                admin.setExemption("none");
+                admin.setExemptionPct(0);
                 if (resetOnStartup) {
                     admin.setPasswordHash(encoder.encode(password));
                     admin.setMustChangePassword(true);
@@ -63,7 +68,10 @@ public class AdminBootstrap {
                 admin.setField(field);
                 admin.setStudyLevel(studyLevel);
                 admin.setYear(year);
-                admin.setFundingType(fundingType);
+                admin.setFundingType(FundingType.valueOf(fundingType.toUpperCase()));
+                admin.setGender(Gender.M); // Default pentru admin
+                admin.setExemption("none");
+                admin.setExemptionPct(0);
                 admin.setRole(Role.ADMIN);
                 admin.setMustChangePassword(true);
                 admin.setCreatedAt(Instant.now());

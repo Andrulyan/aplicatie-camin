@@ -1,7 +1,6 @@
 package com.proiect.camin_backend.controller;
 
 import com.proiect.camin_backend.dto.DormDto;
-import com.proiect.camin_backend.model.GenderPolicy;
 import com.proiect.camin_backend.service.DormService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -30,10 +29,9 @@ public class DormController {
     @GetMapping
     @Operation(summary = "Get all dorms with optional filters")
     public ResponseEntity<List<DormDto>> getAllDorms(
-            @RequestParam(required = false) Boolean active,
-            @RequestParam(required = false) GenderPolicy genderPolicy) {
+            @RequestParam(required = false) Boolean active) {
         
-        List<DormDto> dorms = dormService.findByFilters(active, genderPolicy);
+        List<DormDto> dorms = dormService.findByFilters(active);
         return ResponseEntity.ok(dorms);
     }
     
@@ -44,14 +42,13 @@ public class DormController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir,
-            @RequestParam(required = false) Boolean active,
-            @RequestParam(required = false) GenderPolicy genderPolicy) {
+            @RequestParam(required = false) Boolean active) {
         
         Sort.Direction direction = sortDir.equalsIgnoreCase("desc") ? 
             Sort.Direction.DESC : Sort.Direction.ASC;
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
         
-        Page<DormDto> dorms = dormService.findByFilters(active, genderPolicy, pageable);
+        Page<DormDto> dorms = dormService.findByFilters(active, pageable);
         return ResponseEntity.ok(dorms);
     }
     
@@ -62,4 +59,5 @@ public class DormController {
         return ResponseEntity.ok(dorm);
     }
 }
+
 

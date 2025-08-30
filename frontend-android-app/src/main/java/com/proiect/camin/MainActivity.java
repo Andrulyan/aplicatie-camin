@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.content.Intent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -12,6 +13,7 @@ import com.google.gson.Gson;
 
 import com.proiect.camin.services.ApiService;
 import com.proiect.camin.services.RetrofitClient;
+import com.proiect.camin.services.ConnectivityService;
 import com.proiect.camin.utils.Constants;
 import com.proiect.camin.utils.NetworkUtils;
 
@@ -26,30 +28,66 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvStatus;
     private TextView tvRoomsList;
     private ApiService apiService;
+    private ConnectivityService connectivityService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Initialize views
-        tvStatus = findViewById(R.id.tvStatus);
-        tvRoomsList = findViewById(R.id.tvRoomsList);
+        try {
+            // Initialize views
+            tvStatus = findViewById(R.id.tvStatus);
+            tvRoomsList = findViewById(R.id.tvRoomsList);
 
-        // Display debugging information
-        tvStatus.setText(getString(R.string.app_starting));
-        String debugInfo = getString(R.string.debug_info) + "\n\n" +
-            getString(R.string.debug_android_version, android.os.Build.VERSION.RELEASE) + "\n" +
-            getString(R.string.debug_sdk_level, android.os.Build.VERSION.SDK_INT) + "\n" +
-            getString(R.string.debug_backend_url, Constants.BASE_URL) + "\n" +
-            getString(R.string.debug_package, getPackageName()) + "\n" +
-            getString(R.string.debug_build_type, BuildConfig.DEBUG ? "DEBUG" : "RELEASE") + "\n" +
-            getString(R.string.debug_device, android.os.Build.MANUFACTURER, android.os.Build.MODEL) + "\n" +
-            getString(R.string.debug_hardware, android.os.Build.HARDWARE) + "\n" +
-            getString(R.string.debug_product, android.os.Build.PRODUCT) + "\n\n" +
-            getString(R.string.initializing_retrofit);
-        tvRoomsList.setText(debugInfo);
+            if (tvStatus == null || tvRoomsList == null) {
+                Log.e(TAG, "Views not found!");
+                return;
+            }
 
+            // Initialize ConnectivityService
+            connectivityService = new ConnectivityService(this);
+
+            // Add test authentication button
+            findViewById(R.id.btnTestAuth).setOnClickListener(v -> {
+                try {
+                    Intent intent = new Intent(this, com.proiect.camin.ui.login.LoginActivity.class);
+                    startActivity(intent);
+                } catch (Exception e) {
+                    Log.e(TAG, "Error starting LoginActivity", e);
+                    Toast.makeText(this, "Eroare la deschiderea ecranului de login: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            });
+
+            // Display initial debugging information
+            tvStatus.setText(getString(R.string.app_starting));
+            String debugInfo = getString(R.string.debug_info) + "\n\n" +
+                getString(R.string.debug_android_version, android.os.Build.VERSION.RELEASE) + "\n" +
+                getString(R.string.debug_sdk_level, android.os.Build.VERSION.SDK_INT) + "\n" +
+                getString(R.string.debug_backend_url, Constants.BASE_URL) + "\n" +
+                getString(R.string.debug_package, getPackageName()) + "\n" +
+                getString(R.string.debug_build_type, BuildConfig.DEBUG ? "DEBUG" : "RELEASE") + "\n" +
+                getString(R.string.debug_device, android.os.Build.MANUFACTURER, android.os.Build.MODEL) + "\n" +
+                getString(R.string.debug_hardware, android.os.Build.HARDWARE) + "\n" +
+                getString(R.string.debug_product, android.os.Build.PRODUCT) + "\n\n" +
+                getString(R.string.initializing_retrofit);
+            tvRoomsList.setText(debugInfo);
+
+            // Initialize Retrofit safely
+            initializeRetrofit();
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error in onCreate", e);
+            if (tvStatus != null) {
+                tvStatus.setText("Eroare la inițializarea aplicației: " + e.getMessage());
+            }
+            if (tvRoomsList != null) {
+                tvRoomsList.setText("Stack trace: " + Log.getStackTraceString(e));
+            }
+        }
+    }
+
+    private void initializeRetrofit() {
         try {
             // Initialize Retrofit
             apiService = RetrofitClient.getInstance().getApiService();
@@ -64,7 +102,7 @@ public class MainActivity extends AppCompatActivity {
                 "• Timeout: 30 secunde\n" +
                 "• Device: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL);
 
-            // Test network connectivity first
+            // Test network connectivity using ConnectivityService
             checkNetworkConnectivity();
         } catch (Exception e) {
             String errorMsg = getString(R.string.error_retrofit_init) + "\n\n" +
@@ -83,50 +121,59 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * Check internet connection
+     * Check internet connection using ConnectivityService
      */
     private void checkNetworkConnectivity() {
-        if (NetworkUtils.isNetworkAvailable(this)) {
-            String connectionType = NetworkUtils.getConnectionType(this);
-            tvStatus.setText(getString(R.string.connection_internet, connectionType));
+        try {
+            if (connectivityService.isConnected()) {
+                String connectionType = NetworkUtils.getConnectionType(this);
+                tvStatus.setText(getString(R.string.connection_internet, connectionType));
 
-            // Display debugging information
-            String debugMsg = getString(R.string.debug_info) + "\n\n" +
-                "Connection: " + connectionType + "\n" +
-                getString(R.string.debug_backend_url, Constants.BASE_URL) + "\n" +
-                "Test endpoint: " + Constants.BASE_URL + "api/test\n" +
-                "Rooms endpoint: " + Constants.BASE_URL + "api/rooms\n" +
-                "Network Info:\n" +
-                "  - WiFi: " + (NetworkUtils.isWifiConnected(this) ? "YES" : "NO") + "\n" +
-                "  - Mobile: " + (NetworkUtils.isMobileConnected(this) ? "YES" : "NO") + "\n" +
-                "  - Available: " + (NetworkUtils.isNetworkAvailable(this) ? "YES" : "NO") + "\n" +
-                "Device Info:\n" +
-                "  - Model: " + android.os.Build.MODEL + "\n" +
-                "  - Manufacturer: " + android.os.Build.MANUFACTURER + "\n" +
-                "  - Android: " + android.os.Build.VERSION.RELEASE + "\n" +
-                "  - Hardware: " + android.os.Build.HARDWARE + "\n" +
-                "  - Product: " + android.os.Build.PRODUCT + "\n\n" +
-                getString(R.string.testing_backend);
-            tvRoomsList.setText(debugMsg);
+                // Display debugging information
+                String debugMsg = getString(R.string.debug_info) + "\n\n" +
+                    "Connection: " + connectionType + "\n" +
+                    getString(R.string.debug_backend_url, Constants.BASE_URL) + "\n" +
+                    "Test endpoint: " + Constants.BASE_URL + "api/test\n" +
+                    "Rooms endpoint: " + Constants.BASE_URL + "api/v1/rooms\n" +
+                    "Auth endpoint: " + Constants.BASE_URL + "api/v1/auth/login\n" +
+                    "Network Info:\n" +
+                    "  - WiFi: " + (NetworkUtils.isWifiConnected(this) ? "YES" : "NO") + "\n" +
+                    "  - Mobile: " + (NetworkUtils.isMobileConnected(this) ? "YES" : "NO") + "\n" +
+                    "  - Available: " + (connectivityService.isConnected() ? "YES" : "NO") + "\n" +
+                    "  - Backend Available: " + (connectivityService.isBackendAvailable() ? "YES" : "NO") + "\n" +
+                    "Device Info:\n" +
+                    "  - Model: " + android.os.Build.MODEL + "\n" +
+                    "  - Manufacturer: " + android.os.Build.MANUFACTURER + "\n" +
+                    "  - Android: " + android.os.Build.VERSION.RELEASE + "\n" +
+                    "  - Hardware: " + android.os.Build.HARDWARE + "\n" +
+                    "  - Product: " + android.os.Build.PRODUCT + "\n\n" +
+                    getString(R.string.testing_backend);
+                tvRoomsList.setText(debugMsg);
 
-            // If we have connection, test the backend
-            testBackendConnection();
-        } else {
-            tvStatus.setText(getString(R.string.error_no_internet));
-            tvRoomsList.setText("🔴 EROARE: Nu ai conexiune la internet!\n\n" +
-                "Pentru a testa aplicația:\n" +
-                "• Verifică că ai WiFi sau date mobile\n" +
-                "• Asigură-te că backend-ul rulează\n" +
-                "• Reîncearcă după ce ai conexiune\n\n" +
-                "🔍 DEBUG:\n" +
-                "• NetworkUtils.isNetworkAvailable(): false\n" +
-                "• NetworkUtils.isWifiConnected(): " + NetworkUtils.isWifiConnected(this) + "\n" +
-                "• NetworkUtils.isMobileConnected(): " + NetworkUtils.isMobileConnected(this) + "\n" +
-                "• Device: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + "\n" +
-                "• Hardware: " + android.os.Build.HARDWARE + "\n" +
-                "• Product: " + android.os.Build.PRODUCT);
+                // If we have connection, test the backend
+                testBackendConnection();
+            } else {
+                tvStatus.setText(getString(R.string.error_no_internet));
+                tvRoomsList.setText("🔴 EROARE: Nu ai conexiune la internet!\n\n" +
+                    "Pentru a testa aplicația:\n" +
+                    "• Verifică că ai WiFi sau date mobile\n" +
+                    "• Asigură-te că backend-ul rulează\n" +
+                    "• Reîncearcă după ce ai conexiune\n\n" +
+                    "🔍 DEBUG:\n" +
+                    "• ConnectivityService.isConnected(): " + connectivityService.isConnected() + "\n" +
+                    "• ConnectivityService.isBackendAvailable(): " + connectivityService.isBackendAvailable() + "\n" +
+                    "• NetworkUtils.isWifiConnected(): " + NetworkUtils.isWifiConnected(this) + "\n" +
+                    "• NetworkUtils.isMobileConnected(): " + NetworkUtils.isMobileConnected(this) + "\n" +
+                    "• Device: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + "\n" +
+                    "• Hardware: " + android.os.Build.HARDWARE + "\n" +
+                    "• Product: " + android.os.Build.PRODUCT);
 
-            Toast.makeText(this, getString(R.string.error_no_internet), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, getString(R.string.error_no_internet), Toast.LENGTH_LONG).show();
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error checking network connectivity", e);
+            tvStatus.setText("Eroare la verificarea conexiunii");
+            tvRoomsList.setText("Eroare: " + e.getMessage() + "\n\nStack trace: " + Log.getStackTraceString(e));
         }
     }
 
@@ -205,7 +252,9 @@ public class MainActivity extends AppCompatActivity {
                                 "• Content-Type: " + response.headers().get("Content-Type") + "\n" +
                                 "• Content-Length: " + response.headers().get("Content-Length") + "\n" +
                                 "• Server: " + response.headers().get("Server") + "\n" +
-                                "• Device: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL);
+                                "• Device: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + "\n" +
+                                "• Hardware: " + android.os.Build.HARDWARE + "\n" +
+                                "• Product: " + android.os.Build.PRODUCT);
 
                             Log.e(TAG, "Backend test: response body is null, code: " + response.code());
                         }
@@ -300,7 +349,7 @@ public class MainActivity extends AppCompatActivity {
      */
     private void loadRooms() {
         tvRoomsList.setText("🔄 Se încarcă camerele din backend...\n\n" +
-            "Endpoint: " + Constants.BASE_URL + "api/rooms\n" +
+            "Endpoint: " + Constants.BASE_URL + "api/v1/rooms\n" +
             "Metoda: GET\n" +
             "Tip răspuns așteptat: List<Room>\n\n" +
             "🔍 DEBUG:\n" +
@@ -363,12 +412,12 @@ public class MainActivity extends AppCompatActivity {
 
                             tvRoomsList.setText("❌ Eroare la încărcarea camerelor!\n\n" +
                                 "Cod răspuns: " + response.code() + "\n" +
-                                "Endpoint: " + Constants.BASE_URL + "api/rooms\n" +
+                                "Endpoint: " + Constants.BASE_URL + "api/v1/rooms\n" +
                                 "URL complet: " + call.request().url() + "\n" +
                                 "Răspuns primit:\n" + errorBody + "\n\n" +
                                 "💡 Verifică:\n" +
                                 "• Backend-ul rulează?\n" +
-                                "• Endpoint-ul /api/rooms există?\n" +
+                                "• Endpoint-ul /api/v1/rooms există?\n" +
                                 "• Returnează JSON valid?\n\n" +
                                 "🔍 DEBUG:\n" +
                                 "• JSON Status: " + jsonDebug + "\n" +
@@ -427,7 +476,7 @@ public class MainActivity extends AppCompatActivity {
                         "💡 Verifică:\n" +
                         solutionText + "\n\n" +
                         "🔍 Detalii tehnice:\n" +
-                        "• Endpoint: " + Constants.BASE_URL + "api/rooms\n" +
+                        "• Endpoint: " + Constants.BASE_URL + "api/v1/rooms\n" +
                         "• Tip eroare: " + t.getClass().getSimpleName() + "\n" +
                         "• Mesaj complet: " + errorMessage + "\n" +
                         "• Stack trace: " + Log.getStackTraceString(t) + "\n" +
@@ -478,7 +527,7 @@ public class MainActivity extends AppCompatActivity {
             tvRoomsList.setText("📋 NU EXISTĂ CAMERE ÎN BAZA DE DATE\n\n" +
                 "💡 Pentru a adăuga camere:\n" +
                 "• Folosește Postman\n" +
-                "• POST " + Constants.BASE_URL + "api/rooms\n" +
+                "• POST " + Constants.BASE_URL + "api/v1/rooms\n" +
                 "• Sau adaugă direct din backend\n\n" +
                 "🎯 URMĂTORUL PAS:\n" +
                 "Să implementăm ecranul de adăugare camere!");

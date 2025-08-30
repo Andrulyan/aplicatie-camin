@@ -33,8 +33,19 @@ public class User {
     @Column(name="year_of_study")
     private Integer year;
 
-    @Column(name="funding_type")
-    private String fundingType; // "buget" / "taxa"
+    @Enumerated(EnumType.STRING)
+    @Column(name="funding_type", nullable=false)
+    private FundingType fundingType; // BUDGET / TAXA
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="gender", nullable=false)
+    private Gender gender; // M / F
+
+    @Column(name="exemption", nullable=false)
+    private String exemption; // none, orfan1, orfan2, cadru_didactic, social
+
+    @Column(name="exemption_pct", nullable=false)
+    private Integer exemptionPct; // 0..100
 
     @Builder.Default
     @Column(name="must_change_password")

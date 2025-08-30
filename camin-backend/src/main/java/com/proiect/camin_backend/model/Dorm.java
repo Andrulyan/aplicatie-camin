@@ -9,8 +9,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "dorms", indexes = {
-    @Index(name = "idx_dorms_active", columnList = "active"),
-    @Index(name = "idx_dorms_gender_policy", columnList = "gender_policy")
+    @Index(name = "idx_dorms_active", columnList = "active")
 })
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class Dorm {
@@ -22,12 +21,12 @@ public class Dorm {
     @Column(name = "name", nullable = false, unique = true, length = 150)
     private String name;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "dorm_code", nullable = false, unique = true, length = 10)
+    private DormCode dormCode;
+
     @Column(name = "address", length = 255)
     private String address;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "gender_policy", length = 10)
-    private GenderPolicy genderPolicy;
 
     @Builder.Default
     @Column(name = "has_shared_kitchen", nullable = false, columnDefinition = "TINYINT(1) DEFAULT 0")

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.Map;
+import com.proiect.camin_backend.model.Gender;
 
 @Service
 public class AuthService {
@@ -52,6 +53,9 @@ public class AuthService {
                 .studyLevel(req.getStudyLevel())
                 .year(req.getYear())
                 .fundingType(req.getFundingType())
+                .gender(req.getGender() != null ? req.getGender() : Gender.M)
+                .exemption(req.getExemption() != null ? req.getExemption() : "none")
+                .exemptionPct(req.getExemptionPct() != null ? req.getExemptionPct() : 0)
                 .mustChangePassword(true) // force change on first login
                 .role(role)
                 .createdAt(Instant.now())
@@ -105,7 +109,10 @@ public class AuthService {
                 .field(u.getField())
                 .studyLevel(u.getStudyLevel())
                 .year(u.getYear())
-                .fundingType(u.getFundingType())
+                .fundingType(u.getFundingType().name())
+                .gender(u.getGender().name())
+                .exemption(u.getExemption())
+                .exemptionPct(u.getExemptionPct())
                 .role(u.getRole().name())
                 .createdAt(u.getCreatedAt().toString())
                 .build();

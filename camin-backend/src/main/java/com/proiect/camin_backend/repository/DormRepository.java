@@ -1,7 +1,7 @@
 package com.proiect.camin_backend.repository;
 
 import com.proiect.camin_backend.model.Dorm;
-import com.proiect.camin_backend.model.GenderPolicy;
+import com.proiect.camin_backend.model.DormCode;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,18 +19,12 @@ public interface DormRepository extends JpaRepository<Dorm, Long> {
     
     Optional<Dorm> findByNameIgnoreCase(String name);
     
-    List<Dorm> findByActiveAndGenderPolicy(Boolean active, GenderPolicy genderPolicy);
+    Optional<Dorm> findByDormCode(DormCode dormCode);
     
     List<Dorm> findByActive(Boolean active);
     
-    List<Dorm> findByGenderPolicy(GenderPolicy genderPolicy);
-    
     // Paginated versions
-    Page<Dorm> findByActiveAndGenderPolicy(Boolean active, GenderPolicy genderPolicy, Pageable pageable);
-    
     Page<Dorm> findByActive(Boolean active, Pageable pageable);
-    
-    Page<Dorm> findByGenderPolicy(GenderPolicy genderPolicy, Pageable pageable);
     
     // Aggregate queries for rooms
     @Query("SELECT COUNT(r) FROM Room r WHERE r.dorm.id = :dormId AND r.active = true")
@@ -42,4 +36,5 @@ public interface DormRepository extends JpaRepository<Dorm, Long> {
     @Query("SELECT COALESCE(SUM(r.bedsOccupied), 0) FROM Room r WHERE r.dorm.id = :dormId AND r.active = true")
     Long sumActiveBedsOccupied(@Param("dormId") Long dormId);
 }
+
 

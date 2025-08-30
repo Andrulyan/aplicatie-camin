@@ -4,7 +4,7 @@ import com.proiect.camin_backend.dto.*;
 import com.proiect.camin_backend.exception.ResourceConflictException;
 import com.proiect.camin_backend.exception.ResourceNotFoundException;
 import com.proiect.camin_backend.model.Dorm;
-import com.proiect.camin_backend.model.GenderPolicy;
+import com.proiect.camin_backend.model.DormCode;
 import com.proiect.camin_backend.repository.DormRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -39,15 +40,11 @@ public class DormService {
     }
     
     @Transactional(readOnly = true)
-    public List<DormDto> findByFilters(Boolean active, GenderPolicy genderPolicy) {
+    public List<DormDto> findByFilters(Boolean active) {
         List<Dorm> dorms;
         
-        if (active != null && genderPolicy != null) {
-            dorms = dormRepository.findByActiveAndGenderPolicy(active, genderPolicy);
-        } else if (active != null) {
+        if (active != null) {
             dorms = dormRepository.findByActive(active);
-        } else if (genderPolicy != null) {
-            dorms = dormRepository.findByGenderPolicy(genderPolicy);
         } else {
             dorms = dormRepository.findAll();
         }
@@ -58,15 +55,11 @@ public class DormService {
     }
     
     @Transactional(readOnly = true)
-    public Page<DormDto> findByFilters(Boolean active, GenderPolicy genderPolicy, Pageable pageable) {
+    public Page<DormDto> findByFilters(Boolean active, Pageable pageable) {
         Page<Dorm> dorms;
         
-        if (active != null && genderPolicy != null) {
-            dorms = dormRepository.findByActiveAndGenderPolicy(active, genderPolicy, pageable);
-        } else if (active != null) {
+        if (active != null) {
             dorms = dormRepository.findByActive(active, pageable);
-        } else if (genderPolicy != null) {
-            dorms = dormRepository.findByGenderPolicy(genderPolicy, pageable);
         } else {
             dorms = dormRepository.findAll(pageable);
         }
@@ -88,10 +81,20 @@ public class DormService {
             throw new ResourceConflictException("Dorm with name '" + request.getName() + "' already exists");
         }
         
+        // Check if dorm code already exists
+        try {
+            DormCode dormCode = DormCode.valueOf(request.getDormCode().toUpperCase());
+            if (dormRepository.findByDormCode(dormCode).isPresent()) {
+                throw new ResourceConflictException("Dorm with code '" + request.getDormCode() + "' already exists");
+            }
+        } catch (IllegalArgumentException e) {
+            throw new ResourceConflictException("Invalid dorm code: " + request.getDormCode());
+        }
+        
         Dorm dorm = Dorm.builder()
                 .name(request.getName())
+                .dormCode(DormCode.valueOf(request.getDormCode().toUpperCase()))
                 .address(request.getAddress())
-                .genderPolicy(request.getGenderPolicy())
                 .hasSharedKitchen(request.getHasSharedKitchen() != null ? request.getHasSharedKitchen() : false)
                 .active(request.getActive() != null ? request.getActive() : true)
                 .totalRooms(0)
@@ -118,11 +121,21 @@ public class DormService {
             dorm.setName(request.getName());
         }
         
+        if (request.getDormCode() != null) {
+            try {
+                DormCode dormCode = DormCode.valueOf(request.getDormCode().toUpperCase());
+                Optional<Dorm> existingDorm = dormRepository.findByDormCode(dormCode);
+                if (existingDorm.isPresent() && !existingDorm.get().getId().equals(id)) {
+                    throw new ResourceConflictException("Dorm with code '" + request.getDormCode() + "' already exists");
+                }
+                dorm.setDormCode(dormCode);
+            } catch (IllegalArgumentException e) {
+                throw new ResourceConflictException("Invalid dorm code: " + request.getDormCode());
+            }
+        }
+        
         if (request.getAddress() != null) {
             dorm.setAddress(request.getAddress());
-        }
-        if (request.getGenderPolicy() != null) {
-            dorm.setGenderPolicy(request.getGenderPolicy());
         }
         if (request.getHasSharedKitchen() != null) {
             dorm.setHasSharedKitchen(request.getHasSharedKitchen());
@@ -187,6 +200,13 @@ public class DormService {
                 .orElse(null);
     }
     
+    @Transactional(readOnly = true)
+    public Dorm findEntityByCode(String code) {
+        DormCode dormCode = DormCode.valueOf(code.toUpperCase());
+        return dormRepository.findByDormCode(dormCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Dorm with code: " + code));
+    }
+    
     public Dorm save(Dorm dorm) {
         return dormRepository.save(dorm);
     }
@@ -196,8 +216,8 @@ public class DormService {
         return DormDto.builder()
                 .id(dorm.getId())
                 .name(dorm.getName())
+                .dormCode(dorm.getDormCode() != null ? dorm.getDormCode().name() : null)
                 .address(dorm.getAddress())
-                .genderPolicy(dorm.getGenderPolicy())
                 .hasSharedKitchen(dorm.getHasSharedKitchen())
                 .active(dorm.getActive())
                 .totalRooms(dorm.getTotalRooms())

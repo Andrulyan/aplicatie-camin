@@ -37,6 +37,20 @@ public class AdminUserService {
         return res.map(this::map);
     }
 
+    public Page<UserListItemDto> listStudents(String search, int page, int size) {
+        Pageable p = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        Page<User> res = (search == null || search.isBlank())
+                ? users.findByRole(Role.STUDENT, p)
+                : users.findByRoleAndEmailContainingIgnoreCaseOrFullNameContainingIgnoreCase(Role.STUDENT, search, search, p);
+        return res.map(this::map);
+    }
+
+    public UserListItemDto findById(Long id) {
+        User user = users.findById(id).orElseThrow(() -> 
+            new RuntimeException("User not found with id: " + id));
+        return map(user);
+    }
+
     public ResetPasswordResponse resetPassword(Long id) {
         User u = users.findById(id).orElseThrow();
         String pwd = generatePassword(12);
@@ -52,6 +66,59 @@ public class AdminUserService {
         users.save(u);
     }
 
+    public UserListItemDto createUser(UserUpdateRequest request) {
+        User user = new User();
+        user.setFullName(request.getFullName());
+        user.setEmail(request.getEmail());
+        user.setFaculty("ACS"); // Default faculty
+        user.setField(request.getField());
+        user.setStudyLevel(request.getStudyLevel());
+        user.setYear(request.getYear());
+        user.setFundingType(request.getFundingType());
+        user.setRole(Role.STUDENT);
+        user.setPasswordHash(encoder.encode("password123")); // Default password
+        user.setMustChangePassword(true);
+        
+        User savedUser = users.save(user);
+        return map(savedUser);
+    }
+
+    public UserListItemDto updateUser(Long id, UserUpdateRequest request) {
+        User user = users.findById(id).orElseThrow(() -> 
+            new RuntimeException("User not found with id: " + id));
+        
+        if (request.getFullName() != null) {
+            user.setFullName(request.getFullName());
+        }
+        if (request.getEmail() != null) {
+            user.setEmail(request.getEmail());
+        }
+        if (request.getFaculty() != null) {
+            user.setFaculty(request.getFaculty());
+        }
+        if (request.getField() != null) {
+            user.setField(request.getField());
+        }
+        if (request.getStudyLevel() != null) {
+            user.setStudyLevel(request.getStudyLevel());
+        }
+        if (request.getYear() != null) {
+            user.setYear(request.getYear());
+        }
+        if (request.getFundingType() != null) {
+            user.setFundingType(request.getFundingType());
+        }
+        
+        User savedUser = users.save(user);
+        return map(savedUser);
+    }
+
+    public void deleteUser(Long id) {
+        User user = users.findById(id).orElseThrow(() -> 
+            new RuntimeException("User not found with id: " + id));
+        users.delete(user);
+    }
+
     private UserListItemDto map(User u) {
         return UserListItemDto.builder()
                 .id(u.getId())
@@ -60,7 +127,10 @@ public class AdminUserService {
                 .field(u.getField())
                 .studyLevel(u.getStudyLevel())
                 .year(u.getYear())
-                .fundingType(u.getFundingType())
+                .fundingType(u.getFundingType().name())
+                .gender(u.getGender().name())
+                .exemption(u.getExemption())
+                .exemptionPct(u.getExemptionPct())
                 .role(u.getRole().name())
                 .createdAt(u.getCreatedAt() != null ? F.format(u.getCreatedAt()) : null)
                 .build();
@@ -79,7 +149,7 @@ public class AdminUserService {
                           String search,
                           String role,         // "ADMIN"/"STUDENT" sau null
                           String studyLevel,   // "L"/"M"/"D" sau null
-                          String fundingType   // "buget"/"taxa" sau null
+                          String fundingType   // "BUDGET"/"TAXA" sau null
     ) throws IOException {
         // colecteaza datele
         List<User> data = (search == null || search.isBlank())
@@ -98,13 +168,13 @@ public class AdminUserService {
             stream = stream.filter(u -> l.equalsIgnoreCase(nullToEmpty(u.getStudyLevel())));
         }
         if (fundingType != null && !fundingType.isBlank()) {
-            String f = fundingType.trim().toLowerCase(Locale.ROOT);
-            stream = stream.filter(u -> f.equalsIgnoreCase(nullToEmpty(u.getFundingType())));
+            String f = fundingType.trim().toUpperCase(Locale.ROOT);
+            stream = stream.filter(u -> f.equalsIgnoreCase(nullToEmpty(u.getFundingType().name())));
         }
 
         CSVPrinter csv = new CSVPrinter(new java.io.OutputStreamWriter(out, java.nio.charset.StandardCharsets.UTF_8),
                 CSVFormat.DEFAULT.builder()
-                        .setHeader("id","email","fullName","role","studyLevel","year","fundingType","faculty","field","createdAt")
+                        .setHeader("id","email","fullName","role","studyLevel","year","fundingType","gender","exemption","exemptionPct","faculty","field","createdAt")
                         .build());
 
         stream.forEach(u -> {
@@ -116,7 +186,10 @@ public class AdminUserService {
                         u.getRole().name(),
                         safe(u.getStudyLevel()),
                         u.getYear(),
-                        safe(u.getFundingType()),
+                        safe(u.getFundingType().name()),
+                        safe(u.getGender().name()),
+                        safe(u.getExemption()),
+                        u.getExemptionPct(),
                         safe(u.getFaculty()),
                         safe(u.getField()),
                         u.getCreatedAt() != null ? F.format(u.getCreatedAt()) : ""
