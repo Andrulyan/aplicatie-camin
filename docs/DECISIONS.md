@@ -1,0 +1,25 @@
+# DECISIONS — Aplicatie Camin
+- Android: 100% Java, Material 3, fara diacritice in cod.
+- Backend: Spring Boot 3, JPA, Flyway, JWT, MySQL.
+- Repartizare: folosim room_assignments (istoric clar) — nu beds.
+- Constrangeri & indexuri:
+  - users.email UNIQUE
+  - rooms(dorm_id, number) UNIQUE
+  - index rooms(dorm_id, gender_policy)
+  - index housing_requests(status, dorm_pref1)
+- Enumuri:
+  - User.gender: M|F
+  - User.fundingType: BUDGET|TAXA
+  - User.role: ADMIN|STUDENT
+  - HousingRequest.status: DRAFT|SUBMITTED|PROPOSED|ASSIGNED|REJECTED
+  - Contract.status: ACTIVE|CLOSED
+  - Payment.status: PENDING|PAID|OVERDUE
+- Pricing: tabel pricing_policy (BUDGET/TAXA) cu base_price; acelasi pret pe toate caminele.
+- Exemptions: users.exemption (none|orfan1|orfan2|cadru_didactic|social) + users.exemption_pct (0..100).
+- Rooms.gender_policy: MALE|FEMALE.
+- Auth:
+  - Reset parola de catre admin -> parola temporara + mustChangePassword=true + revocare refresh tokens.
+  - Refresh rotation: /auth/refresh emite access+refresh NOI si invalideaza refresh-ul vechi.
+- Exporturi: CSV RFC4180; PDF simplu (logo UPB/ACS, tabel).
+- Cereri cazare: DRAFT -> SUBMITTED -> (AI) PROPOSED -> ASSIGNED/REJECTED.
+- Commit alocari: @Transactional, idempotent, revalidari (student neasignat, loc liber, gender ok), optimistic locking pe RoomAssignment.

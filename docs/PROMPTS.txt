@@ -1,0 +1,98 @@
+=== PROMPT 2 — Import CSV extins ===
+TASK:
+- Extinde AdminImportService: users => gender, exemption, exemption_pct (map tolerant).
+- AdminImportPreferencesService: preferences.csv (email, cleanliness, quiet_hours, smoker, ac_usage, sociability, bedtime, w_*).
+- AdminImportRequestsService: requests.csv (email, dormPref1, dormPref2, dormPref3, roomSizePref, medicalNote, status=SUBMITTED).
+- AdminImportPricingService: pricing.csv (fundingType, basePrice) upsert.
+Endpoints:
+POST /api/v1/admin/import/students
+POST /api/v1/admin/import/preferences
+POST /api/v1/admin/import/requests
+POST /api/v1/admin/import/pricing
+Adauga in resources/seed/ fisiere sample si ruleaza importul.
+DONE cand datele apar corect in DB.
+
+=== PROMPT 3 — Auth hardening (reset + change + refresh rotation) ===
+TASK:
+- POST /api/v1/admin/users/{id}/reset-password -> parola temporara, mustChangePassword=true, revoke refresh tokens.
+- PUT  /api/v1/auth/change-password {oldPassword?, newPassword} -> daca mustChangePassword=true nu cere oldPassword.
+- POST /api/v1/auth/refresh -> access+refresh NOI, invalideaza refresh-ul vechi.
+- /api/v1/auth/me -> include mustChangePassword, gender, exemption, exemption_pct.
+- SecurityConfig: permitAll pe login/refresh/swagger.
+Unit tests minime la reset service. Smoke test cu curl. DONE cand toate fluxurile merg.
+
+=== PROMPT 4 — Preferences & Housing Requests API ===
+TASK:
+- GET/PUT /api/v1/students/{id}/preferences
+- POST /api/v1/students/{id}/housing-requests (SUBMITTED + snapshot)
+- GET /api/v1/students/{id}/housing-requests
+- GET /api/v1/housing-requests?status=&dorm=&gender=
+- Bean Validation + ControllerAdvice uniform.
+- Paginare cu limite.
+DONE cand curl trece si datele apar.
+
+=== PROMPT 5 — Contracts & Payments + export CSV/PDF ===
+TASK:
+- Service tarife (pricing_policy + exemption_pct).
+- Generare 9 plati lunare (dueDate configurabil).
+Endpoints:
+GET /students/{id}/contracts
+GET /students/{id}/payments
+GET /students/{id}/contracts/export?format=csv|pdf
+GET /students/{id}/payments/export?format=csv|pdf
+DONE cand descarc CSV/PDF valide.
+
+=== PROMPT 6 — Android: Authenticator + Login + Profile + ChangePassword ===
+TASK:
+- OkHttp Authenticator (single-flight, 1 retry).
+- Login: logo UPB/ACS, erori clare.
+- Profile: gender/funding/exemption/exemption_pct; ChangePasswordActivity.
+- TokenStore: salveaza refresh si update la refresh.
+- Unifica pachet modele.
+./gradlew assembleDebug -> DONE.
+
+=== PROMPT 7 — AI baseline + Repartizare + Commit -> Contracte/Plati ===
+TASK (Backend):
+- AssignmentBatch/Proposal/Decision entitati.
+- Algoritm baseline pe (dorm, gender) cu hard constraints; cost pe preferinte, tie-break determinist.
+Endpoints:
+POST /ai/batches {dormId, gender, algo:"BASELINE"}
+GET  /ai/batches/{id}/proposals
+POST /ai/proposals/{id}/decide {ACCEPT|REJECT}
+POST /ai/batches/{id}/commit -> scrie room_assignments + Contract + 9 Payments (TX + locking)
+(Frontend Admin): ecran Repartizare: filtru dorm/gen/status; Genereaza/Previz/Confirma.
+DONE cand seed-ul produce propuneri si commit reusit.
+
+=== PROMPT 8 — Android Student: MyRoom, Contracts, Payments (export) ===
+TASK:
+- MyRoomActivity: camera curenta (room_assignments activ) + colegi + butoane stub.
+- ContractsActivity: lista + export CSV/PDF.
+- PaymentsActivity: lista + export; status PENDING/PAID/OVERDUE.
+DONE cand student seed vede date reale.
+
+=== PROMPT 9 — QA, Seed, Postman, README ===
+TASK:
+- Seed minim: 10 studenti (M/F mix, funding/exemption), 6 camere (3 M, 3 F), 10 preferences, 10 requests SUBMITTED, 2-3 dormuri, pricing policy.
+- Postman collection + environment local.
+- README: run backend, import seed, AI flow, exporturi, build APK, user demo.
+- mvn package + assembleDebug OK.
+DONE cand pot rula cap-coada local.
+
+=== RECOVER CONTEXT ===
+RECOVER CONTEXT:
+1) Citeste docs/TASKLOG.md si docs/DECISIONS.md.
+2) Spune-mi ce module sunt DONE si ce urmeaza (docs/NEXT_PROMPT.md).
+3) Ruleaza "git log --oneline -n 10" si sincronizeaza cu TASKLOG.
+4) Asteapta OK.
+
+=== FINALIZE MODUL ===
+FINALIZE MODUL:
+1) Ruleaza:
+   - mvn -q -DskipTests package
+   - ./gradlew assembleDebug
+   - 2-3 smoke tests curl pe endpointurile nou create
+2) Actualizeaza docs/TASKLOG.md:
+   - marcheaza modulul curent ca DONE (branch, commit hash, tag)
+3) Scrie in docs/NEXT_PROMPT.md promptul urmator din docs/PROMPTS.txt
+4) Git: commit si tag modNN_done
+5) Raporteaza DONE + checklist si asteapta OK.
