@@ -49,4 +49,13 @@ public class HousingRequest {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @Column(name = "backlogs", nullable = false)
+    private Integer backlogs = 0;
+
+    @Column(name = "continuity", nullable = false)
+    private Boolean continuity = false;
+
+    @Column(name = "medical_priority", nullable = false)
+    private Boolean medicalPriority = false;
 }

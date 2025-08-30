@@ -1,0 +1,2 @@
+dormCode,dormName,number,floor,type,capacity,genderPolicy,monthlyRent,hasBathroom,hasKitchen,active
+P22,Camin P22,101,1,DOUBLE,2,FEMALE,300.0,True,False,True

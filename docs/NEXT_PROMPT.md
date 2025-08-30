@@ -1,13 +1,8 @@
-=== PROMPT 2 — Import CSV extins ===
+=== PROMPT 3 — Auth hardening (reset + change + refresh rotation) ===
 TASK:
-- Extinde AdminImportService: users => gender, exemption, exemption_pct (map tolerant).
-- AdminImportPreferencesService: preferences.csv (email, cleanliness, quiet_hours, smoker, ac_usage, sociability, bedtime, w_*).
-- AdminImportRequestsService: requests.csv (email, dormPref1, dormPref2, dormPref3, roomSizePref, medicalNote, status=SUBMITTED).
-- AdminImportPricingService: pricing.csv (fundingType, basePrice) upsert.
-Endpoints:
-POST /api/v1/admin/import/students
-POST /api/v1/admin/import/preferences
-POST /api/v1/admin/import/requests
-POST /api/v1/admin/import/pricing
-Adauga in resources/seed/ fisiere sample si ruleaza importul.
-DONE cand datele apar corect in DB.
+- POST /api/v1/admin/users/{id}/reset-password -> parola temporara, mustChangePassword=true, revoke refresh tokens.
+- PUT  /api/v1/auth/change-password {oldPassword?, newPassword} -> daca mustChangePassword=true nu cere oldPassword.
+- POST /api/v1/auth/refresh -> access+refresh NOI, invalideaza refresh-ul vechi.
+- /api/v1/auth/me -> include mustChangePassword, gender, exemption, exemption_pct.
+- SecurityConfig: permitAll pe login/refresh/swagger.
+Unit tests minime la reset service. Smoke test cu curl. DONE cand toate fluxurile merg.

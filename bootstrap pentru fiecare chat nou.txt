@@ -9,3 +9,16 @@ BOOTSTRAP NOU:
    - Urmatorul modul propus in NEXT_PROMPT.md
    - Branch curent si tag-ul ultimei livrari (daca exista)
 Asteapta confirmarea mea, apoi executa NEXT_PROMPT.md.
+
+
+
+
+BASE_URL="http://localhost:8080" \
+ADMIN_EMAIL="iulian.din@stud.acs.upb.ro" \
+ADMIN_PASS="Admin1234!" \
+SEED_DIR="K:\AN4\LICENTA\PROIECT\aplicatie-camin\camin-backend\src\main\resources\seed" \
+MODE="UPSERT" \
+DRY_RUN="false" \
+RESET_PASSWORDS="false" \
+K:\AN4\LICENTA\PROIECT\aplicatie-camin\import_seed.sh
+

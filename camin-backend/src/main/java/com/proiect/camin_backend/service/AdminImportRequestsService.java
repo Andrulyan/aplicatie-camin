@@ -44,6 +44,12 @@ public class AdminImportRequestsService {
                 String dormPref3 = getOrDefault(r, "dormPref3", null);
                 Integer roomSizePref = parseIntOrNull(getOrDefault(r, "roomSizePref", null));
                 String medicalNote = getOrDefault(r, "medicalNote", null);
+                
+                // Parse priority fields (optional)
+                Integer backlogs = parseIntOrNull(getOrDefault(r, "backlogs", "0"));
+                Boolean continuity = parseBooleanOrNull(getOrDefault(r, "continuity", "false"));
+                Boolean medicalPriority = parseBooleanOrNull(getOrDefault(r, "medicalPriority", "false"));
+                LocalDateTime createdAt = parseDateTimeOrNull(getOrDefault(r, "created_at", null));
 
                 User user = userRepo.findByEmail(email)
                         .orElseThrow(() -> new IllegalArgumentException("User not found: " + email));
@@ -60,6 +66,11 @@ public class AdminImportRequestsService {
                     existing.setMedicalNote(medicalNote);
                     existing.setStatus(HousingRequestStatus.SUBMITTED);
                     existing.setUpdatedAt(LocalDateTime.now());
+                    
+                    // Update priority fields
+                    existing.setBacklogs(backlogs != null ? backlogs : 0);
+                    existing.setContinuity(continuity != null ? continuity : false);
+                    existing.setMedicalPriority(medicalPriority != null ? medicalPriority : false);
                     
                     // Create snapshot of current preferences
                     PreferenceProfile profile = preferenceRepo.findByStudentId(user.getId()).orElse(null);
@@ -98,7 +109,10 @@ public class AdminImportRequestsService {
                             .roomSizePref(roomSizePref)
                             .medicalNote(medicalNote)
                             .status(HousingRequestStatus.SUBMITTED)
-                            .createdAt(LocalDateTime.now())
+                            .backlogs(backlogs != null ? backlogs : 0)
+                            .continuity(continuity != null ? continuity : false)
+                            .medicalPriority(medicalPriority != null ? medicalPriority : false)
+                            .createdAt(createdAt != null ? createdAt : LocalDateTime.now())
                             .updatedAt(LocalDateTime.now())
                             .build();
 
@@ -156,6 +170,26 @@ public class AdminImportRequestsService {
         if (s == null || s.trim().isEmpty()) return null;
         try {
             return Integer.parseInt(s.trim());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static Boolean parseBooleanOrNull(String s) {
+        if (s == null || s.trim().isEmpty()) return null;
+        String trimmed = s.trim().toLowerCase();
+        if ("true".equals(trimmed) || "1".equals(trimmed) || "yes".equals(trimmed)) {
+            return true;
+        } else if ("false".equals(trimmed) || "0".equals(trimmed) || "no".equals(trimmed)) {
+            return false;
+        }
+        return false; // Default to false for unparseable values
+    }
+
+    private static LocalDateTime parseDateTimeOrNull(String s) {
+        if (s == null || s.trim().isEmpty()) return null;
+        try {
+            return LocalDateTime.parse(s.trim());
         } catch (Exception e) {
             return null;
         }
