@@ -23,7 +23,14 @@ Note: AdminImportService extins cu gender, exemption, exemption_pct; AdminImport
 
 ## mod03-priority-fields
 Status: DONE
-Branch: main
+Branch: plan/bootstrap
 Tag: mod03_done
-Commit: [commit_hash]
+Commit: 504a9a4
 Note: PROMPT 2b implementat: Flyway V26 cu coloanele backlogs, continuity, medical_priority + index idx_hr_priority; HousingRequest entity actualizat; AdminImportRequestsService extins pentru noile coloane CSV; AdminHousingRequestController cu PUT /{id}/priority; HousingRequestController cu GET endpoint; DTO HousingRequestPriorityUpdateDto; CSV sample cu noile coloane.
+
+## mod04-auth-hardening
+Status: DONE
+Branch: plan/bootstrap
+Tag: mod04_done
+Commit: [pending]
+Note: PROMPT 3 implementat: POST /api/v1/admin/users/{id}/reset-password cu parola temporara + mustChangePassword=true + revoke refresh tokens; PUT /api/v1/auth/change-password cu logica mustChangePassword; POST /api/v1/auth/refresh cu token rotation (invalidare vechiul token); /api/v1/auth/me include mustChangePassword + gender + exemption + exemption_pct; RefreshToken entity + RefreshTokenService + migrari V27/V28; Unit tests AdminUserServiceTest; Smoke tests cu PowerShell validate toate fluxurile.

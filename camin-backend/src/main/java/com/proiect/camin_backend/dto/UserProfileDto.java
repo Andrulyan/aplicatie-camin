@@ -17,4 +17,5 @@ public class UserProfileDto {
     private Integer exemptionPct;
     private String role;
     private String createdAt;
+    private Boolean mustChangePassword;
 }

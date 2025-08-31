@@ -27,6 +27,7 @@ public class AdminUserService {
 
     private final UserRepository users;
     private final PasswordEncoder encoder;
+    private final RefreshTokenService refreshTokenService;
     private static final DateTimeFormatter F = DateTimeFormatter.ISO_INSTANT;
 
     public Page<UserListItemDto> list(String search, int page, int size) {
@@ -57,6 +58,10 @@ public class AdminUserService {
         u.setPasswordHash(encoder.encode(pwd));
         u.setMustChangePassword(true);
         users.save(u);
+        
+        // Revoke all refresh tokens for security
+        refreshTokenService.revokeAllTokensForUser(u.getEmail());
+        
         return ResetPasswordResponse.builder().newPassword(pwd).build();
     }
 

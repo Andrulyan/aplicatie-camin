@@ -1,0 +1,308 @@
+{
+  "schemas": [
+    {
+      "importType": "students",
+      "description": "Import students/users with extended profile information",
+      "requiredColumns": ["email"],
+      "optionalColumns": [
+        {
+          "columnName": "fullName",
+          "defaultValue": "",
+          "description": "Student's full name",
+          "dataType": "String"
+        },
+        {
+          "columnName": "faculty",
+          "defaultValue": "ACS",
+          "description": "Faculty name",
+          "dataType": "String"
+        },
+        {
+          "columnName": "field",
+          "defaultValue": "IS",
+          "description": "Field of study",
+          "dataType": "String"
+        },
+        {
+          "columnName": "studyLevel",
+          "defaultValue": "L",
+          "description": "Study level (L=Licenta, M=Master, D=Doctorat)",
+          "dataType": "String"
+        },
+        {
+          "columnName": "year",
+          "defaultValue": "1",
+          "description": "Study year",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "fundingType",
+          "defaultValue": "BUDGET",
+          "description": "Funding type",
+          "dataType": "String"
+        },
+        {
+          "columnName": "role",
+          "defaultValue": "STUDENT",
+          "description": "User role",
+          "dataType": "String"
+        },
+        {
+          "columnName": "password",
+          "defaultValue": "Start123!",
+          "description": "User password",
+          "dataType": "String"
+        },
+        {
+          "columnName": "gender",
+          "defaultValue": "M",
+          "description": "Gender",
+          "dataType": "String"
+        },
+        {
+          "columnName": "exemption",
+          "defaultValue": "none",
+          "description": "Exemption type",
+          "dataType": "String"
+        },
+        {
+          "columnName": "exemption_pct",
+          "defaultValue": "0",
+          "description": "Exemption percentage",
+          "dataType": "Integer"
+        }
+      ],
+      "aliases": [
+        {
+          "primaryName": "gender",
+          "alternativeNames": ["M", "MALE", "MASCULIN", "F", "FEMALE", "FEMININ"],
+          "description": "Gender with multiple accepted values"
+        },
+        {
+          "primaryName": "fundingType",
+          "alternativeNames": ["BUDGET", "B", "TAXA", "T"],
+          "description": "Funding type with short forms"
+        },
+        {
+          "primaryName": "exemption",
+          "alternativeNames": ["none", "niciuna", "orfan1", "orfan_1", "orfan2", "orfan_2", "cadru_didactic", "cadru", "profesor", "social", "sociala"],
+          "description": "Exemption types with multiple language support"
+        }
+      ],
+      "exampleHeader": "email,fullName,faculty,field,studyLevel,year,fundingType,role,password,gender,exemption,exemption_pct"
+    },
+    {
+      "importType": "rooms",
+      "description": "Import rooms with dormitory information",
+      "requiredColumns": ["dormName", "roomNumber", "type", "capacity", "roomGenderPolicy", "monthlyRent"],
+      "optionalColumns": [
+        {
+          "columnName": "address",
+          "defaultValue": "",
+          "description": "Dormitory address",
+          "dataType": "String"
+        },
+        {
+          "columnName": "floor",
+          "defaultValue": "",
+          "description": "Floor number",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "active",
+          "defaultValue": "true",
+          "description": "Room active status",
+          "dataType": "Boolean"
+        },
+        {
+          "columnName": "hasBathroom",
+          "defaultValue": "false",
+          "description": "Has bathroom",
+          "dataType": "Boolean"
+        },
+        {
+          "columnName": "hasKitchen",
+          "defaultValue": "false",
+          "description": "Has kitchen",
+          "dataType": "Boolean"
+        }
+      ],
+      "aliases": [],
+      "exampleHeader": "dormName,roomNumber,type,capacity,roomGenderPolicy,monthlyRent,address,floor,active,hasBathroom,hasKitchen"
+    },
+    {
+      "importType": "preferences",
+      "description": "Import student preference profiles",
+      "requiredColumns": ["email"],
+      "optionalColumns": [
+        {
+          "columnName": "cleanliness",
+          "defaultValue": "5",
+          "description": "Cleanliness preference (1-10)",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "quiet_hours",
+          "defaultValue": "5",
+          "description": "Quiet hours preference (1-10)",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "smoker",
+          "defaultValue": "false",
+          "description": "Smoking preference",
+          "dataType": "Boolean"
+        },
+        {
+          "columnName": "ac_usage",
+          "defaultValue": "5",
+          "description": "AC usage preference (1-10)",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "sociability",
+          "defaultValue": "5",
+          "description": "Sociability preference (1-10)",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "bedtime",
+          "defaultValue": "5",
+          "description": "Bedtime preference (1-10)",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "w_cleanliness",
+          "defaultValue": "5",
+          "description": "Cleanliness weight (1-10)",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "w_quiet_hours",
+          "defaultValue": "5",
+          "description": "Quiet hours weight (1-10)",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "w_smoker",
+          "defaultValue": "5",
+          "description": "Smoking weight (1-10)",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "w_ac_usage",
+          "defaultValue": "5",
+          "description": "AC usage weight (1-10)",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "w_sociability",
+          "defaultValue": "5",
+          "description": "Sociability weight (1-10)",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "w_bedtime",
+          "defaultValue": "5",
+          "description": "Bedtime weight (1-10)",
+          "dataType": "Integer"
+        }
+      ],
+      "aliases": [
+        {
+          "primaryName": "smoker",
+          "alternativeNames": ["true", "1", "yes", "da", "false", "0", "no", "nu"],
+          "description": "Boolean values with multiple formats"
+        }
+      ],
+      "exampleHeader": "email,cleanliness,quiet_hours,smoker,ac_usage,sociability,bedtime,w_cleanliness,w_quiet_hours,w_smoker,w_ac_usage,w_sociability,w_bedtime"
+    },
+    {
+      "importType": "requests",
+      "description": "Import housing requests with priority fields",
+      "requiredColumns": ["email"],
+      "optionalColumns": [
+        {
+          "columnName": "dormPref1",
+          "defaultValue": "",
+          "description": "First dorm preference",
+          "dataType": "String"
+        },
+        {
+          "columnName": "dormPref2",
+          "defaultValue": "",
+          "description": "Second dorm preference",
+          "dataType": "String"
+        },
+        {
+          "columnName": "dormPref3",
+          "defaultValue": "",
+          "description": "Third dorm preference",
+          "dataType": "String"
+        },
+        {
+          "columnName": "roomSizePref",
+          "defaultValue": "",
+          "description": "Room size preference",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "medicalNote",
+          "defaultValue": "",
+          "description": "Medical notes",
+          "dataType": "String"
+        },
+        {
+          "columnName": "status",
+          "defaultValue": "SUBMITTED",
+          "description": "Request status",
+          "dataType": "String"
+        },
+        {
+          "columnName": "backlogs",
+          "defaultValue": "0",
+          "description": "Number of backlogs",
+          "dataType": "Integer"
+        },
+        {
+          "columnName": "continuity",
+          "defaultValue": "false",
+          "description": "Continuity preference",
+          "dataType": "Boolean"
+        },
+        {
+          "columnName": "medicalPriority",
+          "defaultValue": "false",
+          "description": "Medical priority",
+          "dataType": "Boolean"
+        },
+        {
+          "columnName": "created_at",
+          "defaultValue": "",
+          "description": "Creation timestamp",
+          "dataType": "DateTime"
+        }
+      ],
+      "aliases": [],
+      "exampleHeader": "email,dormPref1,dormPref2,dormPref3,roomSizePref,medicalNote,status,backlogs,continuity,medicalPriority,created_at"
+    },
+    {
+      "importType": "pricing",
+      "description": "Import pricing policies for different funding types",
+      "requiredColumns": ["fundingType", "basePrice"],
+      "optionalColumns": [],
+      "aliases": [
+        {
+          "primaryName": "fundingType",
+          "alternativeNames": ["BUDGET", "B", "TAXA", "T"],
+          "description": "Funding type with short forms"
+        }
+      ],
+      "exampleHeader": "fundingType,basePrice"
+    }
+  ],
+  "totalSchemas": 5,
+  "apiVersion": "1.0",
+  "generatedAt": "2025-08-30T08:15:00",
+  "notes": "Schema information based on code analysis. All importers maintain backwards compatibility."
+}

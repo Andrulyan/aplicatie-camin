@@ -24,7 +24,7 @@ public class AdminBootstrap {
     private final PasswordEncoder encoder;
 
     @Value("${app.admin.email:iulian.din@stud.acs.upb.ro}")    private String email;
-    @Value("${app.admin.password:Admin123!}")             private String password;
+    @Value("${app.admin.password:Admin1234!}")             private String password;
     @Value("${app.admin.fullName:Andrei Iulian Din}")            private String fullName;
     @Value("${app.admin.studyLevel:M}")                   private String studyLevel;
     @Value("${app.admin.year:1}")                         private Integer year;

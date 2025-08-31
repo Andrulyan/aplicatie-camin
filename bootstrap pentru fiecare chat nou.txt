@@ -15,10 +15,12 @@ Asteapta confirmarea mea, apoi executa NEXT_PROMPT.md.
 
 BASE_URL="http://localhost:8080" \
 ADMIN_EMAIL="iulian.din@stud.acs.upb.ro" \
-ADMIN_PASS="Admin1234!" \
-SEED_DIR="K:\AN4\LICENTA\PROIECT\aplicatie-camin\camin-backend\src\main\resources\seed" \
+ADMIN_PASS='Admin1234!' \
+SEED_DIR="/k/AN4/LICENTA/PROIECT/aplicatie-camin/camin-backend/src/main/resources/seed" \
 MODE="UPSERT" \
 DRY_RUN="false" \
 RESET_PASSWORDS="false" \
-K:\AN4\LICENTA\PROIECT\aplicatie-camin\import_seed.sh
+ROOMS="${SEED_DIR}/rooms.csv" \
+./import_seed.sh
+
 

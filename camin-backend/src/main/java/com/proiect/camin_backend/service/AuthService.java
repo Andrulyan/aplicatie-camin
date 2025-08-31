@@ -22,13 +22,16 @@ public class AuthService {
     private final PasswordEncoder encoder;
     private final AuthenticationManager authManager;
     private final JwtService jwt;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthService(UserRepository users, PasswordEncoder encoder,
-                       AuthenticationManager authManager, JwtService jwt) {
+                       AuthenticationManager authManager, JwtService jwt,
+                       RefreshTokenService refreshTokenService) {
         this.users = users;
         this.encoder = encoder;
         this.authManager = authManager;
         this.jwt = jwt;
+        this.refreshTokenService = refreshTokenService;
     }
 
     public void validateEmailDomain(String email) {
@@ -71,7 +74,7 @@ public class AuthService {
         String access = jwt.generateAccessToken(u.getEmail(), Map.of(
                 "role", "ROLE_" + u.getRole().name()
         ));
-        String refresh = jwt.generateRefreshToken(u.getEmail());
+        String refresh = refreshTokenService.createRefreshToken(u.getEmail());
         return AuthResponse.builder()
                 .accessToken(access)
                 .refreshToken(refresh)
@@ -80,12 +83,22 @@ public class AuthService {
     }
 
     public AuthResponse refresh(RefreshRequest req) {
-        String email = jwt.extractSubject(req.getRefreshToken());
+        // Validate refresh token
+        if (!refreshTokenService.isValidToken(req.getRefreshToken())) {
+            throw new IllegalArgumentException("Invalid or expired refresh token");
+        }
+        
+        String email = refreshTokenService.getUserEmailFromToken(req.getRefreshToken());
         User u = users.findByEmail(email).orElseThrow();
+        
+        // Revoke old token and create new ones
+        refreshTokenService.revokeToken(req.getRefreshToken());
+        String newRefresh = refreshTokenService.createRefreshToken(email);
         String access = jwt.generateAccessToken(email, Map.of("role", "ROLE_" + u.getRole().name()));
+        
         return AuthResponse.builder()
                 .accessToken(access)
-                .refreshToken(req.getRefreshToken())
+                .refreshToken(newRefresh)
                 .mustChangePassword(Boolean.TRUE.equals(u.getMustChangePassword()))
                 .build();
     }
@@ -93,10 +106,28 @@ public class AuthService {
     @Transactional
     public void changePassword(String email, ChangePasswordRequest req) {
         User u = users.findByEmail(email).orElseThrow();
-        // optional: verify oldPassword; pentru demo poți permite set direct
+        
+        // Dacă mustChangePassword=true, nu cere oldPassword
+        if (!Boolean.TRUE.equals(u.getMustChangePassword())) {
+            // Altfel, verifică oldPassword
+            if (req.getOldPassword() == null || req.getOldPassword().isBlank()) {
+                throw new IllegalArgumentException("Old password is required");
+            }
+            if (!encoder.matches(req.getOldPassword(), u.getPasswordHash())) {
+                throw new IllegalArgumentException("Invalid old password");
+            }
+        }
+        
+        if (req.getNewPassword() == null || req.getNewPassword().length() < 6) {
+            throw new IllegalArgumentException("New password must be at least 6 characters");
+        }
+        
         u.setPasswordHash(encoder.encode(req.getNewPassword()));
         u.setMustChangePassword(false);
         users.save(u);
+        
+        // Revoke all refresh tokens for security
+        refreshTokenService.revokeAllTokensForUser(email);
     }
 
     public UserProfileDto me(String email) {
@@ -115,6 +146,7 @@ public class AuthService {
                 .exemptionPct(u.getExemptionPct())
                 .role(u.getRole().name())
                 .createdAt(u.getCreatedAt().toString())
+                .mustChangePassword(Boolean.TRUE.equals(u.getMustChangePassword()))
                 .build();
     }
 }

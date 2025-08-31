@@ -1,0 +1,14 @@
+-- V27: Create refresh_tokens table for token rotation
+
+CREATE TABLE refresh_tokens (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    token VARCHAR(255) NOT NULL UNIQUE,
+    userEmail VARCHAR(255) NOT NULL,
+    expiresAt TIMESTAMP NOT NULL,
+    revoked BOOLEAN NOT NULL DEFAULT FALSE,
+    createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    
+    INDEX idx_token_revoked (token, revoked),
+    INDEX idx_user_email (userEmail),
+    INDEX idx_expires_at (expiresAt)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

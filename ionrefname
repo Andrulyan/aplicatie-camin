@@ -1,0 +1,7 @@
+[33m504a9a4[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mplan/bootstrap[m[33m, [m[1;33mtag: [m[1;33mmod03_done[m[33m)[m mod03-priority-fields: Implementare PROMPT 2b - Prioritizare cereri cu backlogs, continuity, medicalPriority
+[33m33702fc[m[33m ([m[1;33mtag: [m[1;33mmod02_done[m[33m)[m mod02: Import CSV extins implementat - AdminImportService extins, servicii noi pentru preferences/requests/pricing, endpoint-uri POST /api/v1/admin/import/*, fișiere CSV sample
+[33m5d62c92[m[33m ([m[1;33mtag: [m[1;33mmod01_done[m[33m)[m chore(docs): bootstrap TASKLOG/DECISIONS/NEXT_PROMPT/PROMPTS after mod01
+[33md4ed7eb[m[33m ([m[1;32mfeature/rooms-gender-policy[m[33m)[m checkpoint before moving gender policy to rooms
+[33m34d610d[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m ♻️ Restructurat repo: frontend-module separat, backend Maven, docs
+[33m3fb4dde[m Initial commit, schelete pt backend
+[33m0f0abff[m Initial commit

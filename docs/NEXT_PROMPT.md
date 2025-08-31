@@ -6,3 +6,5 @@ TASK:
 - /api/v1/auth/me -> include mustChangePassword, gender, exemption, exemption_pct.
 - SecurityConfig: permitAll pe login/refresh/swagger.
 Unit tests minime la reset service. Smoke test cu curl. DONE cand toate fluxurile merg.
+
+- verifica ce sa facut si ce nu din astea de sus

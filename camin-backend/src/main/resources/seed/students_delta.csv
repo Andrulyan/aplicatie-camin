@@ -1,0 +1,6 @@
+email,fullName,faculty,field,studyLevel,year,fundingType,role,password,gender,exemption,exemption_pct
+delta.s1@stud.acs.upb.ro,Delta Studenta 1,ACS,IS,L,1,BUDGET,STUDENT,Start123!,F,none,0
+delta.s2@stud.acs.upb.ro,Delta Student 2,ACS,CTI,L,2,TAXA,STUDENT,Start123!,M,none,0
+delta.s3@stud.acs.upb.ro,Delta Studenta 3,ACS,IS,M,1,BUDGET,STUDENT,Start123!,F,none,0
+delta.s4@stud.acs.upb.ro,Delta Student 4,ACS,CTI,L,3,BUDGET,STUDENT,Start123!,M,none,0
+delta.s5@stud.acs.upb.ro,Delta Student 5,ACS,IS,L,4,TAXA,STUDENT,Start123!,M,none,0

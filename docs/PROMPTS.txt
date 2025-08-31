@@ -29,6 +29,11 @@ TASK:
 - GET /api/v1/housing-requests?status=&dorm=&gender=
 - Bean Validation + ControllerAdvice uniform.
 - Paginare cu limite.
+Student NU trimite backlogs/continuity/medicalPriority (sunt gestionate de Admin sau import academic).
+
+La GET /api/v1/housing-requests include câmpurile în DTO (pentru Admin UI).
+
+Opțional: filtru ?medical=true|false pentru listare rapidă.
 DONE cand curl trece si datele apar.
 
 === PROMPT 5 — Contracts & Payments + export CSV/PDF ===

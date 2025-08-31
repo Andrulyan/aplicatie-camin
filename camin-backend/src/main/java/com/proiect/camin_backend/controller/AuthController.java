@@ -35,7 +35,7 @@ public class AuthController {
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','STUDENT')")
-    @PostMapping("/change-password")
+    @PutMapping("/change-password")
     public ResponseEntity<Void> changePassword(@AuthenticationPrincipal UserDetails ud,
                                                @RequestBody @Valid ChangePasswordRequest req) {
         auth.changePassword(ud.getUsername(), req);
