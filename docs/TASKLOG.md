@@ -48,3 +48,10 @@ Branch: plan/bootstrap
 Tag: mod06_done
 Commit: 8dfdae2
 Note: PROMPT 5 implementat: ContractService și PaymentService cu calcul tarife (pricing_policy + exemption_pct); generare 9 plăți lunare automate (Oct-Iunie); endpoint-uri GET /students/{id}/contracts, GET /students/{id}/payments; export CSV/PDF profesional cu ExportService; DTO mapping complet; dependență iText PDF adăugată; compilare backend + Android validată.
+
+## mod07-android-auth
+Status: DONE
+Branch: plan/bootstrap
+Tag: mod07_done
+Commit: e7ae909
+Note: PROMPT 6 implementat: OkHttp Authenticator cu single-flight și 1 retry; TokenStore extins cu refresh token și mustChangePassword; Login cu logo UPB/ACS și erori clare; ProfileActivity cu afișare gender/funding/exemption/exemption_pct; ChangePasswordActivity cu handle mustChangePassword flag; Unificare pachet modele (models → model); AuthApi extins cu changePassword; TokenAuthenticator pentru refresh automat; ./gradlew assembleDebug: BUILD SUCCESSFUL.
