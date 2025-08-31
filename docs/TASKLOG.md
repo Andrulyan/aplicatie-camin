@@ -41,3 +41,10 @@ Branch: plan/bootstrap
 Tag: mod05_done
 Commit: 6f7e8fd
 Note: PROMPT 4 implementat: GET/PUT /api/v1/students/{id}/preferences cu PreferenceProfileService; POST /api/v1/students/{id}/housing-requests cu status SUBMITTED + snapshot preferences JSON; GET /api/v1/students/{id}/housing-requests; GET /api/v1/housing-requests cu filtrare pe status/dorm/gender/medical; Bean Validation + ControllerAdvice uniform; Paginare cu limite (maxSize=50); DTOs: PreferenceProfileDto, HousingRequestDto, HousingRequestCreateDto; Repository queries avansate cu @Query; Smoke tests PowerShell validate toate endpoint-urile.
+
+## mod06-contracts-payments
+Status: DONE
+Branch: plan/bootstrap
+Tag: mod06_done
+Commit: [will be set after commit]
+Note: PROMPT 5 implementat: ContractService și PaymentService cu calcul tarife (pricing_policy + exemption_pct); generare 9 plăți lunare automate (Oct-Iunie); endpoint-uri GET /students/{id}/contracts, GET /students/{id}/payments; export CSV/PDF profesional cu ExportService; DTO mapping complet; dependență iText PDF adăugată; compilare backend + Android validată.

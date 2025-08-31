@@ -66,6 +66,29 @@ GET  /ai/batches/{id}/proposals
 POST /ai/proposals/{id}/decide {ACCEPT|REJECT}
 POST /ai/batches/{id}/commit -> scrie room_assignments + Contract + 9 Payments (TX + locking)
 (Frontend Admin): ecran Repartizare: filtru dorm/gen/status; Genereaza/Previz/Confirma.
+In serviciul care pregateste candidatii pe batch:
+
+selecție SUBMITTED pe (dorm preferat, gen):
+
+
+WHERE status = 'SUBMITTED' 
+  AND (dorm_pref1 = :dorm OR dorm_pref2 = :dorm OR dorm_pref3 = :dorm)
+  AND user.gender = :gender
+ORDER BY 
+  hr.medical_priority DESC,
+  hr.continuity DESC,
+  hr.backlogs ASC,
+  hr.created_at ASC,
+  hr.id ASC
+
+
+iterezi cererile in ordinea asta si aplici hard constraints (gen camera = gen student, loc liber etc.), apoi scorul de compatibilitate (preferințe).
+
+Include în “propunere” și un priorityReasons cu ceva de genul:
+
+"medical": true/false, "continuity": true/false, "backlogs": N, "submittedAt": created_at.
+
+- verifici ce e facut si ce nu
 DONE cand seed-ul produce propuneri si commit reusit.
 
 === PROMPT 8 — Android Student: MyRoom, Contracts, Payments (export) ===

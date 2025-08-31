@@ -13,6 +13,17 @@ Asteapta confirmarea mea, apoi executa NEXT_PROMPT.md.
 
 
 
+
+1) Citeste Project Instructions.
+2) Citeste docs/TASKLOG.md, docs/DECISIONS.md, docs/NEXT_PROMPT.md si docs/PROMPTS.txt.
+3) Raspunde cu:
+   - Ultimul modul marcat DONE (din TASKLOG)
+   - Ce urmeaza (din NEXT_PROMPT)
+   - Branch curent + ultimul tag creat
+Asteapta OK-ul meu, apoi EXECUTA docs/NEXT_PROMPT.md si, la final, ruleaza "FINALIZE MODUL" din docs/PROMPTS.txt.
+
+
+
 BASE_URL="http://localhost:8080" \
 ADMIN_EMAIL="iulian.din@stud.acs.upb.ro" \
 ADMIN_PASS='Admin1234!' \
@@ -20,7 +31,6 @@ SEED_DIR="/k/AN4/LICENTA/PROIECT/aplicatie-camin/camin-backend/src/main/resource
 MODE="UPSERT" \
 DRY_RUN="false" \
 RESET_PASSWORDS="false" \
-ROOMS="${SEED_DIR}/rooms.csv" \
 ./import_seed.sh
 
 
