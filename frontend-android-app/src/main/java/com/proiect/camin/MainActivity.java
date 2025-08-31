@@ -362,16 +362,16 @@ public class MainActivity extends AppCompatActivity {
             "• Product: " + android.os.Build.PRODUCT);
 
         try {
-            Call<java.util.List<com.proiect.camin.models.Room>> call = apiService.getAllRooms();
+            Call<java.util.List<com.proiect.camin.model.Room>> call = apiService.getAllRooms();
             tvRoomsList.setText(tvRoomsList.getText() + "\n✅ Call object creat cu succes!");
 
-            call.enqueue(new Callback<java.util.List<com.proiect.camin.models.Room>>() {
+            call.enqueue(new Callback<java.util.List<com.proiect.camin.model.Room>>() {
                 @Override
-                public void onResponse(Call<java.util.List<com.proiect.camin.models.Room>> call,
-                                     Response<java.util.List<com.proiect.camin.models.Room>> response) {
+                public void onResponse(Call<java.util.List<com.proiect.camin.model.Room>> call,
+                                     Response<java.util.List<com.proiect.camin.model.Room>> response) {
                     if (response.isSuccessful()) {
                         if (response.body() != null) {
-                            java.util.List<com.proiect.camin.models.Room> rooms = response.body();
+                            java.util.List<com.proiect.camin.model.Room> rooms = response.body();
                             displayRooms(rooms);
                             Log.d(TAG, "Loaded " + rooms.size() + " rooms successfully");
                         } else {
@@ -448,7 +448,7 @@ public class MainActivity extends AppCompatActivity {
                 }
 
                 @Override
-                public void onFailure(Call<java.util.List<com.proiect.camin.models.Room>> call, Throwable t) {
+                public void onFailure(Call<java.util.List<com.proiect.camin.model.Room>> call, Throwable t) {
                     String errorMessage = t.getMessage();
                     if (errorMessage == null) {
                         errorMessage = "Eroare necunoscută";
@@ -506,7 +506,7 @@ public class MainActivity extends AppCompatActivity {
     /**
      * Display rooms list
      */
-    private void displayRooms(java.util.List<com.proiect.camin.models.Room> rooms) {
+    private void displayRooms(java.util.List<com.proiect.camin.model.Room> rooms) {
         if (rooms == null) {
             tvRoomsList.setText("❌ EROARE: Lista de camere este null!\n\n" +
                 "💡 Posibile cauze:\n" +
@@ -538,7 +538,7 @@ public class MainActivity extends AppCompatActivity {
         sb.append("📋 CAMERE DISPONIBILE (").append(rooms.size()).append("):\n\n");
 
         for (int i = 0; i < rooms.size(); i++) {
-            com.proiect.camin.models.Room room = rooms.get(i);
+            com.proiect.camin.model.Room room = rooms.get(i);
             sb.append("🏠 Camera ").append(i + 1).append(":\n");
 
             if (room.getRoomNumber() != null) {

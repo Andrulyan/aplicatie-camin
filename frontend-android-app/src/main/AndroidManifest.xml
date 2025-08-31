@@ -49,6 +49,11 @@
             android:theme="@style/Theme.CaminApp" />
             
         <activity
+            android:name=".ui.changepassword.ChangePasswordActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CaminApp" />
+            
+        <activity
             android:name=".ui.admin.StudentManagementActivity"
             android:exported="false"
             android:theme="@style/Theme.CaminApp" />

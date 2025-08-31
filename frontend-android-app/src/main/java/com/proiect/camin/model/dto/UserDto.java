@@ -11,6 +11,10 @@ public class UserDto {
     private String fundingType;
     private String role;
     private String createdAt;
+    private String gender;
+    private String exemption;
+    private Integer exemptionPct;
+    private boolean mustChangePassword;
     
     // Default constructor for Gson
     public UserDto() {}
@@ -122,6 +126,38 @@ public class UserDto {
     
     public void setCreatedAt(String createdAt) {
         this.createdAt = createdAt;
+    }
+    
+    public String getGender() {
+        return gender;
+    }
+    
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+    
+    public String getExemption() {
+        return exemption;
+    }
+    
+    public void setExemption(String exemption) {
+        this.exemption = exemption;
+    }
+    
+    public Integer getExemptionPct() {
+        return exemptionPct;
+    }
+    
+    public void setExemptionPct(Integer exemptionPct) {
+        this.exemptionPct = exemptionPct;
+    }
+    
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+    
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
     }
     
     // Legacy getters for backward compatibility

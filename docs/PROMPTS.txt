@@ -47,6 +47,77 @@ GET /students/{id}/contracts/export?format=csv|pdf
 GET /students/{id}/payments/export?format=csv|pdf
 DONE cand descarc CSV/PDF valide.
 
+
+
+=== PROMPT 5A — Raportare probleme (Sesizări/Tichete) ===
+TASK (Backend):
+
+Entități: Ticket(id, studentId, category, title, description, status, priority, createdAt, updatedAt, closedAt, dormId?, roomId?)
+TicketComment(id, ticketId, authorId, message, createdAt)
+TicketAttachment(id, ticketId, filename, contentType, size, storageKey, uploadedAt)
+status: OPEN, IN_PROGRESS, RESOLVED, REJECTED.
+Validări Bean, rate-limit ușor la create (ex. max 5/h per student).
+RBAC: Student poate create, list own, comment own; Admin poate list all, filter, assign? (optional), change status, comment.
+Upload atașamente(poze, ma gandesc): multipart → salvează pe disc în storage/tickets/{ticketId}/... (sau S3 dacă există).
+Filtre listare admin: ?status=&category=&dormId=&roomId=&studentEmail=&from=&to= + paginare.
+Export CSV pentru admin (ultimele 90 zile).
+
+Endpoints:
+
+POST /api/v1/tickets (student)
+GET /api/v1/tickets/mine?page=&size= (student)
+GET /api/v1/tickets/{id} (owner/admin)
+POST /api/v1/tickets/{id}/comments
+POST /api/v1/tickets/{id}/attachments (multipart)
+GET /api/v1/admin/tickets?page=&size=&status=&category=&dormId=&studentEmail=&from=&to=
+PUT /api/v1/admin/tickets/{id}/status {status}
+GET /api/v1/admin/tickets/export?from=&to=&status= (CSV)
+Seed: 5–10 tichete diverse, 2–3 comentarii, 1 atașament dummy.
+
+-verifica atent ce e si ce trebuie facut.
+
+DONE când:
+curl create/list/status-change funcționează;
+export CSV descarcă date valide;
+în DB apar tabelele și rândurile corecte.
+
+=== PROMPT 5B — Forum & Anunțuri & Evenimente (Social) ===
+Țintă: forum simplu + anunțuri oficiale + evenimente, fără a modifica schema users/preferences.
+
+TASK (Backend):
+Entități:
+Forum: ForumCategory(id, name, description, isLocked);
+ForumThread(id, categoryId, authorId, title, createdAt, updatedAt, isLocked, pin);
+ForumPost(id, threadId, authorId, content, createdAt, updatedAt);
+Anunțuri: Announcement(id, title, body, publishedAt, expiresAt?, audience? (ALL|DORM|YEAR))
+Evenimente: Event(id, title, description, startAt, endAt, location, capacity?, tags (csv/json), createdBy, createdAt)
+EventSignup(id, eventId, studentId, status (GOING|INTERESTED|CANCELLED), createdAt)
+Endpoints (minim):
+Forum student:
+GET /api/v1/forum/categories
+GET /api/v1/forum/categories/{id}/threads?page=&size=
+POST /api/v1/forum/categories/{id}/threads
+GET /api/v1/forum/threads/{id}/posts?page=&size=
+POST /api/v1/forum/threads/{id}/posts
+Admin forum: lock/pin/delete:
+PUT /api/v1/admin/forum/threads/{id}/lock {locked}
+PUT /api/v1/admin/forum/threads/{id}/pin {pin}
+Anunțuri:
+GET /api/v1/announcements?page=&size=
+POST /api/v1/admin/announcements (CRUD)
+Evenimente:
+GET /api/v1/events?from=&to=&tag=&q=&page=&size=
+POST /api/v1/admin/events (CRUD)
+POST /api/v1/events/{id}/signup {status}
+Indexări: ForumThread(categoryId, updatedAt desc), ForumPost(threadId, createdAt), Event(startAt), EventSignup(eventId,studentId unique)
+
+Seed: 3 categorii, 6 thread-uri, 20 postări; 3 anunțuri; 5 evenimente cu tags (ex. ["sport","gaming","voluntariat","muzica","hackathon"]).
+
+DONE când:
+curl listează categorii/threads/posts;
+admin poate crea anunțuri și evenimente;
+student se înscrie la un eveniment; datele apar în DB.
+
 === PROMPT 6 — Android: Authenticator + Login + Profile + ChangePassword ===
 TASK:
 - OkHttp Authenticator (single-flight, 1 retry).
@@ -55,6 +126,24 @@ TASK:
 - TokenStore: salveaza refresh si update la refresh.
 - Unifica pachet modele.
 ./gradlew assembleDebug -> DONE.
+
+
+=== PROMPT 6B — Android Student: Feed + Forum + Evenimente + Reporter sesizări + Recomandări ===
+TASK (Android):
+FeedActivity: tab-uri Anunturi, Evenimente, Forum, Recomandari.
+Anunțuri: GET /api/v1/announcements (titlu, excerpt, data).
+Evenimente: listă cu JOIN/INTERESTED; detaliu eveniment.
+Forum: listează categorii → thread-uri → postări; creare thread/post.
+Recomandări: carduri din GET /api/v1/ai/recommendations/events|threads cu butoane rapide (Join / Open thread).
+ReportIssueActivity: formular: categorie, titlu, descriere, atașament → POST /api/v1/tickets; listă “My tickets”.
+Reuse OkHttp Authenticator + TokenStore (din PROMPT 6).
+UI: minimal, consistent (RecyclerView pe listări, paginare).
+
+DONE când:
+
+./gradlew assembleDebug OK;
+pe emulator, student vede feed+forum+evenimente, poate crea ticket și primește recomandări.
+
 
 === PROMPT 7 — AI baseline + Repartizare + Commit -> Contracte/Plati ===
 TASK (Backend):
@@ -88,23 +177,74 @@ Include în “propunere” și un priorityReasons cu ceva de genul:
 
 "medical": true/false, "continuity": true/false, "backlogs": N, "submittedAt": created_at.
 
-- verifici ce e facut si ce nu
+- !verifici ce e facut si ce mai trebuie.
 DONE cand seed-ul produce propuneri si commit reusit.
+
+=== PROMPT 7B — AI Recomandări (Evenimente, Grupuri/Thread-uri, Colegi de cameră) ===
+Fără schimbări în users/preference_profiles. Folosim ce ai deja + tags pe Event și topic-uri.
+
+TASK (Backend):
+
+Service RecommendationService cu 3 funcții:
+Events: content-based filtering pe vectori de tag-uri.
+User vector = frecvență/greutate din: înscrieri la evenimente, thread-uri urmărite, plus derivare din preferences (mapare simplă: sociability↑ → tags: "social", "club", quiet_hours↑ → "reading", "study", smoker=0 → "sport" etc.).
+Scor = cosine(userVec, eventVec) + α·popularity + β·recency.
+Groups/Threads: similar pe ForumThread/topic tags (poți stoca tags pe thread la creare sau le deduci din titlu cu o listă de cuvinte-cheie).
+Roommates: folosește deja profilul numeric din preference_profiles (distanta L1/L2 pe [cleanliness, quiet_hours, ac_usage, sociability, bedtime, smoker] + penalizări pentru nepotriviri). Returnează top-N compatibili din același dorm cerut sau generic, cu reasons.
+Endpoints:
+
+GET /api/v1/ai/recommendations/events?studentId=&limit=10
+GET /api/v1/ai/recommendations/threads?studentId=&limit=10
+GET /api/v1/ai/recommendations/roommates?studentId=&limit=10&gender=&dormId=
+Output comun: {itemId, title, score, reasons: {overlapTags:[], fromPreferences:{...}, popularity, recency}}.
+Seed: asigură tags pe evenimente + măcar 3 thread-uri cu tags (ex. gaming, sport, voluntariat, muzica, hackathon, citit).
+
+
+
+  - VERIFICI CE E FACUT SI CE MAI TREBUIE
+DONE când:
+curl pe cele 3 endpoint-uri întoarce top-uri cu scor și reasons, pentru un student existent;
+nu e nevoie să scrii nimic în DB (totul calculat la cerere), opțional poți cache-ui în memorie.
+Notă: nu atingi students/preferences schema. Mapezi numeric → tags într-o funcție statică (ex. pref2tags(studentId)).
+
+
+
 
 === PROMPT 8 — Android Student: MyRoom, Contracts, Payments (export) ===
 TASK:
 - MyRoomActivity: camera curenta (room_assignments activ) + colegi + butoane stub.
 - ContractsActivity: lista + export CSV/PDF.
 - PaymentsActivity: lista + export; status PENDING/PAID/OVERDUE.
+
+-verifici ce e facut si ce nu
 DONE cand student seed vede date reale.
 
 === PROMPT 9 — QA, Seed, Postman, README ===
 TASK:
-- Seed minim: 10 studenti (M/F mix, funding/exemption), 6 camere (3 M, 3 F), 10 preferences, 10 requests SUBMITTED, 2-3 dormuri, pricing policy.
+- Seed minim: 10 studenti (M/F mix, funding/exemption), 6 camere (3 M, 3 F), 10 preferences, 10 requests SUBMITTED, 2-3 dormuri, pricing policy. (AICI TE UITI SA VEZI CE AM DEJA, EU FAC PE O LISTA MARE, DE APROXIMATIV 2500 DE STUDENTI SI UNII AU TRIMIS CERERI, ADICA VEZI TU, ANALIZEZI FRUMOS SI IMI ZICI LA CE TE GANDESTI)
 - Postman collection + environment local.
 - README: run backend, import seed, AI flow, exporturi, build APK, user demo.
 - mvn package + assembleDebug OK.
+
+
 DONE cand pot rula cap-coada local.
+
+=== PROMPT 9 (extins) — QA, Seed, Postman, README ===
+Seed minim actualizat: 10 studenți (M/F mix), 6 camere (3 M, 3 F), 10 preferences, 10 requests SUBMITTED, 2–3 dormuri, pricing; + 5 evenimente cu tags, 3 categorii forum cu 6 thread-uri/20 postări, 5–8 tichete.
+Postman: colecție cu foldere: Auth, Import, Tickets, Forum, Announcements, Events, AI-Reco, AI-Batches, Contracts/Payments.
+README: “run backend”, “import seed”, “AI recommendations”, “issue reporting”, “forum/events”, “build APK”, “user demo”.
+- mvn package + assembleDebug OK.
+
+- verifici ce e facut si ce nu
+
+Smoke tests curl incluse pentru:
+POST /tickets, GET /admin/tickets
+GET /announcements, GET /events, POST /events/{id}/signup
+GET /forum/categories, POST /forum/categories/{id}/threads
+GET /ai/recommendations/events?studentId=...
+DONE când pot rula end-to-end local (seed → reco → forum/events → tickets) și README explică pas cu pas.
+
+
 
 === RECOVER CONTEXT ===
 RECOVER CONTEXT:

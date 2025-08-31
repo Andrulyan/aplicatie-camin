@@ -17,9 +17,13 @@ public final class RetrofitProvider {
             HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
             logging.setLevel(HttpLoggingInterceptor.Level.BODY);
             
+            // Create AuthApi for TokenAuthenticator
+            AuthApi authApi = createAuthApiWithoutAuthenticator(context);
+            
             OkHttpClient client = new OkHttpClient.Builder()
                 .addInterceptor(new AuthInterceptor(context))
                 .addInterceptor(logging)
+                .authenticator(new TokenAuthenticator(context, authApi))
                 .build();
             
             retrofit = new Retrofit.Builder()
@@ -33,6 +37,25 @@ public final class RetrofitProvider {
     
     public static AdminApi getAdminApi(Context context) {
         return get(context).create(AdminApi.class);
+    }
+    
+    // Create AuthApi without authenticator to avoid circular dependency
+    private static AuthApi createAuthApiWithoutAuthenticator(Context context) {
+        HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
+        logging.setLevel(HttpLoggingInterceptor.Level.BODY);
+        
+        OkHttpClient client = new OkHttpClient.Builder()
+            .addInterceptor(new AuthInterceptor(context))
+            .addInterceptor(logging)
+            .build();
+        
+        Retrofit retrofit = new Retrofit.Builder()
+            .baseUrl(Constants.BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(client)
+            .build();
+        
+        return retrofit.create(AuthApi.class);
     }
     
     private RetrofitProvider() {}

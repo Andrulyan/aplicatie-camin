@@ -52,10 +52,9 @@ public class LoginActivity extends AppCompatActivity {
         viewModel.error().observe(this, error -> {
             Log.d(TAG, "Error state changed: " + error);
             if (error != null) {
-                binding.tvError.setText(error);
-                binding.tvError.setVisibility(View.VISIBLE);
+                showClearError(error);
             } else {
-                binding.tvError.setVisibility(View.GONE);
+                hideError();
             }
         });
         
@@ -75,15 +74,13 @@ public class LoginActivity extends AppCompatActivity {
     private void attemptLogin() {
         // Check network connectivity first
         if (!connectivityService.isConnected()) {
-            binding.tvError.setText("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
-            binding.tvError.setVisibility(View.VISIBLE);
+            showClearError("❌ Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
             return;
         }
         
         // Check if backend is available
         if (!connectivityService.isBackendAvailable()) {
-            binding.tvError.setText("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
-            binding.tvError.setVisibility(View.VISIBLE);
+            showClearError("⚠️ Serverul nu este disponibil momentan. Încearcă mai târziu.");
             return;
         }
         
@@ -95,14 +92,20 @@ public class LoginActivity extends AppCompatActivity {
         // Clear previous errors
         viewModel.clearError();
         
+        // Clear previous field errors
+        binding.tilEmail.setError(null);
+        binding.tilPass.setError(null);
+        
         // Validate inputs
         if (!validateEmail(email)) {
-            binding.tilEmail.setError("Email invalid");
+            binding.tilEmail.setError("📧 Email invalid sau lipsă");
+            binding.etEmail.requestFocus();
             return;
         }
         
         if (!validatePassword(password)) {
-            binding.tilPass.setError("Parola trebuie sa aiba minim 8 caractere");
+            binding.tilPass.setError("🔐 Parola trebuie să aibă minim 6 caractere");
+            binding.etPass.requestFocus();
             return;
         }
         
@@ -115,7 +118,16 @@ public class LoginActivity extends AppCompatActivity {
     }
     
     private boolean validatePassword(String password) {
-        return !TextUtils.isEmpty(password) && password.length() >= 8;
+        return !TextUtils.isEmpty(password) && password.length() >= 6;
+    }
+    
+    private void showClearError(String message) {
+        binding.tvError.setText(message);
+        binding.tvError.setVisibility(View.VISIBLE);
+    }
+    
+    private void hideError() {
+        binding.tvError.setVisibility(View.GONE);
     }
     
     private void startRegisterActivity() {

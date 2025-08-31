@@ -8,8 +8,10 @@ public class TokenStore {
     private static final String TAG = "TokenStore";
     private static final String PREF_NAME = "camin_auth";
     private static final String KEY_ACCESS_TOKEN = "access_token";
+    private static final String KEY_REFRESH_TOKEN = "refresh_token";
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_USER_ROLE = "user_role";
+    private static final String KEY_MUST_CHANGE_PASSWORD = "must_change_password";
     
     private static TokenStore instance;
     private final SharedPreferences prefs;
@@ -25,6 +27,14 @@ public class TokenStore {
         return instance;
     }
     
+    public void saveTokens(String accessToken, String refreshToken) {
+        Log.d(TAG, "Saving tokens: access=" + (accessToken != null ? "present" : "null") + ", refresh=" + (refreshToken != null ? "present" : "null"));
+        prefs.edit()
+            .putString(KEY_ACCESS_TOKEN, accessToken)
+            .putString(KEY_REFRESH_TOKEN, refreshToken)
+            .apply();
+    }
+    
     public void saveAccessToken(String token) {
         Log.d(TAG, "Saving access token: " + (token != null ? "present" : "null"));
         prefs.edit().putString(KEY_ACCESS_TOKEN, token).apply();
@@ -36,12 +46,34 @@ public class TokenStore {
         return token;
     }
     
+    public void saveRefreshToken(String token) {
+        Log.d(TAG, "Saving refresh token: " + (token != null ? "present" : "null"));
+        prefs.edit().putString(KEY_REFRESH_TOKEN, token).apply();
+    }
+    
+    public String getRefreshToken() {
+        String token = prefs.getString(KEY_REFRESH_TOKEN, null);
+        Log.d(TAG, "Retrieved refresh token: " + (token != null ? "present" : "null"));
+        return token;
+    }
+    
     public void saveUserInfo(Long userId, String role) {
         Log.d(TAG, "Saving user info - ID: " + userId + ", Role: " + role);
         prefs.edit()
             .putLong(KEY_USER_ID, userId)
             .putString(KEY_USER_ROLE, role)
             .apply();
+    }
+    
+    public void saveMustChangePassword(boolean mustChangePassword) {
+        Log.d(TAG, "Saving mustChangePassword: " + mustChangePassword);
+        prefs.edit().putBoolean(KEY_MUST_CHANGE_PASSWORD, mustChangePassword).apply();
+    }
+    
+    public boolean getMustChangePassword() {
+        boolean mustChange = prefs.getBoolean(KEY_MUST_CHANGE_PASSWORD, false);
+        Log.d(TAG, "Retrieved mustChangePassword: " + mustChange);
+        return mustChange;
     }
     
     public Long getUserId() {

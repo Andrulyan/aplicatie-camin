@@ -1,10 +1,8 @@
-=== PROMPT 3 — Auth hardening (reset + change + refresh rotation) ===
-TASK:
-- POST /api/v1/admin/users/{id}/reset-password -> parola temporara, mustChangePassword=true, revoke refresh tokens.
-- PUT  /api/v1/auth/change-password {oldPassword?, newPassword} -> daca mustChangePassword=true nu cere oldPassword.
-- POST /api/v1/auth/refresh -> access+refresh NOI, invalideaza refresh-ul vechi.
-- /api/v1/auth/me -> include mustChangePassword, gender, exemption, exemption_pct.
-- SecurityConfig: permitAll pe login/refresh/swagger.
-Unit tests minime la reset service. Smoke test cu curl. DONE cand toate fluxurile merg.
-
-- verifica ce sa facut si ce nu din astea de sus
+NEXT: PROMPT 6 — Android: Authenticator + Login + Profile + ChangePassword
+THEN: PROMPT 7 — AI baseline + Repartizare + Commit -> Contracte/Plati
+THEN: PROMPT 5A — Raportare probleme (Sesizari/Tichete)
+THEN: PROMPT 5B — Forum & Anunturi & Evenimente
+THEN: PROMPT 7B — AI Recomandari (events/threads/roommates)
+THEN: PROMPT 6B — Android Student: Feed + Forum + Evenimente + Reporter sesizari + Recomandari
+THEN: PROMPT 8 — Android Student: MyRoom, Contracts, Payments (export)
+THEN: PROMPT 9 — QA, Seed, Postman, README

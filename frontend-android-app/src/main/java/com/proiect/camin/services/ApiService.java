@@ -1,7 +1,7 @@
 package com.proiect.camin.services;
 
-import com.proiect.camin.models.Room;
-import com.proiect.camin.models.User;
+import com.proiect.camin.model.Room;
+import com.proiect.camin.model.User;
 
 import java.util.List;
 import java.util.Map;

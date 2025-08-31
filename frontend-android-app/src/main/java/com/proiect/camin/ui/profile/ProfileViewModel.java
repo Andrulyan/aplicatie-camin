@@ -1,85 +1,64 @@
 package com.proiect.camin.ui.profile;
 
 import android.app.Application;
-import android.util.Log;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import com.proiect.camin.data.ProfileRepository;
-import com.proiect.camin.model.dto.UserProfileDto;
-import com.proiect.camin.services.ConnectivityService;
+import com.proiect.camin.data.AuthRepository;
+import com.proiect.camin.model.dto.UserDto;
+import com.proiect.camin.network.AuthApi;
+import com.proiect.camin.network.RetrofitProvider;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+import android.util.Log;
 
 public class ProfileViewModel extends AndroidViewModel {
     private static final String TAG = "ProfileViewModel";
-    private final ProfileRepository repo;
-    private final ConnectivityService connectivityService;
-    private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
-    private final MutableLiveData<String> error = new MutableLiveData<>(null);
-    private final MutableLiveData<UserProfileDto> userProfile = new MutableLiveData<>(null);
-    
+    private final AuthApi authApi;
+    private final MutableLiveData<AuthRepository.Result<UserDto>> userProfile = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>();
+
     public ProfileViewModel(Application application) {
         super(application);
-        this.repo = new ProfileRepository(application);
-        this.connectivityService = new ConnectivityService(application);
+        this.authApi = RetrofitProvider.get(application).create(AuthApi.class);
+        isLoading.setValue(false);
     }
-    
-    public LiveData<Boolean> loading() { 
-        return loading; 
+
+    public LiveData<AuthRepository.Result<UserDto>> getUserProfile() {
+        return userProfile;
     }
-    
-    public LiveData<String> error() { 
-        return error; 
+
+    public LiveData<Boolean> getIsLoading() {
+        return isLoading;
     }
-    
-    public LiveData<UserProfileDto> userProfile() { 
-        return userProfile; 
-    }
-    
+
     public void loadUserProfile() {
-        Log.d(TAG, "Loading user profile");
+        isLoading.setValue(true);
+        Log.d(TAG, "Loading user profile from /me endpoint");
         
-        // Check connectivity first
-        if (!connectivityService.isConnected()) {
-            error.setValue("Nu ai conexiune la internet. Se încarcă profilul din cache local.");
-            // TODO: Load from local cache
-            return;
-        }
-        
-        // Check if backend is available
-        if (!connectivityService.isBackendAvailable()) {
-            error.setValue("Backend-ul nu este disponibil momentan. Se încarcă profilul din cache local.");
-            // TODO: Load from local cache
-            return;
-        }
-        
-        loading.setValue(true);
-        error.setValue(null);
-        
-        repo.getUserProfile().observeForever(result -> {
-            loading.setValue(false);
-            
-            if (result.isSuccess()) {
-                UserProfileDto profile = result.getOrNull();
-                if (profile != null) {
-                    Log.d(TAG, "Profile loaded successfully: " + profile.getFullName());
-                    userProfile.setValue(profile);
+        authApi.me().enqueue(new Callback<UserDto>() {
+            @Override
+            public void onResponse(Call<UserDto> call, Response<UserDto> response) {
+                isLoading.setValue(false);
+                
+                if (response.isSuccessful() && response.body() != null) {
+                    Log.d(TAG, "User profile loaded successfully");
+                    userProfile.setValue(AuthRepository.Result.success(response.body()));
                 } else {
-                    error.setValue("Nu s-au putut prelua datele profilului");
+                    String error = "Eroare la încărcarea profilului: " + response.message();
+                    Log.e(TAG, error);
+                    userProfile.setValue(AuthRepository.Result.error(error));
                 }
-            } else {
-                String errorMsg = result.exceptionOrNull() != null ? 
-                    result.exceptionOrNull() : "Eroare la încărcarea profilului";
-                Log.e(TAG, "Failed to load profile: " + errorMsg);
-                error.setValue(errorMsg);
+            }
+
+            @Override
+            public void onFailure(Call<UserDto> call, Throwable t) {
+                isLoading.setValue(false);
+                String error = "Eroare de rețea: " + t.getMessage();
+                Log.e(TAG, "Failed to load user profile", t);
+                userProfile.setValue(AuthRepository.Result.error(error));
             }
         });
-    }
-    
-    public boolean isConnected() {
-        return connectivityService.isConnected();
-    }
-    
-    public boolean isBackendAvailable() {
-        return connectivityService.isBackendAvailable();
     }
 }

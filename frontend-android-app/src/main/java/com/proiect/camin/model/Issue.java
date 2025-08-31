@@ -1,4 +1,4 @@
-package com.proiect.camin.models;
+package com.proiect.camin.model;
 
 public class Issue {
     private Long id;

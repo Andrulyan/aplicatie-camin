@@ -57,10 +57,11 @@ public class AuthRepository {
                     LoginRes loginRes = response.body();
                     Log.d(TAG, "Login successful. Token: " + (loginRes.getAccessToken() != null ? "present" : "null"));
                     
-                    // Save token first
+                    // Save tokens first
                     if (loginRes.getAccessToken() != null) {
-                        tokenStore.saveAccessToken(loginRes.getAccessToken());
-                        Log.d(TAG, "Access token saved");
+                        tokenStore.saveTokens(loginRes.getAccessToken(), loginRes.getRefreshToken());
+                        tokenStore.saveMustChangePassword(loginRes.isMustChangePassword());
+                        Log.d(TAG, "Tokens saved, mustChangePassword: " + loginRes.isMustChangePassword());
                         
                         // Now fetch user data using the /me endpoint
                         fetchUserData(result, loginRes);
@@ -103,8 +104,9 @@ public class AuthRepository {
                     UserDto user = response.body();
                     Log.d(TAG, "User data fetched successfully: ID=" + user.getId() + ", Role=" + user.getRole());
                     
-                    // Save user info
+                    // Save user info including new fields
                     tokenStore.saveUserInfo(user.getId(), user.getRole());
+                    tokenStore.saveMustChangePassword(user.isMustChangePassword());
                     
                     // Create a complete LoginRes with user data
                     LoginRes completeLoginRes = new LoginRes(
