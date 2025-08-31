@@ -39,5 +39,5 @@ Note: PROMPT 3 implementat: POST /api/v1/admin/users/{id}/reset-password cu paro
 Status: DONE
 Branch: plan/bootstrap
 Tag: mod05_done
-Commit: [to be set]
+Commit: 6f7e8fd
 Note: PROMPT 4 implementat: GET/PUT /api/v1/students/{id}/preferences cu PreferenceProfileService; POST /api/v1/students/{id}/housing-requests cu status SUBMITTED + snapshot preferences JSON; GET /api/v1/students/{id}/housing-requests; GET /api/v1/housing-requests cu filtrare pe status/dorm/gender/medical; Bean Validation + ControllerAdvice uniform; Paginare cu limite (maxSize=50); DTOs: PreferenceProfileDto, HousingRequestDto, HousingRequestCreateDto; Repository queries avansate cu @Query; Smoke tests PowerShell validate toate endpoint-urile.
