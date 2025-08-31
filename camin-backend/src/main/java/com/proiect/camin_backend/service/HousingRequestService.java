@@ -1,0 +1,118 @@
+package com.proiect.camin_backend.service;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.proiect.camin_backend.dto.HousingRequestCreateDto;
+import com.proiect.camin_backend.dto.HousingRequestDto;
+import com.proiect.camin_backend.dto.PreferenceProfileDto;
+import com.proiect.camin_backend.model.Gender;
+import com.proiect.camin_backend.model.HousingRequest;
+import com.proiect.camin_backend.model.HousingRequestStatus;
+import com.proiect.camin_backend.model.User;
+import com.proiect.camin_backend.repository.HousingRequestRepository;
+import com.proiect.camin_backend.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class HousingRequestService {
+    
+    private final HousingRequestRepository housingRequestRepository;
+    private final UserRepository userRepository;
+    private final PreferenceProfileService preferenceProfileService;
+    private final ObjectMapper objectMapper;
+    
+    @Transactional(readOnly = true)
+    public List<HousingRequestDto> getByStudentId(Long studentId) {
+        if (!userRepository.existsById(studentId)) {
+            throw new RuntimeException("Student not found");
+        }
+        
+        List<HousingRequest> requests = housingRequestRepository.findByStudentId(studentId);
+        return requests.stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
+    }
+    
+    @Transactional
+    public HousingRequestDto createForStudent(Long studentId, HousingRequestCreateDto dto) {
+        User student = userRepository.findById(studentId)
+                .orElseThrow(() -> new RuntimeException("Student not found"));
+        
+        // Check if student already has a non-draft request
+        List<HousingRequestStatus> activeStatuses = Arrays.asList(
+                HousingRequestStatus.SUBMITTED, 
+                HousingRequestStatus.PROPOSED, 
+                HousingRequestStatus.ASSIGNED
+        );
+        
+        if (housingRequestRepository.existsByStudentIdAndStatusIn(studentId, activeStatuses)) {
+            throw new RuntimeException("Student already has an active housing request");
+        }
+        
+        // Get preferences snapshot
+        PreferenceProfileDto preferences = preferenceProfileService.getByStudentId(studentId);
+        String preferencesJson = null;
+        try {
+            preferencesJson = objectMapper.writeValueAsString(preferences);
+        } catch (Exception e) {
+            log.warn("Failed to serialize preferences for student {}: {}", studentId, e.getMessage());
+        }
+        
+        HousingRequest request = HousingRequest.builder()
+                .student(student)
+                .dormPref1(dto.getDormPref1())
+                .dormPref2(dto.getDormPref2())
+                .dormPref3(dto.getDormPref3())
+                .roomSizePref(dto.getRoomSizePref())
+                .medicalNote(dto.getMedicalNote())
+                .status(HousingRequestStatus.SUBMITTED)
+                .snapshotPreferencesJson(preferencesJson)
+                .backlogs(0)
+                .continuity(false)
+                .medicalPriority(false)
+                .build();
+        
+        HousingRequest saved = housingRequestRepository.save(request);
+        return toDto(saved);
+    }
+    
+    @Transactional(readOnly = true)
+    public Page<HousingRequestDto> findAll(HousingRequestStatus status, String dorm, Gender gender, 
+                                         Boolean medical, Pageable pageable) {
+        Page<HousingRequest> page = housingRequestRepository.findWithFilters(
+                status, dorm, gender, medical, pageable);
+        
+        return page.map(this::toDto);
+    }
+    
+    private HousingRequestDto toDto(HousingRequest request) {
+        return HousingRequestDto.builder()
+                .id(request.getId())
+                .studentId(request.getStudent().getId())
+                .studentEmail(request.getStudent().getEmail())
+                .studentFullName(request.getStudent().getFullName())
+                .studentGender(request.getStudent().getGender().toString())
+                .dormPref1(request.getDormPref1())
+                .dormPref2(request.getDormPref2())
+                .dormPref3(request.getDormPref3())
+                .roomSizePref(request.getRoomSizePref())
+                .medicalNote(request.getMedicalNote())
+                .status(request.getStatus())
+                .backlogs(request.getBacklogs())
+                .continuity(request.getContinuity())
+                .medicalPriority(request.getMedicalPriority())
+                .createdAt(request.getCreatedAt())
+                .updatedAt(request.getUpdatedAt())
+                .build();
+    }
+}

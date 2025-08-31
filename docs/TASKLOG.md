@@ -32,5 +32,12 @@ Note: PROMPT 2b implementat: Flyway V26 cu coloanele backlogs, continuity, medic
 Status: DONE
 Branch: plan/bootstrap
 Tag: mod04_done
-Commit: [pending]
+Commit: cc2d5b4
 Note: PROMPT 3 implementat: POST /api/v1/admin/users/{id}/reset-password cu parola temporara + mustChangePassword=true + revoke refresh tokens; PUT /api/v1/auth/change-password cu logica mustChangePassword; POST /api/v1/auth/refresh cu token rotation (invalidare vechiul token); /api/v1/auth/me include mustChangePassword + gender + exemption + exemption_pct; RefreshToken entity + RefreshTokenService + migrari V27/V28; Unit tests AdminUserServiceTest; Smoke tests cu PowerShell validate toate fluxurile.
+
+## mod05-preferences-housing-api
+Status: DONE
+Branch: plan/bootstrap
+Tag: mod05_done
+Commit: [to be set]
+Note: PROMPT 4 implementat: GET/PUT /api/v1/students/{id}/preferences cu PreferenceProfileService; POST /api/v1/students/{id}/housing-requests cu status SUBMITTED + snapshot preferences JSON; GET /api/v1/students/{id}/housing-requests; GET /api/v1/housing-requests cu filtrare pe status/dorm/gender/medical; Bean Validation + ControllerAdvice uniform; Paginare cu limite (maxSize=50); DTOs: PreferenceProfileDto, HousingRequestDto, HousingRequestCreateDto; Repository queries avansate cu @Query; Smoke tests PowerShell validate toate endpoint-urile.
