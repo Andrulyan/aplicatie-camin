@@ -46,5 +46,5 @@ Note: PROMPT 4 implementat: GET/PUT /api/v1/students/{id}/preferences cu Prefere
 Status: DONE
 Branch: plan/bootstrap
 Tag: mod06_done
-Commit: [will be set after commit]
+Commit: 8dfdae2
 Note: PROMPT 5 implementat: ContractService și PaymentService cu calcul tarife (pricing_policy + exemption_pct); generare 9 plăți lunare automate (Oct-Iunie); endpoint-uri GET /students/{id}/contracts, GET /students/{id}/payments; export CSV/PDF profesional cu ExportService; DTO mapping complet; dependență iText PDF adăugată; compilare backend + Android validată.
