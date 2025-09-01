@@ -128,23 +128,6 @@ TASK:
 ./gradlew assembleDebug -> DONE.
 
 
-=== PROMPT 6B — Android Student: Feed + Forum + Evenimente + Reporter sesizări + Recomandări ===
-TASK (Android):
-FeedActivity: tab-uri Anunturi, Evenimente, Forum, Recomandari.
-Anunțuri: GET /api/v1/announcements (titlu, excerpt, data).
-Evenimente: listă cu JOIN/INTERESTED; detaliu eveniment.
-Forum: listează categorii → thread-uri → postări; creare thread/post.
-Recomandări: carduri din GET /api/v1/ai/recommendations/events|threads cu butoane rapide (Join / Open thread).
-ReportIssueActivity: formular: categorie, titlu, descriere, atașament → POST /api/v1/tickets; listă “My tickets”.
-Reuse OkHttp Authenticator + TokenStore (din PROMPT 6).
-UI: minimal, consistent (RecyclerView pe listări, paginare).
-
-DONE când:
-
-./gradlew assembleDebug OK;
-pe emulator, student vede feed+forum+evenimente, poate crea ticket și primește recomandări.
-
-
 === PROMPT 7 — AI baseline + Repartizare + Commit -> Contracte/Plati ===
 TASK (Backend):
 - AssignmentBatch/Proposal/Decision entitati.
@@ -242,6 +225,23 @@ DONE când:
 - (Dacă ai UI) ecranul afișează KPI + liste.
 
 
+
+=== PROMPT 6B — Android Student: Feed + Forum + Evenimente + Reporter sesizări + Recomandări ===
+TASK (Android):
+FeedActivity: tab-uri Anunturi, Evenimente, Forum, Recomandari.
+Anunțuri: GET /api/v1/announcements (titlu, excerpt, data).
+Evenimente: listă cu JOIN/INTERESTED; detaliu eveniment.
+Forum: listează categorii → thread-uri → postări; creare thread/post.
+Recomandări: carduri din GET /api/v1/ai/recommendations/events|threads cu butoane rapide (Join / Open thread).
+ReportIssueActivity: formular: categorie, titlu, descriere, atașament → POST /api/v1/tickets; listă “My tickets”.
+Reuse OkHttp Authenticator + TokenStore (din PROMPT 6).
+UI: minimal, consistent (RecyclerView pe listări, paginare).
+
+DONE când:
+
+./gradlew assembleDebug OK;
+pe emulator, student vede feed+forum+evenimente, poate crea ticket și primește recomandări.
+
 === PROMPT 8 — Android Student: MyRoom, Contracts, Payments (export) ===
 TASK:
 - MyRoomActivity: camera curenta (room_assignments activ) + colegi + butoane stub.
@@ -250,6 +250,7 @@ TASK:
 
 -verifici ce e facut si ce nu
 DONE cand student seed vede date reale.
+
 
 
 === PROMPT 9 — QA, Seed, Postman, README ===

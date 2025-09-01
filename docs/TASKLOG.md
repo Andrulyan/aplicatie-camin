@@ -62,3 +62,10 @@ Branch: plan/bootstrap
 Tag: mod08_done
 Commit: f224a0e
 Note: PROMPT 7 implementat: Entități AI (AssignmentBatch, Proposal, Decision) + repository-uri; Algoritm baseline cu hard constraints (dorm, gender) și cost pe preferințe; Endpoint-uri AI: POST /ai/batches, GET /ai/batches/{id}/proposals, POST /ai/proposals/{id}/decide, POST /ai/batches/{id}/commit; Commit logic cu room_assignments + Contract + 9 Payments (transactional + locking); Selecția SUBMITTED cu ORDER BY medical_priority DESC, continuity DESC, backlogs ASC, created_at ASC; Migrare V29 pentru tabelele AI assignment; @Builder.Default fix pentru entity defaults; Smoke tests: Login ✓, GET /ai/batches ✓, Housing requests data ✓; mvn package + assembleDebug: BUILD SUCCESSFUL.
+
+## mod09-tickets
+Status: DONE
+Branch: plan/bootstrap
+Tag: mod09_done
+Commit: TBD
+Note: PROMPT 5A implementat: Sistem complet de tickets/sesizări; Entități (Ticket, TicketComment, TicketAttachment) + enums (TicketStatus, TicketPriority); Migrari V30/V31 pentru schema + seed data; Repository-uri cu queries avansate; DTO-uri cu validare; FileStorageService pentru attachments; TicketService cu RBAC + rate limiting (5/ora); TicketExportService pentru CSV; TicketController (student endpoints) + AdminTicketController (admin endpoints); Smoke tests: API docs ✓, /admin/tickets/stats ✓, /auth/me ✓; mvn package + assembleDebug: BUILD SUCCESSFUL.
