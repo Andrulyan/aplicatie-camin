@@ -255,18 +255,9 @@ DONE cand student seed vede date reale.
 
 === PROMPT 9 — QA, Seed, Postman, README ===
 TASK:
-- Seed minim: 10 studenti (M/F mix, funding/exemption), 6 camere (3 M, 3 F), 10 preferences, 10 requests SUBMITTED, 2-3 dormuri, pricing policy. (AICI TE UITI SA VEZI CE AM DEJA, EU FAC PE O LISTA MARE, DE APROXIMATIV 2500 DE STUDENTI SI UNII AU TRIMIS CERERI, ADICA VEZI TU, ANALIZEZI FRUMOS SI IMI ZICI LA CE TE GANDESTI)
-- Postman collection + environment local.
-- README: run backend, import seed, AI flow, exporturi, build APK, user demo.
-- mvn package + assembleDebug OK.
-
-
-DONE cand pot rula cap-coada local.
-
-=== PROMPT 9 (extins) — QA, Seed, Postman, README ===
-Seed minim actualizat: 10 studenți (M/F mix), 6 camere (3 M, 3 F), 10 preferences, 10 requests SUBMITTED, 2–3 dormuri, pricing; + 5 evenimente cu tags, 3 categorii forum cu 6 thread-uri/20 postări, 5–8 tichete.
-Postman: colecție cu foldere: Auth, Import, Tickets, Forum, Announcements, Events, AI-Reco, AI-Batches, Contracts/Payments.
-README: “run backend”, “import seed”, “AI recommendations”, “issue reporting”, “forum/events”, “build APK”, “user demo”.
+-  Seed minim actualizat: 10 studenți (M/F mix), 6 camere (3 M, 3 F), 10 preferences, 10 requests SUBMITTED, 2–3 dormuri, pricing; + 5 evenimente cu tags, 3 categorii forum cu 6 thread-uri/20 postări, 5–8 tichete.  (AICI TE UITI SA VEZI CE AM DEJA, EU FAC PE O LISTA MARE, DE APROXIMATIV 2500 DE STUDENTI SI UNII AU TRIMIS CERERI, ADICA VEZI TU, ANALIZEZI FRUMOS SI IMI ZICI LA CE TE GANDESTI)
+- Postman: colecție cu foldere: Auth, Import, Tickets, Forum, Announcements, Events, AI-Reco, AI-Batches, Contracts/Payments.
+- README: “run backend”, “import seed”, “AI recommendations”, “issue reporting”, “forum/events”, “build APK”, “user demo”.
 - mvn package + assembleDebug OK.
 
 - verifici ce e facut si ce nu

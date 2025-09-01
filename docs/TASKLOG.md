@@ -45,7 +45,7 @@ Note: PROMPT 4 implementat: GET/PUT /api/v1/students/{id}/preferences cu Prefere
 ## mod06-contracts-payments
 Status: DONE
 Branch: plan/bootstrap
-Tag: mod06_done
+Tag: mod06_donee done, verfica
 Commit: 8dfdae2
 Note: PROMPT 5 implementat: ContractService și PaymentService cu calcul tarife (pricing_policy + exemption_pct); generare 9 plăți lunare automate (Oct-Iunie); endpoint-uri GET /students/{id}/contracts, GET /students/{id}/payments; export CSV/PDF profesional cu ExportService; DTO mapping complet; dependență iText PDF adăugată; compilare backend + Android validată.
 
@@ -95,5 +95,12 @@ Note: PROMPT 8A implementat: Admin Dashboard complet cu KPI-uri agregare (studen
 Status: DONE
 Branch: plan/bootstrap
 Tag: mod13_done
-Commit: TBD
+Commit: HEAD
 Note: PROMPT 6B implementat: Android Student Feed complet cu 4 tab-uri (Anunturi, Evenimente, Forum, Recomandari); FeedActivity cu tab navigation; AnnouncementsFragment cu GET /api/v1/announcements; EventsFragment cu JOIN/INTERESTED functionality; ForumFragment cu categorii → threads navigation; RecommendationsFragment cu GET /api/v1/ai/recommendations/*; ReportIssueActivity pentru tickets cu formular categorie/titlu/descriere; FeedApi interface complet; DTO-uri pentru toate feed features; Dashboard navigation actualizat; Android Manifest actualizat; ./gradlew assembleDebug + mvn package: BUILD SUCCESSFUL.
+
+## mod14-android-student-modules
+Status: DONE
+Branch: plan/bootstrap
+Tag: mod14_done
+Commit: HEAD
+Note: PROMPT 8 implementat: Android Student MyRoom, Contracts, Payments complet; MyRoomActivity cu camera curentă (GET /api/v1/students/{id}/current-room), colegi de cameră și butoane stub; ContractsActivity cu listă contracte + export CSV/PDF (GET /api/v1/students/{id}/contracts); PaymentsActivity cu listă plăți + filtrare status PENDING/PAID/OVERDUE + export (GET /api/v1/students/{id}/payments); RoomAssignmentService backend cu getCurrentRoomWithRoommates(); DTO-uri RoomAssignmentDetailsDto, ContractDto, PaymentDto; AndroidViewModel cu Application context pentru TokenStore; Adapters + layouts Material 3; Resurse drawable + colors complete; mvn package + ./gradlew assembleDebug: BUILD SUCCESSFUL.

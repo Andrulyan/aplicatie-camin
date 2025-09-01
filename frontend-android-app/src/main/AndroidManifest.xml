@@ -84,6 +84,21 @@
             android:theme="@style/Theme.CaminApp" />
             
         <activity
+            android:name=".ui.myroom.MyRoomActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CaminApp" />
+            
+        <activity
+            android:name=".ui.contracts.ContractsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CaminApp" />
+            
+        <activity
+            android:name=".ui.payments.PaymentsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CaminApp" />
+            
+        <activity
             android:name=".MainActivity"
             android:exported="false"
             android:theme="@style/Theme.CaminApp" />

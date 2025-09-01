@@ -32,6 +32,7 @@ public class StudentController {
     private final ContractService contractService;
     private final PaymentService paymentService;
     private final ExportService exportService;
+    private final RoomAssignmentService roomAssignmentService;
     
     @GetMapping("/{id}/preferences")
     @Operation(summary = "Get student preferences")
@@ -63,6 +64,13 @@ public class StudentController {
     public ResponseEntity<List<HousingRequestDto>> getHousingRequests(@PathVariable Long id) {
         List<HousingRequestDto> requests = housingRequestService.getByStudentId(id);
         return ResponseEntity.ok(requests);
+    }
+    
+    @GetMapping("/{id}/current-room")
+    @Operation(summary = "Get student current room assignment with roommates")
+    public ResponseEntity<RoomAssignmentDetailsDto> getCurrentRoom(@PathVariable Long id) {
+        RoomAssignmentDetailsDto roomDetails = roomAssignmentService.getCurrentRoomWithRoommates(id);
+        return ResponseEntity.ok(roomDetails);
     }
     
     // PROMPT 5 - Contracts & Payments endpoints
