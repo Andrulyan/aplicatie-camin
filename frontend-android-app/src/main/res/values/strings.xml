@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">CaminApp</string>
+    <string name="app_name">CampusConnect ACS</string>
     
     <!-- Status Messages -->
     <string name="app_starting">App is starting...</string>
