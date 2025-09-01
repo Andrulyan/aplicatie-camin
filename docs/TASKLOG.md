@@ -81,5 +81,5 @@ Note: PROMPT 5B implementat: Sistem complet forum + anunțuri + evenimente; Enti
 Status: DONE
 Branch: plan/bootstrap
 Tag: mod11_done
-Commit: [PENDING]
+Commit: 0994fc7
 Note: PROMPT 7B implementat: Sistem complet AI recomandări; RecommendationService cu 3 algoritmi (events content-based filtering cu vectori tags, threads cu deducere tags din titlu, roommates cu compatibilitate L1/L2 pe preference_profiles); Entitate ForumThread extinsă cu câmpul tags; Migrare V34 pentru tags pe forum_threads; Repository-uri extinse (EventRepository.findUpcomingEvents, ForumThreadRepository.findRecentThreads, UserRepository.findPotentialRoommates, EventSignupRepository cu metode AI); Controller AiRecommendationController cu endpoint-uri GET /ai/recommendations/{events,threads,roommates}; DTO RecommendationDto cu score și reasons; Mapare preferences → tags pentru user vector; mvn package + assembleDebug: BUILD SUCCESSFUL.
