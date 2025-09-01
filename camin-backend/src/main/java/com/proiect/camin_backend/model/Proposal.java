@@ -36,6 +36,7 @@ public class Proposal {
     @Column(name = "score", nullable = false, precision = 10, scale = 6)
     private BigDecimal score;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private ProposalStatus status = ProposalStatus.PENDING;

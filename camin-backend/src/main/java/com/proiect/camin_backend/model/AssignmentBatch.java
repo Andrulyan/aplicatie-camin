@@ -30,16 +30,20 @@ public class AssignmentBatch {
     @Column(name = "algorithm", nullable = false, length = 50)
     private String algorithm; // "BASELINE"
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private AssignmentBatchStatus status = AssignmentBatchStatus.PENDING;
 
+    @Builder.Default
     @Column(name = "total_requests", nullable = false)
     private Integer totalRequests = 0;
 
+    @Builder.Default
     @Column(name = "total_proposals", nullable = false)
     private Integer totalProposals = 0;
 
+    @Builder.Default
     @Column(name = "committed_proposals", nullable = false)
     private Integer committedProposals = 0;
 
