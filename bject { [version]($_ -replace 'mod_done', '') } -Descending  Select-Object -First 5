@@ -1,0 +1,5 @@
+[33m06dc62c[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mplan/bootstrap[m[33m, [m[1;33mtag: [m[1;33mmod09_done[m[33m)[m FINALIZE MODUL 09: Complete tickets system implementation
+[33mdee92d9[m[33m ([m[1;33mtag: [m[1;33mmod08_done[m[33m)[m FINALIZE MODUL 08: Complete AI baseline implementation
+[33mf224a0e[m Fix AI entities: Add @Builder.Default annotations
+[33m1ba1ee9[m Update TASKLOG.md with mod08 completion and NEXT_PROMPT.md
+[33m0ae98bf[m PROMPT 7: AI baseline + Repartizare + Commit -> Contracte/Plati

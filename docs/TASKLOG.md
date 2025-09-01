@@ -67,5 +67,12 @@ Note: PROMPT 7 implementat: Entități AI (AssignmentBatch, Proposal, Decision) 
 Status: DONE
 Branch: plan/bootstrap
 Tag: mod09_done
-Commit: TBD
+Commit: 06dc62c
 Note: PROMPT 5A implementat: Sistem complet de tickets/sesizări; Entități (Ticket, TicketComment, TicketAttachment) + enums (TicketStatus, TicketPriority); Migrari V30/V31 pentru schema + seed data; Repository-uri cu queries avansate; DTO-uri cu validare; FileStorageService pentru attachments; TicketService cu RBAC + rate limiting (5/ora); TicketExportService pentru CSV; TicketController (student endpoints) + AdminTicketController (admin endpoints); Smoke tests: API docs ✓, /admin/tickets/stats ✓, /auth/me ✓; mvn package + assembleDebug: BUILD SUCCESSFUL.
+
+## mod10-forum-announcements-events
+Status: DONE
+Branch: plan/bootstrap
+Tag: mod10_done
+Commit: TBD
+Note: PROMPT 5B implementat: Sistem complet forum + anunțuri + evenimente; Entități (ForumCategory, ForumThread, ForumPost, Announcement, Event, EventSignup); Migrări V32/V33 pentru schema + seed data; Repository-uri cu queries avansate; Services (ForumService, AnnouncementService, EventService); Controllers: ForumController, AdminForumController, AnnouncementController, AdminAnnouncementController, EventController, AdminEventController; DTOs cu validare; Endpoint-uri: GET /forum/categories, GET/POST /forum/categories/{id}/threads, GET/POST /forum/threads/{id}/posts, PUT /admin/forum/threads/{id}/lock|pin, GET /announcements, CRUD /admin/announcements, GET /events, POST /events/{id}/signup, CRUD /admin/events; Seed data: 3 categorii, 6 thread-uri, 20+ postări, 3 anunțuri, 5 evenimente cu tags; mvn compile + assembleDebug: BUILD SUCCESSFUL.
