@@ -60,5 +60,5 @@ Note: PROMPT 6 implementat: OkHttp Authenticator cu single-flight și 1 retry; T
 Status: DONE
 Branch: plan/bootstrap
 Tag: mod08_done
-Commit: 0ae98bf
-Note: PROMPT 7 implementat: Entități AI (AssignmentBatch, Proposal, Decision) + repository-uri; Algoritm baseline cu hard constraints (dorm, gender) și cost pe preferințe; Endpoint-uri AI: POST /ai/batches, GET /ai/batches/{id}/proposals, POST /ai/proposals/{id}/decide, POST /ai/batches/{id}/commit; Commit logic cu room_assignments + Contract + 9 Payments (transactional + locking); Selecția SUBMITTED cu ORDER BY medical_priority DESC, continuity DESC, backlogs ASC, created_at ASC; Migrare V29 pentru tabelele AI assignment; mvn package + assembleDebug: BUILD SUCCESSFUL.
+Commit: f224a0e
+Note: PROMPT 7 implementat: Entități AI (AssignmentBatch, Proposal, Decision) + repository-uri; Algoritm baseline cu hard constraints (dorm, gender) și cost pe preferințe; Endpoint-uri AI: POST /ai/batches, GET /ai/batches/{id}/proposals, POST /ai/proposals/{id}/decide, POST /ai/batches/{id}/commit; Commit logic cu room_assignments + Contract + 9 Payments (transactional + locking); Selecția SUBMITTED cu ORDER BY medical_priority DESC, continuity DESC, backlogs ASC, created_at ASC; Migrare V29 pentru tabelele AI assignment; @Builder.Default fix pentru entity defaults; Smoke tests: Login ✓, GET /ai/batches ✓, Housing requests data ✓; mvn package + assembleDebug: BUILD SUCCESSFUL.
