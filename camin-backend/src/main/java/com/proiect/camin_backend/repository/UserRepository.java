@@ -42,4 +42,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Page<User> findByGenderAndRole(Gender gender, Role role, Pageable pageable);
     
     Page<User> findByFundingTypeAndRole(FundingType fundingType, Role role, Pageable pageable);
+    
+    // Pentru AI recomandări colegi de cameră
+    @Query("SELECT u FROM User u WHERE u.id != :excludeStudentId AND u.role = 'STUDENT' " +
+           "AND (:gender IS NULL OR u.gender = :gender) " +
+           "AND (:dormId IS NULL OR EXISTS (SELECT hr FROM HousingRequest hr WHERE hr.student = u AND (hr.dormPref1 = :dormId OR hr.dormPref2 = :dormId OR hr.dormPref3 = :dormId))) " +
+           "ORDER BY u.id")
+    List<User> findPotentialRoommates(@Param("excludeStudentId") Long excludeStudentId, 
+                                     @Param("gender") String gender, 
+                                     @Param("dormId") Long dormId);
 }

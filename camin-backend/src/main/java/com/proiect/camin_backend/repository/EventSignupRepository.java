@@ -29,4 +29,10 @@ public interface EventSignupRepository extends JpaRepository<EventSignup, Long> 
     
     @Query("SELECT s FROM EventSignup s WHERE s.student.id = :studentId AND s.status IN (:statuses) ORDER BY s.createdAt DESC")
     Page<EventSignup> findByStudentIdAndStatusIn(@Param("studentId") Long studentId, @Param("statuses") List<String> statuses, Pageable pageable);
+    
+    // Pentru AI recomandări
+    List<EventSignup> findByStudentId(Long studentId);
+    
+    @Query("SELECT COUNT(s) FROM EventSignup s WHERE s.event.id = :eventId")
+    Long countByEventId(@Param("eventId") Long eventId);
 }

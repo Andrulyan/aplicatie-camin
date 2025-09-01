@@ -28,4 +28,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     
     @Query("SELECT e FROM Event e WHERE e.startAt >= :from AND e.startAt <= :to ORDER BY e.startAt")
     List<Event> findUpcomingEventsInRange(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+    
+    @Query("SELECT e FROM Event e WHERE e.startAt >= :now ORDER BY e.startAt")
+    List<Event> findUpcomingEvents(@Param("now") LocalDateTime now);
 }

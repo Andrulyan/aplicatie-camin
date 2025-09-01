@@ -74,5 +74,12 @@ Note: PROMPT 5A implementat: Sistem complet de tickets/sesizări; Entități (Ti
 Status: DONE
 Branch: plan/bootstrap
 Tag: mod10_done
-Commit: TBD
+Commit: fb1ac5f
 Note: PROMPT 5B implementat: Sistem complet forum + anunțuri + evenimente; Entități (ForumCategory, ForumThread, ForumPost, Announcement, Event, EventSignup); Migrări V32/V33 pentru schema + seed data; Repository-uri cu queries avansate; Services (ForumService, AnnouncementService, EventService); Controllers: ForumController, AdminForumController, AnnouncementController, AdminAnnouncementController, EventController, AdminEventController; DTOs cu validare; Endpoint-uri: GET /forum/categories, GET/POST /forum/categories/{id}/threads, GET/POST /forum/threads/{id}/posts, PUT /admin/forum/threads/{id}/lock|pin, GET /announcements, CRUD /admin/announcements, GET /events, POST /events/{id}/signup, CRUD /admin/events; Seed data: 3 categorii, 6 thread-uri, 20+ postări, 3 anunțuri, 5 evenimente cu tags; mvn compile + assembleDebug: BUILD SUCCESSFUL.
+
+## mod11-ai-recommendations
+Status: DONE
+Branch: plan/bootstrap
+Tag: mod11_done
+Commit: [PENDING]
+Note: PROMPT 7B implementat: Sistem complet AI recomandări; RecommendationService cu 3 algoritmi (events content-based filtering cu vectori tags, threads cu deducere tags din titlu, roommates cu compatibilitate L1/L2 pe preference_profiles); Entitate ForumThread extinsă cu câmpul tags; Migrare V34 pentru tags pe forum_threads; Repository-uri extinse (EventRepository.findUpcomingEvents, ForumThreadRepository.findRecentThreads, UserRepository.findPotentialRoommates, EventSignupRepository cu metode AI); Controller AiRecommendationController cu endpoint-uri GET /ai/recommendations/{events,threads,roommates}; DTO RecommendationDto cu score și reasons; Mapare preferences → tags pentru user vector; mvn package + assembleDebug: BUILD SUCCESSFUL.

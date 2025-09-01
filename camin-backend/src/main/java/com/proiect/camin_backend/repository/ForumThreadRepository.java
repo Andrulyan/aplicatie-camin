@@ -26,4 +26,7 @@ public interface ForumThreadRepository extends JpaRepository<ForumThread, Long> 
     
     @Query("SELECT t FROM ForumThread t WHERE LOWER(t.title) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     Page<ForumThread> searchByTitle(@Param("keyword") String keyword, Pageable pageable);
+    
+    @Query("SELECT t FROM ForumThread t WHERE t.isLocked = false ORDER BY t.updatedAt DESC")
+    List<ForumThread> findRecentThreads();
 }

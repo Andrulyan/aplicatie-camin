@@ -43,4 +43,7 @@ public class ForumThread {
     @Builder.Default
     @Column(name = "is_pinned", nullable = false, columnDefinition = "TINYINT(1) DEFAULT 0")
     private Boolean isPinned = false;
+
+    @Column(name = "tags", columnDefinition = "TEXT")
+    private String tags; // CSV: "gaming,sport,voluntariat,muzica,hackathon"
 }
