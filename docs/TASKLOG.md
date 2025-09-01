@@ -83,3 +83,10 @@ Branch: plan/bootstrap
 Tag: mod11_done
 Commit: 0994fc7
 Note: PROMPT 7B implementat: Sistem complet AI recomandări; RecommendationService cu 3 algoritmi (events content-based filtering cu vectori tags, threads cu deducere tags din titlu, roommates cu compatibilitate L1/L2 pe preference_profiles); Entitate ForumThread extinsă cu câmpul tags; Migrare V34 pentru tags pe forum_threads; Repository-uri extinse (EventRepository.findUpcomingEvents, ForumThreadRepository.findRecentThreads, UserRepository.findPotentialRoommates, EventSignupRepository cu metode AI); Controller AiRecommendationController cu endpoint-uri GET /ai/recommendations/{events,threads,roommates}; DTO RecommendationDto cu score și reasons; Mapare preferences → tags pentru user vector; mvn package + assembleDebug: BUILD SUCCESSFUL.
+
+## mod12-admin-dashboard
+Status: DONE
+Branch: plan/bootstrap
+Tag: mod12_done
+Commit: bcb7d09
+Note: PROMPT 8A implementat: Admin Dashboard complet cu KPI-uri agregare (students total/active, rooms total/occupied/occupancyPct, requests submitted/inReview/approved/rejected, tickets open/inProgress, payments overdueCount/overdueAmount, events upcoming7d, AI pendingBatches) și latest items (5 requests, tickets, overduePayments, upcomingEvents); AdminDashboardController cu GET /api/v1/admin/dashboard; AdminDashboardService cu @Cacheable 45s (Caffeine); CacheConfig implementat; SecurityConfig ADMIN only cu @PreAuthorize; Repository methods extinse: UserRepository.countByRole/countByRoleAndActive, RoomRepository.sumTotalCapacity/sumOccupiedBeds, HousingRequestRepository/TicketRepository/PaymentRepository.countByStatus, findTop5ByOrderByCreatedAtDesc methods; AdminDashboardDto cu nested DTOs; Smoke tests PowerShell validate toate fluxurile auth/security/cache; mvn package + assembleDebug: BUILD SUCCESSFUL.

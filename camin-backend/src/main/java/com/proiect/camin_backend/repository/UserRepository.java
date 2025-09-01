@@ -51,4 +51,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findPotentialRoommates(@Param("excludeStudentId") Long excludeStudentId, 
                                      @Param("gender") String gender, 
                                      @Param("dormId") Long dormId);
+    
+    // Dashboard stats
+    long countByRole(Role role);
+    
+    @Query("SELECT COUNT(u) FROM User u WHERE u.role = :role AND u.id IN " +
+           "(SELECT DISTINCT ra.student.id FROM RoomAssignment ra WHERE ra.endDate IS NULL)")
+    long countByRoleAndActive(@Param("role") Role role, @Param("active") Boolean active);
 }

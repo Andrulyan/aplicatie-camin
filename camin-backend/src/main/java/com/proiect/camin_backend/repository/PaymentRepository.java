@@ -27,4 +27,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<Payment> findByMonth(Integer month);
     
     boolean existsByContractIdAndMonth(Long contractId, Integer month);
+    
+    // Dashboard overdue payments
+    @Query("SELECT p FROM Payment p WHERE p.status = 'PENDING' AND p.dueDate < CURRENT_DATE ORDER BY p.dueDate ASC LIMIT 5")
+    List<Payment> findTop5OverduePayments();
 }

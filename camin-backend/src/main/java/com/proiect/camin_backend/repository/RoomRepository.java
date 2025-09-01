@@ -131,4 +131,11 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
            "r.bedsOccupied < r.capacity " +
            "ORDER BY r.floor ASC, r.number ASC")
     List<Room> findAvailableByDormAndGender(@Param("dormId") Long dormId, @Param("genderPolicy") GenderPolicy genderPolicy);
+    
+    // Dashboard aggregations
+    @Query("SELECT COALESCE(SUM(r.capacity), 0) FROM Room r WHERE r.active = true")
+    long sumTotalCapacity();
+    
+    @Query("SELECT COALESCE(SUM(r.bedsOccupied), 0) FROM Room r WHERE r.active = true")
+    long sumOccupiedBeds();
 }
