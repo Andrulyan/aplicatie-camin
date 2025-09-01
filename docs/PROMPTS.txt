@@ -208,6 +208,38 @@ nu e nevoie să scrii nimic în DB (totul calculat la cerere), opțional poți c
 Notă: nu atingi students/preferences schema. Mapezi numeric → tags într-o funcție statică (ex. pref2tags(studentId)).
 
 
+=== PROMPT 8A — Admin Dashboard (KPI + Lists + Quick Actions) ===
+TASK (Backend):
+- Endpoint agregat: GET /api/v1/admin/dashboard (permit ADMIN)
+  {
+    "students": { "total", "active" },
+    "rooms": { "total", "occupied", "occupancyPct" },
+    "requests": { "submitted", "inReview", "approved", "rejected" },
+    "tickets": { "open", "inProgress" },
+    "payments": { "overdueCount", "overdueAmount" },
+    "events": { "upcoming7d" },
+    "ai": { "pendingBatches" },
+    "latest": {
+      "requests": [...5],
+      "tickets": [...5],
+      "overduePayments": [...5],
+      "upcomingEvents": [...5]
+    }
+  }
+- Implementă agregările prin 6–8 query-uri eficiente (index pe created_at/status).
+- Cache 30–60s (Caffeine sau @Cacheable) ca să reduci încărcarea.
+- SecurityConfig: endpoint vizibil doar pentru ADMIN.
+- (Opțional) POST /api/v1/admin/actions/import/* wrappers pentru importurile din Prompt 2 (quick actions).
+- Swagger examples + Postman request.
+
+TASK (Frontend Admin – opțional, dacă ai UI web):
+- Dashboard pe Material 3: carduri KPI + 4 liste scurte + butoane “Import CSV”, “Creează Eveniment”, “Pornește AI Batch”.
+- Fără backend nou suplimentar.
+
+DONE când:
+- GET /api/v1/admin/dashboard răspunde cu valori realiste din DB (după seed).
+- 2–3 smoke tests cURL trec.
+- (Dacă ai UI) ecranul afișează KPI + liste.
 
 
 === PROMPT 8 — Android Student: MyRoom, Contracts, Payments (export) ===
@@ -218,6 +250,7 @@ TASK:
 
 -verifici ce e facut si ce nu
 DONE cand student seed vede date reale.
+
 
 === PROMPT 9 — QA, Seed, Postman, README ===
 TASK:
@@ -243,6 +276,55 @@ GET /announcements, GET /events, POST /events/{id}/signup
 GET /forum/categories, POST /forum/categories/{id}/threads
 GET /ai/recommendations/events?studentId=...
 DONE când pot rula end-to-end local (seed → reco → forum/events → tickets) și README explică pas cu pas.
+
+
+
+=== PROMPT 10 — Localizare & i18n: RO/EN switch (Backend + Android) ===
+OBIECTIV:
+- Toate textele vizibile să fie în română implicit; opțional comutator RO/EN.
+- Fără migrații de DB. Nu schimbăm contractele API.
+
+TASK (Backend – Spring Boot):
+- Config i18n:
+  - application.yml: spring.messages.basename=messages,ValidationMessages; mvc.locale=ro_RO; mvc.locale-resolver=accept_header; messages.fallback-to-system-locale=false
+  - Fișiere: src/main/resources/messages_ro.properties, messages_en.properties, ValidationMessages_ro.properties, ValidationMessages_en.properties
+- ControllerAdvice: folosește MessageSource + LocaleContextHolder pentru mesaje de eroare în RO/EN.
+- Accept-Language: răspunde în RO implicit; EN când headerul e en.
+- Jackson: setează Locale(ro-RO) pentru formatarea datelor/numerelor (opțional).
+- CSV/PDF export: localizează antetele coloanelor prin MessageSource (RO/EN).
+- Swagger @Operation summary/description în română (nu schimbăm UI Swagger).
+- NU traduce enum-urile din DB; doar mapează-le la etichete RO/EN când exporți sau în UI.
+- Unit test minim: un test pentru ControllerAdvice (RO/EN) + un test pentru header Accept-Language.
+
+TASK (Android – Java, Material 3):
+- Strings:
+  - res/values/strings.xml (română – default)
+  - res/values-en/strings.xml (engleză)
+  - Toate textele din UI provin din R.string.*, fără literale în cod.
+- Switch de limbă:
+  - Folosește AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ro-RO"|"en"))
+  - LanguageSettingsActivity (alegere RO/EN), persist în SharedPreferences, recreate() după aplicare.
+- Formatare dată/număr în funcție de Locale curent.
+- Mapări status (OPEN, IN_PROGRESS etc.) către R.string.status_*.
+- NU schimba TokenStore/Auth – doar UI.
+
+TASK (Opțional – Admin Web dacă există):
+- Integrează i18n (i18next/ngx-translate), default ro-RO, fișiere ro.json/en.json, selector de limbă în navbar.
+
+SMOKE TESTS:
+- Backend:
+  - curl fără header → răspuns în română (mesaj validare).
+  - curl cu `-H "Accept-Language: en"` → același răspuns în engleză.
+  - Export CSV cu antete RO/EN (schimbă headerul).
+- Android:
+  - Aplicația pornește în română.
+  - Schimbi limba în EN → toate ecranele vizibile (Login, Profile, Tickets/Forum/Events dacă sunt) se actualizează.
+  - build OK: `./gradlew assembleDebug`.
+
+DONE când:
+- Mesajele backend sunt RO implicit și EN la cerere.
+- APK se compilează și UI comută corect RO/EN.
+- Nu s-au introdus migrații de DB și nu s-au schimbat contractele API.
 
 
 

@@ -123,4 +123,12 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     
     @Query("SELECT r FROM Room r WHERE r.monthlyRent <= :maxPrice")
     List<Room> findByMaxPrice(@Param("maxPrice") BigDecimal maxPrice);
+    
+    // Find available rooms by dorm and gender policy for AI assignment
+    @Query("SELECT r FROM Room r WHERE r.dorm.id = :dormId AND " +
+           "r.genderPolicy = :genderPolicy AND " +
+           "r.active = true AND " +
+           "r.bedsOccupied < r.capacity " +
+           "ORDER BY r.floor ASC, r.number ASC")
+    List<Room> findAvailableByDormAndGender(@Param("dormId") Long dormId, @Param("genderPolicy") GenderPolicy genderPolicy);
 }

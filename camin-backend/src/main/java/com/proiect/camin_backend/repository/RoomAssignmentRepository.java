@@ -34,4 +34,6 @@ public interface RoomAssignmentRepository extends JpaRepository<RoomAssignment, 
     long countActiveByRoomId(@Param("roomId") Long roomId, @Param("currentDate") LocalDate currentDate);
     
     boolean existsByStudentIdAndFromDate(Long studentId, LocalDate fromDate);
+    
+    boolean existsByStudentIdAndToDateIsNull(Long studentId);
 }

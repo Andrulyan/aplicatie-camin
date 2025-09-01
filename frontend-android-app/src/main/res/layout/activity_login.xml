@@ -7,13 +7,13 @@
     android:padding="24dp"
     tools:context=".ui.login.LoginActivity">
 
-    <!-- Logo UPB/ACS -->
+    <!-- Logo Facultatea de Automatică și Calculatoare -->
     <ImageView
         android:id="@+id/ivLogo"
-        android:layout_width="120dp"
+        android:layout_width="150dp"
         android:layout_height="120dp"
-        android:src="@drawable/logo_upb_acs"
-        android:layout_marginTop="32dp"
+        android:src="@drawable/acs_logo_image_only"
+        android:layout_marginTop="24dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
