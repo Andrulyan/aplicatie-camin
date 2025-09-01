@@ -1,0 +1,69 @@
+package com.proiect.camin.network;
+
+import com.proiect.camin.model.dto.AnnouncementDto;
+import com.proiect.camin.model.dto.CreatePostReq;
+import com.proiect.camin.model.dto.CreateThreadReq;
+import com.proiect.camin.model.dto.CreateTicketReq;
+import com.proiect.camin.model.dto.EventDto;
+import com.proiect.camin.model.dto.EventSignupReq;
+import com.proiect.camin.model.dto.ForumCategoryDto;
+import com.proiect.camin.model.dto.ForumPostDto;
+import com.proiect.camin.model.dto.ForumThreadDto;
+import com.proiect.camin.model.dto.PageResponse;
+import com.proiect.camin.model.dto.RecommendationDto;
+import com.proiect.camin.model.dto.TicketDto;
+
+import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.http.Body;
+import retrofit2.http.GET;
+import retrofit2.http.POST;
+import retrofit2.http.Path;
+import retrofit2.http.Query;
+
+public interface FeedApi {
+    // Announcements
+    @GET("/api/v1/announcements")
+    Call<PageResponse<AnnouncementDto>> getAnnouncements(@Query("page") int page, @Query("size") int size);
+
+    // Events
+    @GET("/api/v1/events")
+    Call<PageResponse<EventDto>> getEvents(@Query("page") int page, @Query("size") int size);
+
+    @POST("/api/v1/events/{id}/signup")
+    Call<Void> signupForEvent(@Path("id") Long eventId, @Body EventSignupReq request);
+
+    // Forum
+    @GET("/api/v1/forum/categories")
+    Call<List<ForumCategoryDto>> getForumCategories();
+
+    @GET("/api/v1/forum/categories/{id}/threads")
+    Call<PageResponse<ForumThreadDto>> getThreadsInCategory(@Path("id") Long categoryId, @Query("page") int page, @Query("size") int size);
+
+    @POST("/api/v1/forum/categories/{id}/threads")
+    Call<ForumThreadDto> createThread(@Path("id") Long categoryId, @Body CreateThreadReq request);
+
+    @GET("/api/v1/forum/threads/{id}/posts")
+    Call<PageResponse<ForumPostDto>> getPostsInThread(@Path("id") Long threadId, @Query("page") int page, @Query("size") int size);
+
+    @POST("/api/v1/forum/threads/{id}/posts")
+    Call<ForumPostDto> createPost(@Path("id") Long threadId, @Body CreatePostReq request);
+
+    // AI Recommendations
+    @GET("/api/v1/ai/recommendations/events")
+    Call<List<RecommendationDto>> getEventRecommendations(@Query("studentId") Long studentId, @Query("limit") int limit);
+
+    @GET("/api/v1/ai/recommendations/threads")
+    Call<List<RecommendationDto>> getThreadRecommendations(@Query("studentId") Long studentId, @Query("limit") int limit);
+
+    @GET("/api/v1/ai/recommendations/roommates")
+    Call<List<RecommendationDto>> getRoommateRecommendations(@Query("studentId") Long studentId, @Query("limit") int limit);
+
+    // Tickets
+    @POST("/api/v1/tickets")
+    Call<TicketDto> createTicket(@Body CreateTicketReq request);
+
+    @GET("/api/v1/tickets/mine")
+    Call<PageResponse<TicketDto>> getMyTickets(@Query("page") int page, @Query("size") int size);
+}

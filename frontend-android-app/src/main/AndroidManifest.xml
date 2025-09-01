@@ -69,6 +69,21 @@
             android:theme="@style/Theme.CaminApp" />
             
         <activity
+            android:name=".ui.feed.FeedActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CaminApp" />
+            
+        <activity
+            android:name=".ui.feed.ForumThreadsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CaminApp" />
+            
+        <activity
+            android:name=".ui.feed.ReportIssueActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CaminApp" />
+            
+        <activity
             android:name=".MainActivity"
             android:exported="false"
             android:theme="@style/Theme.CaminApp" />

@@ -10,6 +10,7 @@ import com.proiect.camin.data.TokenStore;
 import com.proiect.camin.databinding.ActivityDashboardBinding;
 import com.proiect.camin.ui.login.LoginActivity;
 import com.proiect.camin.ui.profile.ProfileActivity;
+import com.proiect.camin.ui.feed.FeedActivity;
 import com.proiect.camin.services.ConnectivityService;
 
 public class DashboardActivity extends AppCompatActivity {
@@ -51,6 +52,7 @@ public class DashboardActivity extends AppCompatActivity {
         // Student menu buttons
         binding.btnMyProfile.setOnClickListener(v -> startProfileActivity());
         binding.btnMyRoom.setOnClickListener(v -> showFeatureNotImplemented("Camera mea"));
+        binding.btnFeed.setOnClickListener(v -> startFeedActivity());
     }
     
     private void checkConnectivityStatus() {
@@ -65,6 +67,12 @@ public class DashboardActivity extends AppCompatActivity {
     private void startProfileActivity() {
         Log.d(TAG, "Starting ProfileActivity");
         Intent intent = new Intent(this, ProfileActivity.class);
+        startActivity(intent);
+    }
+
+    private void startFeedActivity() {
+        Log.d(TAG, "Starting FeedActivity");
+        Intent intent = new Intent(this, FeedActivity.class);
         startActivity(intent);
     }
     

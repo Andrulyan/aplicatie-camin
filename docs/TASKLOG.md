@@ -88,5 +88,12 @@ Note: PROMPT 7B implementat: Sistem complet AI recomandări; RecommendationServi
 Status: DONE
 Branch: plan/bootstrap
 Tag: mod12_done
-Commit: bcb7d09
+Commit: 886155c
 Note: PROMPT 8A implementat: Admin Dashboard complet cu KPI-uri agregare (students total/active, rooms total/occupied/occupancyPct, requests submitted/inReview/approved/rejected, tickets open/inProgress, payments overdueCount/overdueAmount, events upcoming7d, AI pendingBatches) și latest items (5 requests, tickets, overduePayments, upcomingEvents); AdminDashboardController cu GET /api/v1/admin/dashboard; AdminDashboardService cu @Cacheable 45s (Caffeine); CacheConfig implementat; SecurityConfig ADMIN only cu @PreAuthorize; Repository methods extinse: UserRepository.countByRole/countByRoleAndActive, RoomRepository.sumTotalCapacity/sumOccupiedBeds, HousingRequestRepository/TicketRepository/PaymentRepository.countByStatus, findTop5ByOrderByCreatedAtDesc methods; AdminDashboardDto cu nested DTOs; Smoke tests PowerShell validate toate fluxurile auth/security/cache; mvn package + assembleDebug: BUILD SUCCESSFUL.
+
+## mod13-android-student-feed
+Status: DONE
+Branch: plan/bootstrap
+Tag: mod13_done
+Commit: TBD
+Note: PROMPT 6B implementat: Android Student Feed complet cu 4 tab-uri (Anunturi, Evenimente, Forum, Recomandari); FeedActivity cu tab navigation; AnnouncementsFragment cu GET /api/v1/announcements; EventsFragment cu JOIN/INTERESTED functionality; ForumFragment cu categorii → threads navigation; RecommendationsFragment cu GET /api/v1/ai/recommendations/*; ReportIssueActivity pentru tickets cu formular categorie/titlu/descriere; FeedApi interface complet; DTO-uri pentru toate feed features; Dashboard navigation actualizat; Android Manifest actualizat; ./gradlew assembleDebug + mvn package: BUILD SUCCESSFUL.

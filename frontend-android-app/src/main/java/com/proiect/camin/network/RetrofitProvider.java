@@ -38,6 +38,10 @@ public final class RetrofitProvider {
     public static AdminApi getAdminApi(Context context) {
         return get(context).create(AdminApi.class);
     }
+
+    public static FeedApi getFeedApi(Context context) {
+        return get(context).create(FeedApi.class);
+    }
     
     // Create AuthApi without authenticator to avoid circular dependency
     private static AuthApi createAuthApiWithoutAuthenticator(Context context) {
