@@ -55,3 +55,10 @@ Branch: plan/bootstrap
 Tag: mod07_done
 Commit: e7ae909
 Note: PROMPT 6 implementat: OkHttp Authenticator cu single-flight și 1 retry; TokenStore extins cu refresh token și mustChangePassword; Login cu logo UPB/ACS și erori clare; ProfileActivity cu afișare gender/funding/exemption/exemption_pct; ChangePasswordActivity cu handle mustChangePassword flag; Unificare pachet modele (models → model); AuthApi extins cu changePassword; TokenAuthenticator pentru refresh automat; ./gradlew assembleDebug: BUILD SUCCESSFUL.
+
+## mod08-ai-baseline
+Status: DONE
+Branch: plan/bootstrap
+Tag: mod08_done
+Commit: 0ae98bf
+Note: PROMPT 7 implementat: Entități AI (AssignmentBatch, Proposal, Decision) + repository-uri; Algoritm baseline cu hard constraints (dorm, gender) și cost pe preferințe; Endpoint-uri AI: POST /ai/batches, GET /ai/batches/{id}/proposals, POST /ai/proposals/{id}/decide, POST /ai/batches/{id}/commit; Commit logic cu room_assignments + Contract + 9 Payments (transactional + locking); Selecția SUBMITTED cu ORDER BY medical_priority DESC, continuity DESC, backlogs ASC, created_at ASC; Migrare V29 pentru tabelele AI assignment; mvn package + assembleDebug: BUILD SUCCESSFUL.
