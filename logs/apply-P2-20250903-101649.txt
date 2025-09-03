@@ -1,0 +1,11 @@
+﻿-> Module: P2  Branch: feat/auth-hybrid
+WARNING: Dry-run failed; trying --3way...
+
+Switched to branch 'feat/auth-hybrid'
+error: No valid patches in input (allow with "--allow-empty")
+error: No valid patches in input (allow with "--allow-empty")
+K:\AN4\LICENTA\PROIECT\aplicatie-camin\scripts\apply-patch.ps1 : Patch cannot be applied cleanly.
+    + CategoryInfo          : NotSpecified: (:) [Write-Error], WriteErrorException
+    + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.WriteErrorException,apply-patch.ps1
+ 
+
