@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.Map;
+import java.security.SecureRandom;
 import com.proiect.camin_backend.model.Gender;
 
 @Service
@@ -128,6 +129,40 @@ public class AuthService {
         
         // Revoke all refresh tokens for security
         refreshTokenService.revokeAllTokensForUser(email);
+    }
+
+    @Transactional
+    public ForgotPasswordResponse forgotPassword(ForgotPasswordRequest req) {
+        validateEmailDomain(req.getEmail());
+        
+        User u = users.findByEmail(req.getEmail()).orElse(null);
+        if (u == null) {
+            // Return success message even if user doesn't exist (security practice)
+            return ForgotPasswordResponse.builder()
+                    .message("If the email exists, a new password has been generated.")
+                    .build();
+        }
+        
+        String newPassword = generatePassword(12);
+        u.setPasswordHash(encoder.encode(newPassword));
+        u.setMustChangePassword(true);
+        users.save(u);
+        
+        // Revoke all refresh tokens for security
+        refreshTokenService.revokeAllTokensForUser(u.getEmail());
+        
+        return ForgotPasswordResponse.builder()
+                .newPassword(newPassword)
+                .message("New password generated successfully. You must change it on next login.")
+                .build();
+    }
+
+    private static String generatePassword(int len) {
+        String chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+        SecureRandom r = new SecureRandom();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < len; i++) sb.append(chars.charAt(r.nextInt(chars.length())));
+        return sb.toString();
     }
 
     public UserProfileDto me(String email) {

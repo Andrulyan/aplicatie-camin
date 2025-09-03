@@ -1,0 +1,296 @@
+#0
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A0
+- Read docs/TASKLOG.md, docs/PROMPTS.txt, docs/NEXT_PROMPT.md, docs/handoff/LAST.json (if exists).
+- Output ONLY:
+  1) Last DONE (name + branch + tag + short commit)
+  2) What’s next (from NEXT_PROMPT.md)
+  3) Current git branch + last local tag
+  4) High-level list of modules to inspect next
+- ALSO WRITE:
+  - docs/handoff/A0.json (same details)
+  - docs/handoff/LAST.json → { "last_audit":"A0", "next":{"type":"AUDIT","id":"A1"}, "summary":"bootstrap done" }
+  - Append in docs/NEXT_PROMPT.md: NEXT: A1
+WAIT.
+
+
+#1
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A1
+- Provide exact build commands (backend + APK) and a test plan (curl) for:
+  /actuator/health, /announcements, /events, /forum/categories, (ADMIN)/admin/dashboard
+- Deliver TEST MATRIX: [Route | Auth | Expected 2xx | Evidence keys | p95 target]
+- ALSO WRITE:
+  - docs/handoff/A1.json (matrix + commands)
+  - docs/handoff/LAST.json → { "last_audit":"A1", "next":{"type":"AUDIT","id":"A2"}, "summary":"build+health plan ready" }
+  - Append in docs/NEXT_PROMPT.md: NEXT: A2
+WAIT.
+
+
+
+
+#2
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A2
+- Infer policy from code/config (selfRegister, resetEnabled, domainWhitelist).
+- Audit flows: Login, Register, Forgot, ChangePassword, Refresh rotation, mustChangePassword.
+- Gap matrix: [Flow | Endpoint(s) | Android Screen | Status | Evidence | Minimal Fix Plan]
+- Provide 3–5 curl tests (to run later).
+- ALSO WRITE:
+  - docs/handoff/A2.json (policy, findings, minimal_fix_plan, tests, next_apply="P2")
+  - docs/handoff/LAST.json → { "last_audit":"A2", "next":{"type":"APPLY","id":"P2"}, "summary":"Auth hybrid fixes pending" }
+  - Append in docs/NEXT_PROMPT.md: NEXT: P2
+WAIT.
+
+
+#3
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A3
+- Check: MyRoom (GET /students/{id}/current-room), Contracts list + CSV/PDF, Payments list + filters + CSV/PDF.
+- Gap matrix + 3–5 curl + 3–5 emulator steps.
+- ALSO WRITE:
+  - docs/handoff/A3.json (..., next_apply="P3")
+  - docs/handoff/LAST.json → { "last_audit":"A3", "next":{"type":"APPLY","id":"P3"}, "summary":"Student core gaps" }
+  - Append in docs/NEXT_PROMPT.md: NEXT: P3
+WAIT.
+
+
+#3A
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A3a
+- Preferences: GET/PUT /students/{id}/preferences (fields & validations)
+- Housing Request: POST/PUT current window; GET status; GET history
+- Gap matrix + curl tests + emulator steps.
+- ALSO WRITE:
+  - docs/handoff/A3a.json (..., next_apply="P3a")
+  - docs/handoff/LAST.json → { "last_audit":"A3a", "next":{"type":"APPLY","id":"P3a"}, "summary":"Prefs/Request gaps" }
+  - Append in docs/NEXT_PROMPT.md: NEXT: P3a
+WAIT.
+
+
+#3B
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A3b
+- Endpoint: GET /students/directory?dorm=&year=&query= (GDPR-safe fields)
+- Android: search + filters + paging presence.
+- Gap matrix + 3 curl samples + emulator steps.
+- ALSO WRITE:
+  - docs/handoff/A3b.json (..., next_apply="P3b")
+  - docs/handoff/LAST.json → { "last_audit":"A3b", "next":{"type":"APPLY","id":"P3b"}, "summary":"Directory gaps" }
+  - Append in docs/NEXT_PROMPT.md: NEXT: P3b
+WAIT.
+
+
+
+#4
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A4
+- Verify persistence via POST /events/{id}/signup {status} + UI re-fetch.
+- Gap matrix + toggle sequence (3 curl) + emulator steps.
+- ALSO WRITE:
+  - docs/handoff/A4.json (..., next_apply="P4")
+  - docs/handoff/LAST.json → { "last_audit":"A4", "next":{"type":"APPLY","id":"P4"}, "summary":"Events toggles need fix" }
+  - Append in docs/NEXT_PROMPT.md: NEXT: P4
+WAIT.
+
+
+
+#5
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A5
+- Verify: categories→threads→posts, Create thread, Reply, lock/pin, no placeholders.
+- Gap matrix + curl tests + emulator steps.
+- ALSO WRITE:
+  - docs/handoff/A5.json (..., next_apply="P5")
+  - docs/handoff/LAST.json → { "last_audit":"A5", "next":{"type":"APPLY","id":"P5"}, "summary":"Forum compose gaps" }
+  - Append in docs/NEXT_PROMPT.md: NEXT: P5
+WAIT.
+
+
+
+
+#6
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A6
+- Verify /ai/recommendations/{events|threads|roommates} returns items with reasons; tag coverage; seed gaps.
+- Data sanity: % items missing tags; minimal seed plan outline.
+- Gap matrix + curl tests.
+- ALSO WRITE:
+  - docs/handoff/A6.json (..., next_apply="P6")
+  - docs/handoff/LAST.json → { "last_audit":"A6", "next":{"type":"APPLY","id":"P6"}, "summary":"Reco data/UI gaps" }
+  - Append in docs/NEXT_PROMPT.md: NEXT: P6
+WAIT.
+
+
+
+#7
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A7
+- Verify /admin/dashboard shape; Android screen; quick actions wired.
+- Gap matrix + curl + emulator steps.
+- Write A7.json, LAST.json → next APPLY P7; update NEXT_PROMPT.md.
+WAIT.
+
+
+
+#8
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A8
+- Spinner dorm name→dormId; two-step Delete/Edit; capacity/gender rules; free/occupied view.
+- Gap matrix + curl + emulator steps.
+- Write A8.json, LAST.json → next APPLY P8; update NEXT_PROMPT.md.
+WAIT.
+
+
+#9
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A9
+- Endpoints create/list/comment/status; attachments multipart; Android flows.
+- Gap matrix + curl + emulator steps.
+- Write A9.json, LAST.json → next APPLY P9; update NEXT_PROMPT.md.
+WAIT.
+
+
+#10
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A10
+- Verify /admin/import/{users|preferences|requests|pricing}; Android file picker flow.
+- Gap matrix + curl + emulator steps.
+- Write A10.json, LAST.json → next APPLY P10; update NEXT_PROMPT.md.
+WAIT.
+
+
+#11
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A11
+- FCM token save, topics, server triggers, deep-link handlers.
+- Gap matrix + device test steps.
+- Write A11.json, LAST.json → next APPLY P11; update NEXT_PROMPT.md.
+WAIT.
+
+
+
+#12
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A12
+- Theme, components, strings (no hard-coded), skeleton loaders, TalkBack labels.
+- Gap matrix + target files list.
+- Write A12.json, LAST.json → next APPLY P12; update NEXT_PROMPT.md.
+WAIT.
+
+
+#13
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A13
+- Logging (request-id), audit logs, cache hits; client timeouts/retry.
+- Measurement plan p50/p95 on 5 routes; thresholds.
+- Write A13.json, LAST.json → next APPLY P13; update NEXT_PROMPT.md.
+WAIT.
+
+
+#14
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A14
+- Refresh rotation invalidates old token; admin-only routes; CORS + rate-limit login; input validation.
+- Checklist PASS/FAIL with evidence to collect.
+- Write A14.json, LAST.json → next APPLY P14; update NEXT_PROMPT.md.
+WAIT.
+
+
+#15
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+READ-ONLY AUDIT (AUTO-PERSIST) — run A15
+- QA Matrix columns & coverage, Postman folders, README-QA sections, tagging plan.
+- Write A15.json, LAST.json → next APPLY P15; update NEXT_PROMPT.md.
+WAIT.
+

@@ -1,0 +1,8 @@
+{
+  "last_audit": "A2",
+  "next": {
+    "type": "APPLY",
+    "id": "P2"
+  },
+  "summary": "Auth hybrid fixes pending"
+}

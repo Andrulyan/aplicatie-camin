@@ -1,0 +1,59 @@
+---
+alwaysApply: true
+
+---
+
+# PROJECT RULES — UNIFIED
+
+## Scope & Stack
+- App: Android (100% Java), Material 3; Backend: Spring Boot 3, JPA, Flyway, JWT, MySQL.
+- Nu scrie diacritice in cod. Nu rupe compatibilitatile existente.
+- Cand adaugi tabele/coloane: Flyway incremental (V13, V14, ...). 
+- Respecta regulile de securitate si RBAC; redacteaza token-urile in loguri.
+
+## Mode precedence (IMPORTANT)
+- Default MODE: **READ-ONLY AUDIT**. Nu modifica cod sau DB pana nu primesc exact: **"OK APPLY <module>"**.
+- Dupa **OK APPLY <module>** intri in **APPLY MODE** doar pentru acel modul.
+
+## Files to read on every new chat (bootstrap)
+- `docs/TASKLOG.md`, `docs/PROMPTS.txt`, `docs/NEXT_PROMPT.md`
+- **Auto-handoff** (daca exista): `docs/handoff/LAST.json` si `docs/handoff/A*.json`
+
+## Auto-handoff (persistenta automata a auditului)
+- Dupa ORICE audit **A{n}**:
+  - Scrie/actualizeaza `docs/handoff/A{n}.json` (rezultat complet, machine-friendly).
+  - Scrie/actualizeaza `docs/handoff/LAST.json` cu:
+    ```json
+    { "last_audit": "A{n}", "next": { "type": "APPLY", "id": "P{n}" }, "summary": "<1-2 lines>" }
+    ```
+  - OPTIONAL: adauga in `docs/NEXT_PROMPT.md` o linie `NEXT: P{n}`.
+- In AUDIT MODE esti **autorizat** sa creezi/actualizezi DOAR fisiere sub `docs/handoff/` si eventual sa modifici `docs/NEXT_PROMPT.md` (linie NEXT). Nicio alta schimbare de cod/DB.
+
+## AUDIT output (pe ecran)
+1) Summary: last DONE din TASKLOG + branch/tag/commit.
+2) Gap matrix: `[Module | Endpoints | Android Screen | Status PASS/PARTIAL/FAIL | Evidence | Minimal Fix Plan]`.
+3) Test plan: 3–5 comenzi `curl` si/sau pasi emulator.
+4) Ready commands: exact `mvn`/`gradle`/`postman` de rulat local.
+5) Dupa audit: **asteapta confirmarea**; nu aplica schimbari.
+
+## APPLY rules (dupa "OK APPLY <module>")
+- Livreaza **DOAR**: 
+  - **DIFF-ONLY PATCH** (unified `git diff`, fara explicatii lungi),
+  - **3–5 comenzi de test** (curl/emulator).
+- Daca patchul > **~400 linii**, **opreste-te** si intreaba **"CHUNK?"** cu un plan pe bucati (2–4 chunks cu lista de fisiere).
+- Schimbari minimale si compatibile; Material 3 pe Android; string-uri in `R.string.*`.
+- DB: Flyway incremental; fara modificari de schema daca nu e cerut explicit.
+- Valideaza contractele cu **MCP OpenAPI** si schema cu **MCP MySQL** cand e relevant.
+- La finalul fiecarui modul:
+  - raporteaza **CHECKLIST** bifat,
+  - noteaza: **"DONE + ce urmeaza"**,
+  - include comenzile: `mvn -q -DskipTests package` si `./gradlew assembleDebug`.
+
+## Concurrency rules
+- APPLY este **single-thread** implicit. Nu modifica codul decat dupa mesajul: **"OK APPLY <module>"**.
+- Daca permit explicit paralel:
+  - **un branch unic per modul**: `feat/<module>`,
+  - declara branch-ul la inceputul chat-ului,
+  - atinge **doar** fisierele listate upfront; opreste-te la conflicte si asteapta.
+
+---

@@ -1,0 +1,53 @@
+{
+  "audit_id": "A1",
+  "timestamp": "2025-01-27T12:05:00Z",
+  "build_commands": {
+    "backend": "mvn -q -DskipTests package",
+    "android": "./gradlew assembleDebug"
+  },
+  "test_plan": {
+    "health": "curl -X GET http://localhost:8080/actuator/health",
+    "announcements": "curl -X GET http://localhost:8080/api/v1/announcements",
+    "events": "curl -X GET http://localhost:8080/api/v1/events",
+    "forum_categories": "curl -X GET http://localhost:8080/api/v1/forum/categories",
+    "admin_dashboard": "curl -X GET http://localhost:8080/api/v1/admin/dashboard -H \"Authorization: Bearer $ADMIN_TOKEN\""
+  },
+  "test_matrix": [
+    {
+      "route": "/actuator/health",
+      "auth": "None",
+      "expected_2xx": 200,
+      "evidence_keys": "status=UP",
+      "p95_target": "<50ms"
+    },
+    {
+      "route": "/announcements",
+      "auth": "None", 
+      "expected_2xx": 200,
+      "evidence_keys": "content[], page{}",
+      "p95_target": "<200ms"
+    },
+    {
+      "route": "/events",
+      "auth": "None",
+      "expected_2xx": 200, 
+      "evidence_keys": "content[], page{}",
+      "p95_target": "<200ms"
+    },
+    {
+      "route": "/forum/categories",
+      "auth": "None",
+      "expected_2xx": 200,
+      "evidence_keys": "[].id, [].name",
+      "p95_target": "<150ms"
+    },
+    {
+      "route": "/admin/dashboard",
+      "auth": "ADMIN",
+      "expected_2xx": 200,
+      "evidence_keys": "students{}, rooms{}, requests{}, latest{}",
+      "p95_target": "<500ms"
+    }
+  ],
+  "summary": "Build commands and health test matrix defined for core endpoints"
+}

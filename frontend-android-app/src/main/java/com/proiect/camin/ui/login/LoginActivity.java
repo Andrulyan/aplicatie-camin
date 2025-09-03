@@ -98,7 +98,7 @@ public class LoginActivity extends AppCompatActivity {
         
         // Validate inputs
         if (!validateEmail(email)) {
-            binding.tilEmail.setError("📧 Email invalid sau lipsă");
+            binding.tilEmail.setError("📧 Email trebuie să se termine cu @stud.acs.upb.ro");
             binding.etEmail.requestFocus();
             return;
         }
@@ -114,7 +114,11 @@ public class LoginActivity extends AppCompatActivity {
     }
     
     private boolean validateEmail(String email) {
-        return !TextUtils.isEmpty(email) && Patterns.EMAIL_ADDRESS.matcher(email).matches();
+        if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            return false;
+        }
+        // Validate domain
+        return email.toLowerCase().endsWith("@stud.acs.upb.ro");
     }
     
     private boolean validatePassword(String password) {
@@ -136,8 +140,81 @@ public class LoginActivity extends AppCompatActivity {
     }
     
     private void showForgotPassword() {
-        Toast.makeText(this, "Functionalitatea va fi implementata in curand", Toast.LENGTH_SHORT).show();
-        // TODO: Implement forgot password functionality
+        // Create a simple dialog for forgot password
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+        builder.setTitle("Resetare parolă");
+        
+        // Create input field
+        android.widget.EditText input = new android.widget.EditText(this);
+        input.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        input.setHint("Introdu email-ul tău @stud.acs.upb.ro");
+        builder.setView(input);
+        
+        builder.setPositiveButton("Trimite", (dialog, which) -> {
+            String email = input.getText().toString().trim();
+            if (validateEmail(email)) {
+                handleForgotPassword(email);
+            } else {
+                Toast.makeText(this, "Email trebuie să se termine cu @stud.acs.upb.ro", Toast.LENGTH_SHORT).show();
+            }
+        });
+        
+        builder.setNegativeButton("Anulează", (dialog, which) -> dialog.cancel());
+        builder.show();
+    }
+    
+    private void handleForgotPassword(String email) {
+        if (!connectivityService.isConnected()) {
+            Toast.makeText(this, "Nu ai conexiune la internet", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            Toast.makeText(this, "Serverul nu este disponibil", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Call forgot password API
+        java.util.Map<String, String> request = new java.util.HashMap<>();
+        request.put("email", email);
+        
+        com.proiect.camin.services.RetrofitClient.getApiService().forgotPassword(request).enqueue(new retrofit2.Callback<java.util.Map<String, Object>>() {
+            @Override
+            public void onResponse(retrofit2.Call<java.util.Map<String, Object>> call, retrofit2.Response<java.util.Map<String, Object>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    String newPassword = (String) response.body().get("newPassword");
+                    String message = (String) response.body().get("message");
+                    
+                    if (newPassword != null && !newPassword.isEmpty()) {
+                        showNewPasswordDialog(newPassword, message);
+                    } else {
+                        Toast.makeText(LoginActivity.this, message != null ? message : "Parolă resetată cu succes", Toast.LENGTH_LONG).show();
+                    }
+                } else {
+                    Toast.makeText(LoginActivity.this, "Eroare la resetarea parolei", Toast.LENGTH_SHORT).show();
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<java.util.Map<String, Object>> call, Throwable t) {
+                Toast.makeText(LoginActivity.this, "Eroare de rețea: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+    
+    private void showNewPasswordDialog(String newPassword, String message) {
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+        builder.setTitle("Parolă nouă generată");
+        builder.setMessage("Parola ta nouă este:\n\n" + newPassword + "\n\n" + 
+                          "Te rog să o notezi într-un loc sigur și să o schimbi la prima autentificare.\n\n" +
+                          (message != null ? message : ""));
+        builder.setPositiveButton("Am înțeles", (dialog, which) -> {
+            // Pre-fill the password field
+            binding.etPass.setText(newPassword);
+            dialog.dismiss();
+        });
+        builder.setCancelable(false);
+        builder.show();
     }
     
     @Override

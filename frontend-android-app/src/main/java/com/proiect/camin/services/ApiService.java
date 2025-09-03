@@ -55,6 +55,9 @@ public interface ApiService {
     @POST("api/v1/auth/login")
     Call<Map<String, Object>> loginUser(@Body Map<String, String> credentials);
     
+    @POST("api/v1/auth/forgot-password")
+    Call<Map<String, Object>> forgotPassword(@Body Map<String, String> request);
+    
     @GET("api/v1/auth/test")
     Call<String> testAuthEndpoint();
     
