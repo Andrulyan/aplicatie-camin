@@ -1,6 +1,7 @@
 package com.proiect.camin.network;
 
 import com.proiect.camin.model.dto.AnnouncementDto;
+import com.proiect.camin.model.dto.CreateCommentReq;
 import com.proiect.camin.model.dto.CreatePostReq;
 import com.proiect.camin.model.dto.CreateThreadReq;
 import com.proiect.camin.model.dto.CreateTicketReq;
@@ -11,9 +12,12 @@ import com.proiect.camin.model.dto.ForumPostDto;
 import com.proiect.camin.model.dto.ForumThreadDto;
 import com.proiect.camin.model.dto.PageResponse;
 import com.proiect.camin.model.dto.RecommendationDto;
+import com.proiect.camin.model.dto.TicketAttachmentDto;
+import com.proiect.camin.model.dto.TicketCommentDto;
 import com.proiect.camin.model.dto.TicketDto;
 
 import java.util.List;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
@@ -31,8 +35,14 @@ public interface FeedApi {
     @GET("/api/v1/events")
     Call<PageResponse<EventDto>> getEvents(@Query("page") int page, @Query("size") int size);
 
+    @GET("/api/v1/events/{id}")
+    Call<EventDto> getEvent(@Path("id") Long eventId);
+
     @POST("/api/v1/events/{id}/signup")
     Call<Void> signupForEvent(@Path("id") Long eventId, @Body EventSignupReq request);
+    
+    @POST("/api/v1/events/{id}/signup")
+    Call<Void> signupForEvent(@Path("id") Long eventId, @Body Map<String, String> statusMap);
 
     // Forum
     @GET("/api/v1/forum/categories")
@@ -66,4 +76,10 @@ public interface FeedApi {
 
     @GET("/api/v1/tickets/mine")
     Call<PageResponse<TicketDto>> getMyTickets(@Query("page") int page, @Query("size") int size);
+
+    @GET("/api/v1/tickets/{id}")
+    Call<TicketDto> getTicketById(@Path("id") Long ticketId);
+
+    @POST("/api/v1/tickets/{id}/comments")
+    Call<TicketCommentDto> addComment(@Path("id") Long ticketId, @Body CreateCommentReq request);
 }

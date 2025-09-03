@@ -14,6 +14,10 @@ import com.proiect.camin.ui.feed.FeedActivity;
 import com.proiect.camin.ui.contracts.ContractsActivity;
 import com.proiect.camin.ui.payments.PaymentsActivity;
 import com.proiect.camin.ui.myroom.MyRoomActivity;
+import com.proiect.camin.ui.preferences.PreferencesActivity;
+import com.proiect.camin.ui.housingrequest.HousingRequestActivity;
+import com.proiect.camin.ui.directory.DirectoryActivity;
+import com.proiect.camin.ui.admin.AdminDashboardActivity;
 import com.proiect.camin.services.ConnectivityService;
 
 public class DashboardActivity extends AppCompatActivity {
@@ -42,8 +46,13 @@ public class DashboardActivity extends AppCompatActivity {
     private void setupViews() {
         Log.d(TAG, "Setting up views");
         binding.btnLogout.setOnClickListener(v -> logout());
+        binding.btnThemeSettings.setOnClickListener(v -> {
+            Intent intent = new Intent(this, com.proiect.camin.ui.settings.ThemeSettingsActivity.class);
+            startActivity(intent);
+        });
         
         // Admin menu buttons
+        binding.btnAdminDashboard.setOnClickListener(v -> startAdminDashboard());
         binding.btnManageStudents.setOnClickListener(v -> startStudentManagement());
         binding.btnManageRooms.setOnClickListener(v -> startRoomManagement());
         binding.btnManageDorms.setOnClickListener(v -> startDormManagement());
@@ -54,10 +63,13 @@ public class DashboardActivity extends AppCompatActivity {
         
         // Student menu buttons
         binding.btnMyProfile.setOnClickListener(v -> startProfileActivity());
+        binding.btnPreferences.setOnClickListener(v -> startPreferencesActivity());
+        binding.btnHousingRequest.setOnClickListener(v -> startHousingRequestActivity());
         binding.btnMyRoom.setOnClickListener(v -> startMyRoomActivity());
         binding.btnContracts.setOnClickListener(v -> startContractsActivity());
         binding.btnPayments.setOnClickListener(v -> startPaymentsActivity());
         binding.btnFeed.setOnClickListener(v -> startFeedActivity());
+        binding.btnDirectory.setOnClickListener(v -> startDirectoryActivity());
     }
     
     private void checkConnectivityStatus() {
@@ -81,6 +93,24 @@ public class DashboardActivity extends AppCompatActivity {
         startActivity(intent);
     }
     
+    private void startDirectoryActivity() {
+        Log.d(TAG, "Starting DirectoryActivity");
+        Intent intent = new Intent(this, DirectoryActivity.class);
+        startActivity(intent);
+    }
+    
+    private void startPreferencesActivity() {
+        Log.d(TAG, "Starting PreferencesActivity");
+        Intent intent = new Intent(this, PreferencesActivity.class);
+        startActivity(intent);
+    }
+    
+    private void startHousingRequestActivity() {
+        Log.d(TAG, "Starting HousingRequestActivity");
+        Intent intent = new Intent(this, HousingRequestActivity.class);
+        startActivity(intent);
+    }
+    
     private void startMyRoomActivity() {
         Log.d(TAG, "Starting MyRoomActivity");
         Intent intent = new Intent(this, MyRoomActivity.class);
@@ -96,6 +126,12 @@ public class DashboardActivity extends AppCompatActivity {
     private void startPaymentsActivity() {
         Log.d(TAG, "Starting PaymentsActivity");
         Intent intent = new Intent(this, PaymentsActivity.class);
+        startActivity(intent);
+    }
+    
+    private void startAdminDashboard() {
+        Log.d(TAG, "Starting AdminDashboardActivity");
+        Intent intent = new Intent(this, AdminDashboardActivity.class);
         startActivity(intent);
     }
     

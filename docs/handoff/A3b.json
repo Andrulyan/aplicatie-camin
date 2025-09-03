@@ -1,0 +1,139 @@
+{
+  "audit_id": "A3b",
+  "timestamp": "2025-01-27T12:45:00Z",
+  "student_directory_audit": {
+    "backend_directory_endpoint": {
+      "expected_endpoint": "GET /api/v1/students/directory",
+      "status": "MISSING",
+      "evidence": "No public student directory endpoint exists - only ADMIN-only /api/v1/admin/users/students",
+      "current_admin_endpoint": "GET /api/v1/admin/users/students?search=&page=&size=",
+      "admin_endpoint_issues": "Requires ADMIN role, exposes sensitive data (email, exemption details)"
+    },
+    "gdpr_compliance": {
+      "current_dto": "UserListItemDto",
+      "sensitive_fields_exposed": ["email", "exemption", "exemptionPct"],
+      "safe_fields_needed": ["id", "fullName", "field", "studyLevel", "year", "gender", "dormName"],
+      "status": "FAIL",
+      "evidence": "Current DTO includes email and exemption data - not GDPR-safe for public directory"
+    },
+    "filtering_capability": {
+      "dorm_filter": {
+        "expected": "?dorm=P14",
+        "status": "MISSING",
+        "evidence": "No dorm filtering in any student endpoint"
+      },
+      "year_filter": {
+        "expected": "?year=2",
+        "status": "MISSING", 
+        "evidence": "No year filtering in any student endpoint"
+      },
+      "query_search": {
+        "expected": "?query=John",
+        "status": "PARTIAL",
+        "evidence": "Admin endpoint has search parameter but ADMIN-only"
+      }
+    },
+    "pagination_support": {
+      "expected": "Page<StudentDirectoryDto>",
+      "status": "PARTIAL",
+      "evidence": "Admin endpoint has pagination (page, size) but not public"
+    },
+    "android_implementation": {
+      "directory_activity": {
+        "status": "MISSING",
+        "evidence": "No DirectoryActivity or student search functionality in Android"
+      },
+      "search_ui": {
+        "status": "MISSING",
+        "evidence": "No search input or filtering UI components"
+      },
+      "api_interface": {
+        "status": "MISSING",
+        "evidence": "StudentApi has individual student endpoints but no directory methods"
+      }
+    }
+  },
+  "gap_matrix": [
+    {
+      "feature": "Student Directory",
+      "backend_endpoint": "GET /students/directory",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No public endpoint exists, only ADMIN-only /admin/users/students",
+      "minimal_fix_plan": "Create GDPR-safe public directory endpoint"
+    },
+    {
+      "feature": "Directory Filters",
+      "backend_endpoint": "GET /students/directory?dorm=&year=&query=",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No filtering by dorm, year, or search query",
+      "minimal_fix_plan": "Add query parameters for filtering"
+    },
+    {
+      "feature": "GDPR-Safe Fields",
+      "backend_endpoint": "Directory DTO with public fields only",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Current UserListItemDto includes sensitive data (email, exemption)",
+      "minimal_fix_plan": "Create StudentDirectoryDto with safe fields"
+    },
+    {
+      "feature": "Android Directory",
+      "backend_endpoint": "DirectoryActivity/Fragment",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No student search/directory functionality in Android",
+      "minimal_fix_plan": "Create DirectoryActivity with search and filters"
+    },
+    {
+      "feature": "Pagination Support",
+      "backend_endpoint": "Page<StudentDirectoryDto>",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No pagination implementation for directory",
+      "minimal_fix_plan": "Add pagination support"
+    },
+    {
+      "feature": "Search Functionality",
+      "backend_endpoint": "Search by name, field, year",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No search implementation",
+      "minimal_fix_plan": "Add search UI with query input"
+    }
+  ],
+  "curl_tests": [
+    "curl -X GET \"http://localhost:8080/api/v1/students/directory\" -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X GET \"http://localhost:8080/api/v1/students/directory?dorm=P14&year=2&query=John&page=0&size=20\" -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X GET \"http://localhost:8080/api/v1/admin/users/students?search=John&page=0&size=20\" -H \"Authorization: Bearer $ADMIN_TOKEN\""
+  ],
+  "emulator_tests": [
+    "Login as student → Dashboard should have \"Directory\" or \"Students\" button (currently missing)",
+    "Tap \"Directory\" → Should open student directory with search bar and filter options (dorm, year)",
+    "Type in search bar → Should filter students by name as you type",
+    "Apply dorm filter → Should show only students from selected dorm",
+    "Apply year filter → Should show only students from selected study year",
+    "Tap on student entry → Should show GDPR-safe student details (name, field, year, dorm - no email/sensitive data)"
+  ],
+  "gdpr_safe_fields": {
+    "should_include": ["id", "fullName", "field", "studyLevel", "year", "gender", "dormName"],
+    "must_exclude": ["email", "passwordHash", "exemption", "exemptionPct", "fundingType", "createdAt"],
+    "reasoning": "Directory should only show public academic information that helps students find study partners/roommates without exposing personal/financial data"
+  },
+  "critical_gaps": [
+    "Complete absence of student directory feature - no backend endpoint or Android UI",
+    "No GDPR-compliant student data exposure - current admin endpoint exposes sensitive information",
+    "Missing social/networking feature for students to find study partners or potential roommates",
+    "No filtering by academic criteria (dorm, year, field) that would be useful for student networking",
+    "No pagination or search functionality for student directory browsing"
+  ],
+  "security_considerations": {
+    "data_minimization": "Directory should expose minimal necessary data for student networking",
+    "access_control": "Authenticated students only - no anonymous access",
+    "rate_limiting": "Prevent scraping/abuse of directory data",
+    "opt_out": "Students should be able to opt out of directory visibility"
+  },
+  "next_apply": "P3b",
+  "summary": "Student directory functionality completely missing from both backend and Android. No GDPR-safe public student information endpoint exists - only admin endpoint with sensitive data exposure."
+}

@@ -95,6 +95,50 @@ public class HousingRequestService {
         return page.map(this::toDto);
     }
     
+    @Transactional
+    public HousingRequestDto updateForStudent(Long studentId, Long requestId, HousingRequestCreateDto dto) {
+        // Verify student exists
+        User student = userRepository.findById(studentId)
+                .orElseThrow(() -> new RuntimeException("Student not found"));
+        
+        // Find the housing request and verify it belongs to the student
+        HousingRequest request = housingRequestRepository.findById(requestId)
+                .orElseThrow(() -> new RuntimeException("Housing request not found"));
+        
+        if (!request.getStudent().getId().equals(studentId)) {
+            throw new RuntimeException("Housing request does not belong to this student");
+        }
+        
+        // Only allow updates if status is DRAFT or SUBMITTED (not yet processed)
+        if (request.getStatus() == HousingRequestStatus.ASSIGNED || 
+            request.getStatus() == HousingRequestStatus.REJECTED) {
+            throw new RuntimeException("Cannot update housing request with status: " + request.getStatus());
+        }
+        
+        // Update preferences snapshot
+        String preferencesJson;
+        try {
+            PreferenceProfileDto preferences = preferenceProfileService.getByStudentId(studentId);
+            preferencesJson = objectMapper.writeValueAsString(preferences);
+        } catch (Exception e) {
+            log.warn("Could not serialize preferences for student {}: {}", studentId, e.getMessage());
+            preferencesJson = "{}";
+        }
+        
+        // Update the fields
+        request.setDormPref1(dto.getDormPref1());
+        request.setDormPref2(dto.getDormPref2());
+        request.setDormPref3(dto.getDormPref3());
+        request.setRoomSizePref(dto.getRoomSizePref());
+        request.setMedicalNote(dto.getMedicalNote());
+        request.setSnapshotPreferencesJson(preferencesJson);
+        // Note: Admin-only fields (backlogs, continuity, medicalPriority) are not updated
+        
+        HousingRequest updated = housingRequestRepository.save(request);
+        log.info("Updated housing request {} for student {}", requestId, studentId);
+        return toDto(updated);
+    }
+    
     private HousingRequestDto toDto(HousingRequest request) {
         return HousingRequestDto.builder()
                 .id(request.getId())

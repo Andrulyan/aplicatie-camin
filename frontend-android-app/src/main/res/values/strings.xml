@@ -119,4 +119,34 @@
     
     <!-- Success Messages -->
     <string name="export_success">Export realizat cu succes!</string>
+    
+    <!-- Notification Channel -->
+    <string name="notification_channel_name">Notificări Cămin</string>
+    <string name="notification_channel_description">Notificări pentru anunțuri, evenimente și actualizări</string>
+    
+    <!-- Theme Settings -->
+    <string name="theme_settings">Setări Temă</string>
+    <string name="theme_selection_title">Selectează tema</string>
+    <string name="theme_follow_system">Urmează sistemul</string>
+    <string name="theme_light_mode">Mod luminos</string>
+    <string name="theme_dark_mode">Mod întunecat</string>
+    
+    <!-- Common UI Text -->
+    <string name="welcome_text">Bine ai venit!</string>
+    <string name="loading_text">Loading...</string>
+    <string name="administration_text">Administrare</string>
+    <string name="dashboard_admin_text">Dashboard Admin</string>
+    <string name="student_text">Student</string>
+    <string name="management_text">Gestionare</string>
+    <string name="system_administration_title">Sistem Administrare Camine</string>
+    
+    <!-- Accessibility Labels -->
+    <string name="accessibility_toolbar">Bară de navigație</string>
+    <string name="accessibility_theme_follow_system">Setează tema să urmeze sistemul</string>
+    <string name="accessibility_theme_light">Setează tema luminoasă</string>
+    <string name="accessibility_theme_dark">Setează tema întunecată</string>
+    <string name="accessibility_login_button">Buton de autentificare</string>
+    <string name="accessibility_logo">Logo Facultatea ACS</string>
+    <string name="accessibility_menu_button">Buton de meniu</string>
+    <string name="accessibility_theme_settings">Accesează setările de temă</string>
 </resources>

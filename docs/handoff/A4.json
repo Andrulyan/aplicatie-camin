@@ -1,0 +1,100 @@
+{
+  "audit_id": "A4",
+  "timestamp": "2025-01-27T12:55:00Z",
+  "event_signup_audit": {
+    "backend_endpoints": {
+      "signup_endpoint": "POST /api/v1/events/{id}/signup",
+      "status": "PASS",
+      "evidence": "Endpoint exists with proper validation, persists to EventSignup table with unique constraint",
+      "validation": "@Pattern(regexp=\"GOING|INTERESTED|CANCELLED\") ensures valid status values"
+    },
+    "persistence_mechanism": {
+      "table": "event_signups",
+      "unique_constraint": "uk_event_signups_event_student",
+      "behavior": "Creates new signup or updates existing",
+      "status": "PASS",
+      "evidence": "EventService.signupForEvent() handles both create and update cases correctly"
+    },
+    "android_implementation": {
+      "fragment": "EventsFragment",
+      "adapter": "EventsAdapter",
+      "signup_method": "onEventSignup(event, status)",
+      "status": "PARTIAL",
+      "evidence": "Updates local EventDto.userSignupStatus but no server re-fetch after successful signup"
+    },
+    "ui_refresh_issue": {
+      "current_behavior": "notifyDataSetChanged() after local update",
+      "missing": "Server state re-fetch to ensure consistency", 
+      "risk": "UI shows wrong status if server call fails silently",
+      "status": "FAIL"
+    }
+  },
+  "gap_matrix": [
+    {
+      "feature": "Event Signup Toggle",
+      "backend_endpoint": "POST /events/{id}/signup",
+      "android_screen": "EventsFragment",
+      "status": "PARTIAL",
+      "evidence": "Backend persists status correctly; Android updates local state only",
+      "minimal_fix_plan": "Add server re-fetch after signup"
+    },
+    {
+      "feature": "Signup Persistence", 
+      "backend_endpoint": "EventSignup table with unique constraint",
+      "android_screen": "EventsAdapter",
+      "status": "PASS",
+      "evidence": "Database constraint prevents duplicates; updates existing records",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "Status Validation",
+      "backend_endpoint": "@Pattern GOING/INTERESTED/CANCELLED",
+      "android_screen": "EventSignupRequest",
+      "status": "PASS", 
+      "evidence": "Backend validates status values correctly",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "UI Status Sync",
+      "backend_endpoint": "UserSignupStatus in EventDto",
+      "android_screen": "EventsAdapter.setupButtons()",
+      "status": "FAIL",
+      "evidence": "Local update only; no server sync on toggle failure", 
+      "minimal_fix_plan": "Add refresh mechanism on signup"
+    },
+    {
+      "feature": "Error Recovery",
+      "backend_endpoint": "Server error handling",
+      "android_screen": "onEventSignup() callback", 
+      "status": "FAIL",
+      "evidence": "Toast message but no state rollback on failure",
+      "minimal_fix_plan": "Implement error state rollback"
+    }
+  ],
+  "curl_toggle_tests": [
+    "curl -X POST \"http://localhost:8080/api/v1/events/1/signup\" -H \"Authorization: Bearer $STUDENT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"status\":\"GOING\"}'",
+    "curl -X POST \"http://localhost:8080/api/v1/events/1/signup\" -H \"Authorization: Bearer $STUDENT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"status\":\"INTERESTED\"}'", 
+    "curl -X POST \"http://localhost:8080/api/v1/events/1/signup\" -H \"Authorization: Bearer $STUDENT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"status\":\"CANCELLED\"}'"
+  ],
+  "emulator_tests": [
+    "Login as student → Navigate to Events tab",
+    "Find any event → Tap \"Going\" button → Verify UI shows \"✓ Going\" immediately",
+    "BUG: Force close app and reopen → Status may revert to original if server call failed", 
+    "Tap \"Interested\" → Should toggle from Going to Interested without server re-fetch",
+    "BUG: No loading states during network calls - user can spam buttons"
+  ],
+  "critical_issues": [
+    "No server state sync: Android updates local EventDto.userSignupStatus but doesn't re-fetch from server",
+    "Stale UI state: If server call fails, local UI shows wrong status permanently",
+    "Race conditions: User can tap buttons rapidly, causing inconsistent state",
+    "Missing loading states: No visual feedback during network operations"
+  ],
+  "minimal_fixes_required": [
+    "Add server re-fetch after successful signup to ensure UI consistency",
+    "Implement loading states (disable buttons during network calls)",
+    "Add error state rollback - revert local changes if server call fails", 
+    "Add optimistic UI updates with proper error recovery mechanism"
+  ],
+  "next_apply": "P4",
+  "summary": "Event signup persistence works correctly on backend, but Android has critical UI sync issues - no server re-fetch after signup leads to stale state display on failures"
+}

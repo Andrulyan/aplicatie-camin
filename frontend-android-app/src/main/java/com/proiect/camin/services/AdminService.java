@@ -6,6 +6,7 @@ import com.proiect.camin.model.Student;
 import com.proiect.camin.model.Room;
 import com.proiect.camin.model.Dorm;
 import com.proiect.camin.model.dto.PageResponse;
+import com.proiect.camin.model.dto.AdminDashboardDto;
 import com.proiect.camin.network.RetrofitProvider;
 import com.proiect.camin.network.AdminApi;
 import com.proiect.camin.services.ConnectivityService;
@@ -528,6 +529,46 @@ public class AdminService {
     
     public boolean isBackendAvailable() {
         return connectivityService.isBackendAvailable();
+    }
+    
+    // Dashboard
+    public void getDashboard(AdminCallback<AdminDashboardDto> callback) {
+        // Check connectivity first
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        // Check if backend is available
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getDashboard().enqueue(new Callback<AdminDashboardDto>() {
+            @Override
+            public void onResponse(Call<AdminDashboardDto> call, Response<AdminDashboardDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Failed to get dashboard data: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<AdminDashboardDto> call, Throwable t) {
+                Log.e(TAG, "Error getting dashboard data", t);
+                
+                // Check if it's a connectivity issue
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
     }
     
     public interface AdminCallback<T> {

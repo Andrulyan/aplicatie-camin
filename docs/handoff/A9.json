@@ -1,0 +1,196 @@
+{
+  "audit_id": "A9",
+  "timestamp": "2025-01-27T14:00:00Z",
+  "ticket_system_audit": {
+    "backend_implementation": {
+      "ticket_endpoints": {
+        "student_endpoints": {
+          "create_ticket": "POST /tickets - validation, rate limiting (5/hour, 10 open max)",
+          "list_my_tickets": "GET /tickets/mine - paginated student tickets",
+          "get_ticket_detail": "GET /tickets/{id} - full ticket with comments/attachments",
+          "add_comment": "POST /tickets/{id}/comments - student can comment on own tickets",
+          "upload_attachment": "POST /tickets/{id}/attachments - multipart upload (10MB max)"
+        },
+        "admin_endpoints": {
+          "list_all_tickets": "GET /admin/tickets - filtering by status/category/dorm/room/student",
+          "update_ticket_status": "PUT /admin/tickets/{id}/status - admin status management", 
+          "add_admin_comment": "POST /admin/tickets/{id}/comments - admin can comment on any ticket",
+          "export_tickets": "GET /admin/tickets/export - CSV/Excel export functionality"
+        }
+      },
+      "data_models": {
+        "ticket_entity": "Ticket - student, title, description, category, status, priority, dorm/room refs",
+        "comment_entity": "TicketComment - ticket ref, author, message, created_at",
+        "attachment_entity": "TicketAttachment - ticket ref, filename, content_type, size, storage_key",
+        "status_enum": "TicketStatus: OPEN, IN_PROGRESS, RESOLVED, REJECTED",
+        "priority_enum": "TicketPriority: LOW, MEDIUM, HIGH, URGENT",
+        "category_validation": "MAINTENANCE, CLEANING, NOISE, SECURITY, OTHER"
+      },
+      "business_logic": {
+        "rate_limiting": "5 tickets per hour, 10 open tickets per student maximum",
+        "file_storage": "FileStorageService with ticket-specific paths and UUID naming",
+        "security": "Owner/admin access control, JWT authentication required",
+        "status_workflow": "OPEN → IN_PROGRESS → RESOLVED/REJECTED with auto-timestamps"
+      }
+    },
+    "android_implementation": {
+      "existing_screens": {
+        "report_issue_activity": {
+          "file": "ReportIssueActivity.java",
+          "status": "FUNCTIONAL",
+          "evidence": "Form validation, category spinner, API integration works",
+          "issues": ["Category mapping is brittle (TECHNICAL vs backend expectation)"]
+        }
+      },
+      "missing_screens": {
+        "my_tickets_activity": {
+          "status": "MISSING",
+          "evidence": "btnViewMyTickets shows TODO comment, no MyTicketsActivity exists",
+          "required_features": ["Paginated ticket list", "Status/priority indicators", "Pull-to-refresh"]
+        },
+        "ticket_detail_activity": {
+          "status": "MISSING", 
+          "evidence": "No screen to view full ticket details",
+          "required_features": ["Full ticket info", "Comments list", "Add comment input", "Attachments display"]
+        }
+      },
+      "api_integration": {
+        "feed_api": {
+          "create_ticket": "POST /tickets - implemented ✓",
+          "get_my_tickets": "GET /tickets/mine - API defined but no UI ❌", 
+          "missing_endpoints": ["Add comment", "Upload attachment", "Download attachment"]
+        }
+      }
+    },
+    "attachment_system_analysis": {
+      "backend_multipart_upload": {
+        "endpoint": "POST /tickets/{id}/attachments",
+        "file_validation": "10MB max, content type validation, malicious file checks",
+        "storage": "FileStorageService with UUID naming and ticket-specific folders",
+        "metadata": "Filename, content type, size stored in TicketAttachment entity"
+      },
+      "backend_download": {
+        "endpoint": "GET /tickets/{ticketId}/attachments/{attachmentId}",
+        "status": "PARTIAL_IMPLEMENTATION", 
+        "evidence": "Returns 501 Not Implemented - needs completion",
+        "missing": "Resource serving, content type headers, access control"
+      },
+      "android_missing": {
+        "file_picker": "No file selection UI for uploads",
+        "upload_progress": "No progress indicator for multipart uploads",
+        "attachment_display": "No UI to show ticket attachments",
+        "download_handler": "No click handlers to download/view files"
+      }
+    }
+  },
+  "gap_matrix": [
+    {
+      "feature": "Ticket Creation",
+      "backend_endpoint": "POST /tickets",
+      "android_screen": "ReportIssueActivity", 
+      "status": "PASS",
+      "evidence": "Create ticket form with category validation works",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "Ticket Listing",
+      "backend_endpoint": "GET /tickets/mine",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "API exists, btnViewMyTickets shows TODO comment",
+      "minimal_fix_plan": "Create MyTicketsActivity"
+    },
+    {
+      "feature": "Ticket Details View", 
+      "backend_endpoint": "GET /tickets/{id}",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend provides full ticket details with comments/attachments",
+      "minimal_fix_plan": "Create TicketDetailActivity"
+    },
+    {
+      "feature": "Comments System",
+      "backend_endpoint": "POST /tickets/{id}/comments", 
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend supports full comment threading",
+      "minimal_fix_plan": "Add comment RecyclerView and input"
+    },
+    {
+      "feature": "File Attachments Upload",
+      "backend_endpoint": "POST /tickets/{id}/attachments",
+      "android_screen": "MISSING",
+      "status": "FAIL", 
+      "evidence": "Backend supports multipart uploads (10MB limit, images/docs)",
+      "minimal_fix_plan": "Add file picker and upload progress"
+    },
+    {
+      "feature": "File Attachments Download",
+      "backend_endpoint": "GET /tickets/{ticketId}/attachments/{attachmentId}",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend endpoint returns 501 (not fully implemented)",
+      "minimal_fix_plan": "Complete backend + Android download"
+    },
+    {
+      "feature": "Status Updates",
+      "backend_endpoint": "PUT /admin/tickets/{id}/status", 
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Admin-only feature, no Android admin screens",
+      "minimal_fix_plan": "Add admin ticket management"
+    },
+    {
+      "feature": "Category Validation",
+      "backend_endpoint": "Category enum validation",
+      "android_screen": "Basic dropdown", 
+      "status": "PARTIAL",
+      "evidence": "Android maps 'Probleme tehnice' → 'TECHNICAL' but missing validation",
+      "minimal_fix_plan": "Add proper enum mapping validation"
+    }
+  ],
+  "curl_tests": [
+    "curl -X POST \"http://localhost:8080/api/v1/tickets\" -H \"Authorization: Bearer $STUDENT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"title\": \"Camera 101 - Problema la prize\", \"description\": \"Prizele din camera nu functioneaza\", \"category\": \"MAINTENANCE\", \"dormId\": 1, \"roomId\": 42}'",
+    "curl -X GET \"http://localhost:8080/api/v1/tickets/mine?page=0&size=10\" -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X POST \"http://localhost:8080/api/v1/tickets/123/comments\" -H \"Authorization: Bearer $STUDENT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"message\": \"Problema inca persista dupa reparatie\"}'",
+    "curl -X POST \"http://localhost:8080/api/v1/tickets/123/attachments\" -H \"Authorization: Bearer $STUDENT_TOKEN\" -F \"file=@problema.jpg\""
+  ],
+  "emulator_tests": [
+    "Login as student → Access Feed → Tap 'Raporteaza problema' ✓",
+    "Fill form → Select category → Submit ticket → Success message ✓", 
+    "MISSING: Tap 'Vizualizeaza tichetele mele' → Should show ticket list",
+    "MISSING: Tap ticket item → Should open detail view with description, status, comments",
+    "MISSING: In ticket detail → Add comment → Should refresh comments list",
+    "MISSING: In ticket detail → Attach photo → Should show upload progress and attachment",
+    "MISSING: Tap attachment → Should download/view file"
+  ],
+  "backend_ticket_features": [
+    "Comprehensive CRUD: Full ticket lifecycle (create, read, update, delete, status changes)",
+    "Comment Threading: TicketComment entity with user attribution and timestamps",
+    "File Attachments: TicketAttachment with FileStorageService for multipart uploads",
+    "Status Management: TicketStatus enum (OPEN, IN_PROGRESS, RESOLVED, REJECTED)",
+    "Priority System: TicketPriority enum (LOW, MEDIUM, HIGH, URGENT)",
+    "Rate Limiting: Max 5 tickets/hour, max 10 open tickets per student", 
+    "Admin Management: Full admin dashboard with filtering, status updates, bulk operations",
+    "Security: Owner/admin access control, JWT authentication required"
+  ],
+  "android_implementation_gaps": [
+    "ReportIssueActivity: ✓ Works but category mapping is brittle",
+    "MyTicketsActivity: ❌ Missing (TODO comment in code)",
+    "TicketDetailActivity: ❌ Missing (no screen to view ticket with comments)",
+    "Comment UI: ❌ No RecyclerView for comments or input field for adding comments",
+    "File Upload: ❌ No file picker, progress indicator, or attachment display", 
+    "File Download: ❌ No click handlers to download/view attachments",
+    "Status Display: ❌ No visual indicators for ticket status/priority"
+  ],
+  "critical_issues": [
+    "No ticket viewing: Students cannot see their submitted tickets or track progress",
+    "No communication: Cannot add comments or respond to admin requests for clarification",
+    "No attachments: Cannot provide visual evidence (photos) for maintenance issues",
+    "Poor category mapping: Android uses display names that don't match backend enum exactly",
+    "Admin feature gap: No Android screens for admin ticket management (exists in backend)",
+    "Incomplete attachment download: Backend returns 501, needs full implementation"
+  ],
+  "next_apply": "P9",
+  "summary": "Ticket system backend is comprehensive with full CRUD, comments, attachments, and admin features, but Android only has ticket creation - missing critical views for ticket listing, details, comments, and file attachments"
+}

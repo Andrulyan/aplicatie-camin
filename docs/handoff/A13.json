@@ -1,0 +1,210 @@
+{
+  "audit_id": "A13",
+  "timestamp": "2025-01-27T15:00:00Z",
+  "observability_monitoring_audit": {
+    "backend_logging": {
+      "status": "PARTIAL_BASIC",
+      "request_id_tracing": {
+        "status": "MISSING",
+        "evidence": "No request ID generation or MDC logging found",
+        "current_logging": "Only correlation IDs in GlobalExceptionHandler error responses"
+      },
+      "audit_logging": {
+        "status": "PARTIAL_ERRORS_ONLY", 
+        "evidence": "GlobalExceptionHandler logs errors with correlation IDs, no business event audit",
+        "correlation_id_usage": "UUID.randomUUID() used for error tracking",
+        "slf4j_usage": "@Slf4j annotation in GlobalExceptionHandler"
+      },
+      "logging_configuration": {
+        "file": "application.properties",
+        "levels": {
+          "application": "DEBUG for com.proiect.camin_backend",
+          "security": "DEBUG for spring security",
+          "hibernate": "DEBUG for SQL, TRACE for bind parameters"
+        },
+        "file_output": "target/spring.log with rolling policy"
+      },
+      "issues": ["System.out.println in JwtAuthFilter instead of proper logging", "No structured request tracing"]
+    },
+    "caching_infrastructure": {
+      "status": "BASIC_IMPLEMENTED",
+      "cache_provider": "Caffeine with Spring Cache abstraction",
+      "configuration": {
+        "ttl": "45 seconds (expireAfterWrite)",
+        "max_size": 500,
+        "initial_capacity": 100,
+        "stats_recording": "recordStats() enabled but not monitored"
+      },
+      "cache_usage": [
+        {
+          "service": "AdminDashboardService",
+          "cache_name": "dashboard",
+          "method": "@Cacheable on getDashboardData()"
+        }
+      ],
+      "monitoring": {
+        "status": "ENABLED_BUT_UNEXPOSED",
+        "evidence": "recordStats() enabled but no cache metrics endpoint"
+      }
+    },
+    "client_timeout_retry": {
+      "timeout_configuration": {
+        "connect_timeout": "30 seconds",
+        "read_timeout": "30 seconds", 
+        "write_timeout": "30 seconds",
+        "files": ["RetrofitClient.java", "ApiClient.java"]
+      },
+      "retry_mechanisms": {
+        "token_authentication": {
+          "status": "SOPHISTICATED",
+          "evidence": "TokenAuthenticator with single-flight pattern, max 2 attempts",
+          "features": ["ReentrantLock for concurrency", "Automatic token refresh", "Request rebuilding with new tokens"]
+        },
+        "general_api_calls": {
+          "status": "MISSING", 
+          "evidence": "No RetryInterceptor found, no general retry logic for transient failures"
+        }
+      }
+    },
+    "performance_monitoring": {
+      "status": "COMPLETELY_MISSING",
+      "actuator_endpoint": {
+        "status": "NOT_PRESENT",
+        "evidence": "No spring-boot-starter-actuator dependency in pom.xml"
+      },
+      "metrics_infrastructure": {
+        "status": "NOT_PRESENT",
+        "evidence": "No micrometer dependencies, no metrics collection"
+      },
+      "health_endpoints": {
+        "status": "BASIC_CUSTOM_ONLY",
+        "endpoints": [
+          "GET /api/test/health - custom health check",
+          "GET / - basic status controller"
+        ],
+        "no_standard_actuator": true
+      }
+    },
+    "critical_routes_measurement_plan": [
+      {
+        "route": "POST /api/v1/auth/login",
+        "priority": "CRITICAL",
+        "rationale": "Authentication bottleneck, user experience critical",
+        "targets": {
+          "p50": "< 200ms",
+          "p95": "< 500ms"
+        },
+        "current_monitoring": "None"
+      },
+      {
+        "route": "GET /api/v1/admin/dashboard", 
+        "priority": "HIGH",
+        "rationale": "Heavy aggregation, cached for 45s, admin workflow critical",
+        "targets": {
+          "p50_cold": "< 300ms",
+          "p50_cached": "< 50ms", 
+          "p95": "< 800ms"
+        },
+        "current_monitoring": "Cache enabled but no hit/miss metrics"
+      },
+      {
+        "route": "GET /api/v1/students/{id}/current-room",
+        "priority": "HIGH",
+        "rationale": "Core student data lookup, frequently accessed", 
+        "targets": {
+          "p50": "< 150ms",
+          "p95": "< 400ms"
+        },
+        "current_monitoring": "None"
+      },
+      {
+        "route": "POST /api/v1/tickets",
+        "priority": "MEDIUM-HIGH",
+        "rationale": "User-facing ticket creation, business critical",
+        "targets": {
+          "p50": "< 250ms",
+          "p95": "< 600ms" 
+        },
+        "current_monitoring": "None"
+      },
+      {
+        "route": "GET /api/v1/ai/recommendations/{type}",
+        "priority": "MEDIUM",
+        "rationale": "AI computation intensive, user experience sensitive",
+        "targets": {
+          "p50": "< 500ms",
+          "p95": "< 1200ms"
+        },
+        "current_monitoring": "None"
+      }
+    ]
+  },
+  "gap_matrix": [
+    {
+      "feature": "Request ID Logging",
+      "backend_endpoint": "All endpoints",
+      "android_screen": "All API calls", 
+      "status": "FAIL",
+      "evidence": "Only correlation IDs in errors, no request tracing",
+      "minimal_fix_plan": "Add request ID interceptor with MDC logging"
+    },
+    {
+      "feature": "Audit Logs",
+      "backend_endpoint": "All endpoints",
+      "android_screen": "N/A",
+      "status": "PARTIAL", 
+      "evidence": "Error logging with correlation ID, no business event audit",
+      "minimal_fix_plan": "Add audit trail for sensitive operations"
+    },
+    {
+      "feature": "Cache Hit Monitoring",
+      "backend_endpoint": "AdminDashboardService",
+      "android_screen": "AdminDashboard",
+      "status": "PARTIAL",
+      "evidence": "Caffeine recordStats() enabled but no monitoring", 
+      "minimal_fix_plan": "Add cache metrics exposure via actuator"
+    },
+    {
+      "feature": "Client Retry Logic",
+      "backend_endpoint": "Non-auth endpoints", 
+      "android_screen": "API failures",
+      "status": "FAIL",
+      "evidence": "Only TokenAuthenticator has retry, no general retry",
+      "minimal_fix_plan": "Add RetryInterceptor for transient failures"
+    },
+    {
+      "feature": "Performance Metrics",
+      "backend_endpoint": "All endpoints",
+      "android_screen": "N/A",
+      "status": "FAIL",
+      "evidence": "No Actuator, no Micrometer, no p50/p95 tracking",
+      "minimal_fix_plan": "Add Spring Boot Actuator with metrics"
+    }
+  ],
+  "curl_tests": [
+    "# No meaningful curl tests for observability infrastructure",
+    "# Focus would be on adding /actuator/health, /actuator/metrics after fixes"
+  ],
+  "minimal_fix_implementation": {
+    "high_priority": [
+      "Add spring-boot-starter-actuator dependency",
+      "Add micrometer-registry-prometheus for metrics",
+      "Create RequestIdFilter with MDC logging",
+      "Configure actuator endpoints for cache stats"
+    ],
+    "medium_priority": [
+      "Add OkHttp RetryInterceptor for transient failures", 
+      "Implement structured audit logging for business events",
+      "Add performance alerts for p95 threshold violations"
+    ],
+    "monitoring_targets": {
+      "authentication": "p50 < 200ms, p95 < 500ms",
+      "dashboard_cold": "p50 < 300ms, p95 < 800ms", 
+      "dashboard_cached": "p50 < 50ms",
+      "student_lookup": "p50 < 150ms, p95 < 400ms",
+      "ticket_creation": "p50 < 250ms, p95 < 600ms",
+      "ai_recommendations": "p50 < 500ms, p95 < 1200ms"
+    }
+  },
+  "next_apply": "P13"
+}

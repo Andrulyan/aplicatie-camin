@@ -1,11 +1,13 @@
 package com.proiect.camin_backend.config;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
+import io.micrometer.core.instrument.binder.cache.CaffeineCacheMetrics;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import io.micrometer.core.instrument.MeterRegistry;
 
 import java.util.concurrent.TimeUnit;
 
@@ -14,9 +16,15 @@ import java.util.concurrent.TimeUnit;
 public class CacheConfig {
     
     @Bean
-    public CacheManager cacheManager() {
+    public CacheManager cacheManager(MeterRegistry meterRegistry) {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager();
         cacheManager.setCaffeine(caffeineCacheBuilder());
+        
+        // Enable cache metrics
+        cacheManager.getCache("dashboard");
+        CaffeineCacheMetrics.monitor(meterRegistry, 
+                cacheManager.getCache("dashboard").getNativeCache(), "dashboard");
+        
         return cacheManager;
     }
     

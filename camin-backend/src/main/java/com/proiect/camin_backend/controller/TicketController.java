@@ -121,14 +121,9 @@ public class TicketController {
         
         Long userId = getUserIdFromAuth(authentication);
         
-        // Verify access to ticket first
-        ticketService.getTicketById(ticketId, userId);
-        
-        // Find attachment and serve file
-        // This is a simplified version - you'd want to implement proper attachment service
         try {
-            // For now, return 501 Not Implemented - this would need full implementation
-            return ResponseEntity.status(501).build();
+            // Use ticket service to download attachment with proper access control
+            return ticketService.downloadAttachment(ticketId, attachmentId, userId);
         } catch (Exception e) {
             log.error("Error downloading attachment {}", attachmentId, e);
             return ResponseEntity.notFound().build();

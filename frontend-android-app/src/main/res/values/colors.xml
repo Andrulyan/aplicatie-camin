@@ -1,5 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="primary_color">#6200EE</color>
+    <color name="primary_variant">#3700B3</color>
+    <color name="secondary_color">#03DAC6</color>
+    <color name="secondary_variant">#018786</color>
+    <color name="background">#FFFFFF</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="error">#B00020</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="on_secondary">#000000</color>
+    <color name="on_background">#000000</color>
+    <color name="on_surface">#000000</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="success_color">#4CAF50</color>
+    
+    <!-- Ticket status chip colors -->
+    <color name="chip_open_background">#E3F2FD</color>
+    <color name="chip_open_text">#1976D2</color>
+    <color name="chip_in_progress_background">#FFF3E0</color>
+    <color name="chip_in_progress_text">#F57C00</color>
+    <color name="chip_resolved_background">#E8F5E8</color>
+    <color name="chip_resolved_text">#388E3C</color>
+    <color name="chip_rejected_background">#FFEBEE</color>
+    <color name="chip_rejected_text">#D32F2F</color>
+    
+    <!-- Ticket category and priority chip colors -->
+    <color name="chip_category_background">#F3E5F5</color>
+    <color name="chip_category_text">#7B1FA2</color>
+    <color name="chip_priority_background">#FFF8E1</color>
+    <color name="chip_priority_text">#F9A825</color>
+    
+    <!-- Original colors from existing app -->
     <color name="purple_200">#FFBB86FC</color>
     <color name="purple_500">#FF6200EE</color>
     <color name="purple_700">#FF3700B3</color>
@@ -7,19 +38,4 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    
-    <!-- Material Design default colors -->
-    <color name="design_default_color_primary">@color/purple_500</color>
-    <color name="design_default_color_secondary">@color/teal_200</color>
-    
-    <!-- App specific colors -->
-    <color name="primary">@color/purple_500</color>
-    <color name="secondary">@color/teal_200</color>
-    <color name="tertiary">#FFFF9800</color>
-    <color name="on_surface">#FF000000</color>
-    <color name="on_surface_variant">#FF666666</color>
-    <color name="success">#FF4CAF50</color>
-    <color name="error">#FFF44336</color>
-    <color name="warning">#FFFF9800</color>
-    <color name="primary_container">#FFE3F2FD</color>
 </resources>

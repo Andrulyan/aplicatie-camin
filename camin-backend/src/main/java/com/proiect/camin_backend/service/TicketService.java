@@ -6,9 +6,13 @@ import com.proiect.camin_backend.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -177,6 +181,38 @@ public class TicketService {
         log.info("Attachment uploaded to ticket {} by user {}: {}", ticketId, userId, attachment.getFilename());
 
         return mapAttachmentToDto(attachment);
+    }
+
+    /**
+     * Download attachment from ticket
+     */
+    public ResponseEntity<Resource> downloadAttachment(Long ticketId, Long attachmentId, Long userId) {
+        // Verify access to ticket first
+        getTicketById(ticketId, userId);
+        
+        // Find attachment
+        TicketAttachment attachment = attachmentRepository.findById(attachmentId)
+            .orElseThrow(() -> new EntityNotFoundException("Attachment not found"));
+        
+        // Verify attachment belongs to this ticket
+        if (!attachment.getTicket().getId().equals(ticketId)) {
+            throw new IllegalArgumentException("Attachment does not belong to this ticket");
+        }
+        
+        // Load file resource
+        Resource resource = fileStorageService.loadFileAsResource(attachment.getStorageKey());
+        
+        // Determine content type
+        String contentType = attachment.getContentType();
+        if (contentType == null) {
+            contentType = "application/octet-stream";
+        }
+        
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(contentType))
+            .header(HttpHeaders.CONTENT_DISPOSITION, 
+                   "attachment; filename=\"" + attachment.getFilename() + "\"")
+            .body(resource);
     }
 
     /**

@@ -1,8 +1,8 @@
 {
-  "last_audit": "A3",
+  "last_audit": "A14",
   "next": {
     "type": "APPLY",
-    "id": "P3"
+    "id": "P14"
   },
-  "summary": "Student core gaps"
+  "summary": "Security: CORS wildcard + missing login rate limit"
 }

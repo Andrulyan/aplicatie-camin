@@ -14,13 +14,24 @@ import java.util.List;
 import java.util.Locale;
 
 public class RecommendationsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+    
+    public interface OnRecommendationClickListener {
+        void onEventRecommendationClick(RecommendationDto recommendation);
+        void onThreadRecommendationClick(RecommendationDto recommendation);
+        void onRoommateRecommendationClick(RecommendationDto recommendation);
+    }
     private static final int TYPE_HEADER = 0;
     private static final int TYPE_ITEM = 1;
 
     private List<Object> items;
+    private OnRecommendationClickListener clickListener;
 
     public RecommendationsAdapter(List<RecommendationDto> recommendations) {
         this.items = new ArrayList<>();
+    }
+    
+    public void setOnRecommendationClickListener(OnRecommendationClickListener listener) {
+        this.clickListener = listener;
     }
 
     public void addSection(String sectionTitle, List<RecommendationDto> recommendations) {
@@ -98,6 +109,29 @@ public class RecommendationsAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 itemHolder.tvReasons.setVisibility(View.VISIBLE);
             } else {
                 itemHolder.tvReasons.setVisibility(View.GONE);
+            }
+            
+            // Set click listener based on recommendation type
+            Object type = recommendation.getReasons().get("type");
+            if (type != null && clickListener != null) {
+                String typeStr = type.toString();
+                itemHolder.itemView.setOnClickListener(v -> {
+                    switch (typeStr) {
+                        case "event":
+                            clickListener.onEventRecommendationClick(recommendation);
+                            break;
+                        case "thread":
+                            clickListener.onThreadRecommendationClick(recommendation);
+                            break;
+                        case "roommate":
+                            clickListener.onRoommateRecommendationClick(recommendation);
+                            break;
+                    }
+                });
+                
+                // Add visual feedback
+                itemHolder.itemView.setClickable(true);
+                itemHolder.itemView.setFocusable(true);
             }
         }
     }

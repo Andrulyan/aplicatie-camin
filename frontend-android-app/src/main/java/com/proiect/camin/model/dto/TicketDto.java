@@ -1,8 +1,12 @@
 package com.proiect.camin.model.dto;
 
+import java.util.List;
+
 public class TicketDto {
     private Long id;
     private Long studentId;
+    private String studentEmail;
+    private String studentName;
     private String category;
     private String title;
     private String description;
@@ -11,26 +15,23 @@ public class TicketDto {
     private String createdAt;
     private String updatedAt;
     private String closedAt;
+    
+    // Location info
     private Long dormId;
+    private String dormName;
     private Long roomId;
+    private String roomNumber;
+    
+    // Counts
+    private int commentsCount;
+    private int attachmentsCount;
+    
+    // Include comments and attachments for detailed view
+    private List<TicketCommentDto> comments;
+    private List<TicketAttachmentDto> attachments;
 
     // Constructors
     public TicketDto() {}
-
-    public TicketDto(Long id, Long studentId, String category, String title, String description, String status, String priority, String createdAt, String updatedAt, String closedAt, Long dormId, Long roomId) {
-        this.id = id;
-        this.studentId = studentId;
-        this.category = category;
-        this.title = title;
-        this.description = description;
-        this.status = status;
-        this.priority = priority;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.closedAt = closedAt;
-        this.dormId = dormId;
-        this.roomId = roomId;
-    }
 
     // Getters and Setters
     public Long getId() { return id; }
@@ -68,4 +69,28 @@ public class TicketDto {
 
     public Long getRoomId() { return roomId; }
     public void setRoomId(Long roomId) { this.roomId = roomId; }
+
+    public String getStudentEmail() { return studentEmail; }
+    public void setStudentEmail(String studentEmail) { this.studentEmail = studentEmail; }
+
+    public String getStudentName() { return studentName; }
+    public void setStudentName(String studentName) { this.studentName = studentName; }
+
+    public String getDormName() { return dormName; }
+    public void setDormName(String dormName) { this.dormName = dormName; }
+
+    public String getRoomNumber() { return roomNumber; }
+    public void setRoomNumber(String roomNumber) { this.roomNumber = roomNumber; }
+
+    public int getCommentsCount() { return commentsCount; }
+    public void setCommentsCount(int commentsCount) { this.commentsCount = commentsCount; }
+
+    public int getAttachmentsCount() { return attachmentsCount; }
+    public void setAttachmentsCount(int attachmentsCount) { this.attachmentsCount = attachmentsCount; }
+
+    public List<TicketCommentDto> getComments() { return comments; }
+    public void setComments(List<TicketCommentDto> comments) { this.comments = comments; }
+
+    public List<TicketAttachmentDto> getAttachments() { return attachments; }
+    public void setAttachments(List<TicketAttachmentDto> attachments) { this.attachments = attachments; }
 }

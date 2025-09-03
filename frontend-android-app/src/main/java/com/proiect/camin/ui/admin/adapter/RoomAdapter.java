@@ -70,12 +70,30 @@ public class RoomAdapter extends RecyclerView.Adapter<RoomAdapter.RoomViewHolder
             tvRoomName.setText(room.getName());
             tvRoomCapacity.setText("Capacitate: " + room.getCapacity() + " persoane");
             
-            if (room.isOccupied()) {
-                tvRoomStatus.setText("Ocupata");
-                tvRoomStatus.setTextColor(itemView.getContext().getColor(android.R.color.holo_red_dark));
+            // Show detailed occupancy instead of binary status
+            Integer bedsOccupied = room.getBedsOccupied();
+            Integer capacity = room.getCapacity();
+            
+            if (bedsOccupied != null && capacity != null) {
+                if (bedsOccupied == 0) {
+                    tvRoomStatus.setText("Libera (" + bedsOccupied + "/" + capacity + ")");
+                    tvRoomStatus.setTextColor(itemView.getContext().getColor(android.R.color.holo_green_dark));
+                } else if (bedsOccupied >= capacity) {
+                    tvRoomStatus.setText("Ocupata complet (" + bedsOccupied + "/" + capacity + ")");
+                    tvRoomStatus.setTextColor(itemView.getContext().getColor(android.R.color.holo_red_dark));
+                } else {
+                    tvRoomStatus.setText("Partial ocupata (" + bedsOccupied + "/" + capacity + ")");
+                    tvRoomStatus.setTextColor(itemView.getContext().getColor(android.R.color.holo_orange_dark));
+                }
             } else {
-                tvRoomStatus.setText("Libera");
-                tvRoomStatus.setTextColor(itemView.getContext().getColor(android.R.color.holo_green_dark));
+                // Fallback to old binary status if detailed info not available
+                if (room.isOccupied()) {
+                    tvRoomStatus.setText("Ocupata");
+                    tvRoomStatus.setTextColor(itemView.getContext().getColor(android.R.color.holo_red_dark));
+                } else {
+                    tvRoomStatus.setText("Libera");
+                    tvRoomStatus.setTextColor(itemView.getContext().getColor(android.R.color.holo_green_dark));
+                }
             }
             
             // Set click listeners

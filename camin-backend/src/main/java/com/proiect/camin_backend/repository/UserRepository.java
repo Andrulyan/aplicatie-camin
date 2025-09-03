@@ -52,6 +52,22 @@ public interface UserRepository extends JpaRepository<User, Long> {
                                      @Param("gender") String gender, 
                                      @Param("dormId") Long dormId);
     
+    // Directory search with GDPR-safe filtering
+    @Query("SELECT u FROM User u WHERE u.role = 'STUDENT' " +
+           "AND (:query IS NULL OR :query = '' OR " +
+           "    LOWER(u.fullName) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+           "AND (:year IS NULL OR u.year = :year) " +
+           "AND (:dorm IS NULL OR :dorm = '' OR " +
+           "    EXISTS (SELECT ra FROM RoomAssignment ra " +
+           "            WHERE ra.student = u " +
+           "            AND (ra.toDate IS NULL OR ra.toDate > CURRENT_DATE) " +
+           "            AND LOWER(ra.room.dorm.name) LIKE LOWER(CONCAT('%', :dorm, '%')))) " +
+           "ORDER BY u.fullName, u.id")
+    Page<User> findStudentsForDirectory(@Param("query") String query,
+                                       @Param("dorm") String dorm,
+                                       @Param("year") Integer year,
+                                       Pageable pageable);
+    
     // Dashboard stats
     long countByRole(Role role);
     

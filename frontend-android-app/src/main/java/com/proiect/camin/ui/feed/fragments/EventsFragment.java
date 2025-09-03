@@ -34,6 +34,7 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
     private FeedApi feedApi;
     private int currentPage = 0;
     private boolean isLoading = false;
+    private boolean isSignupInProgress = false;
 
     @Nullable
     @Override
@@ -108,25 +109,75 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
 
     @Override
     public void onEventSignup(EventDto event, String status) {
+        // Prevent multiple simultaneous requests
+        if (isSignupInProgress) {
+            Toast.makeText(getContext(), "Te rog asteapta...", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Store original status for rollback
+        String originalStatus = event.getUserSignupStatus();
+        
+        // Set loading state
+        isSignupInProgress = true;
+        adapter.setEventLoading(event.getId(), true);
+        
+        // Optimistic UI update
+        event.setUserSignupStatus(status);
+        adapter.notifyDataSetChanged();
+        
         EventSignupReq request = new EventSignupReq(status);
         Call<Void> call = feedApi.signupForEvent(event.getId(), request);
         
         call.enqueue(new Callback<Void>() {
             @Override
             public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                isSignupInProgress = false;
+                adapter.setEventLoading(event.getId(), false);
+                
                 if (response.isSuccessful()) {
-                    event.setUserSignupStatus(status);
-                    adapter.notifyDataSetChanged();
+                    // Re-fetch server state to ensure consistency
+                    refreshEventFromServer(event.getId());
                     Toast.makeText(getContext(), "Status actualizat: " + status, Toast.LENGTH_SHORT).show();
                 } else {
+                    // Rollback optimistic update on failure
+                    event.setUserSignupStatus(originalStatus);
+                    adapter.notifyDataSetChanged();
                     Toast.makeText(getContext(), "Eroare la actualizarea statusului", Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                isSignupInProgress = false;
+                adapter.setEventLoading(event.getId(), false);
+                
+                // Rollback optimistic update on failure
+                event.setUserSignupStatus(originalStatus);
+                adapter.notifyDataSetChanged();
+                
                 Log.e(TAG, "Error updating event signup", t);
                 Toast.makeText(getContext(), "Eroare de conexiune", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+    
+    private void refreshEventFromServer(Long eventId) {
+        // Re-fetch single event from server to sync state
+        Call<EventDto> call = feedApi.getEvent(eventId);
+        call.enqueue(new Callback<EventDto>() {
+            @Override
+            public void onResponse(@NonNull Call<EventDto> call, @NonNull Response<EventDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    EventDto serverEvent = response.body();
+                    adapter.updateSingleEvent(serverEvent);
+                    Log.d(TAG, "Event " + eventId + " synced from server: " + serverEvent.getUserSignupStatus());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<EventDto> call, @NonNull Throwable t) {
+                Log.w(TAG, "Failed to sync event " + eventId + " from server", t);
             }
         });
     }

@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
-import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
@@ -20,12 +19,15 @@ public class ApiClient {
     
     public static Retrofit getRetrofit() {
         if (retrofit == null) {
-            // Create logging interceptor
-            HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor();
-            loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+            // Create custom logging interceptor with token redaction
+            LoggingInterceptor loggingInterceptor = new LoggingInterceptor();
+            
+            // Create retry interceptor for transient failures  
+            RetryInterceptor retryInterceptor = new RetryInterceptor();
             
             // Create OkHttpClient with interceptors
             OkHttpClient client = new OkHttpClient.Builder()
+                    .addInterceptor(retryInterceptor)
                     .addInterceptor(loggingInterceptor)
                     .connectTimeout(30, TimeUnit.SECONDS)
                     .readTimeout(30, TimeUnit.SECONDS)

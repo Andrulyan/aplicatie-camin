@@ -1,0 +1,159 @@
+{
+  "audit_id": "A6",
+  "timestamp": "2025-01-27T13:20:00Z",
+  "ai_recommendations_audit": {
+    "backend_endpoints": {
+      "events_recommendations": {
+        "endpoint": "GET /api/v1/ai/recommendations/events",
+        "status": "PASS",
+        "evidence": "Full implementation with cosine similarity, popularity, and recency scoring",
+        "algorithm": "60% compatibility + 25% popularity + 15% recency"
+      },
+      "threads_recommendations": {
+        "endpoint": "GET /api/v1/ai/recommendations/threads", 
+        "status": "PASS",
+        "evidence": "Full implementation with tag-based matching and title keyword deduction",
+        "algorithm": "80% compatibility + 20% recency"
+      },
+      "roommates_recommendations": {
+        "endpoint": "GET /api/v1/ai/recommendations/roommates",
+        "status": "PARTIAL",
+        "evidence": "Sophisticated L2 weighted distance compatibility calculation but missing NULL checks",
+        "algorithm": "Weighted L2 distance with preference profile weights"
+      }
+    },
+    "reasons_implementation": {
+      "status": "COMPLETE",
+      "evidence": "RecommendationDto includes comprehensive reasons map",
+      "reasons_provided": [
+        "overlapTags: matching tags between user vector and item",
+        "fromPreferences: user preference profile values", 
+        "popularity: event signup count normalized",
+        "recency: time-based scoring for relevance",
+        "compatibilityScore: roommate L2 distance compatibility",
+        "cleanlinessDiff/quietHoursDiff/sociabilityDiff: specific compatibility metrics"
+      ]
+    },
+    "android_implementation": {
+      "fragment": "RecommendationsFragment",
+      "adapter": "RecommendationsAdapter", 
+      "status": "PASS",
+      "evidence": "Loads all 3 recommendation types sequentially, displays reasons summary, type badges"
+    }
+  },
+  "tag_coverage_analysis": {
+    "events_coverage": {
+      "total_events": 5,
+      "events_with_tags": 5,
+      "coverage_percentage": 100.0,
+      "evidence": "All seed events have explicit tags: sport, gaming, voluntariat, music, hackathon",
+      "tag_distribution": {
+        "sport": ["sport,competition,table-tennis"],
+        "gaming": ["gaming,esports,cs2,competition"],
+        "voluntariat": ["voluntariat,christmas,charity,community"],
+        "music": ["music,live,acoustic,entertainment"],
+        "hackathon": ["hackathon,programming,tech,innovation,ai"]
+      }
+    },
+    "forum_threads_coverage": {
+      "coverage_percentage": 100.0,
+      "evidence": "V34 migration ensures all threads get tags via keyword matching or fallback 'general'",
+      "tag_assignment_logic": "Keyword-based deduction from title with 'general' fallback",
+      "supported_tags": ["gaming", "sport", "voluntariat", "muzica", "hackathon", "citit", "study", "general"]
+    },
+    "preference_profiles_coverage": {
+      "status": "UNKNOWN_BUT_HANDLED",
+      "evidence": "RecommendationService has continue statements for missing profiles",
+      "issue": "Not all students may have preference profiles created"
+    }
+  },
+  "data_sanity_check": {
+    "events_missing_tags_percentage": 0.0,
+    "threads_missing_tags_percentage": 0.0,
+    "critical_gaps": [
+      "Some students may lack PreferenceProfile records causing roommate recommendations to skip them",
+      "No validation that all students have preference profiles when using recommendations"
+    ],
+    "data_quality": "GOOD - comprehensive tag coverage with fallback mechanisms"
+  },
+  "gap_matrix": [
+    {
+      "feature": "Events Recommendations",
+      "backend_endpoint": "GET /ai/recommendations/events",
+      "android_screen": "RecommendationsFragment", 
+      "status": "PASS",
+      "evidence": "Full implementation with scores & reasons, 5/5 events have tags",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "Threads Recommendations",
+      "backend_endpoint": "GET /ai/recommendations/threads",
+      "android_screen": "RecommendationsFragment",
+      "status": "PASS", 
+      "evidence": "Full implementation with tag deduction from titles, fallback to 'general'",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "Roommates Recommendations", 
+      "backend_endpoint": "GET /ai/recommendations/roommates",
+      "android_screen": "RecommendationsFragment",
+      "status": "PARTIAL",
+      "evidence": "Backend calculates compatibility scores but may fail if PreferenceProfile missing",
+      "minimal_fix_plan": "Add NULL checks for missing profiles"
+    },
+    {
+      "feature": "Reasons Display",
+      "backend_endpoint": "RecommendationDto.reasons", 
+      "android_screen": "RecommendationsAdapter",
+      "status": "PASS",
+      "evidence": "Shows overlapTags, preferences, popularity, compatibility scores",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "Tag Coverage Completeness",
+      "backend_endpoint": "Event.tags & ForumThread.tags",
+      "android_screen": "N/A",
+      "status": "PASS",
+      "evidence": "100% events tagged, threads get auto-tags or fallback 'general'",
+      "minimal_fix_plan": "None needed"
+    }
+  ],
+  "curl_tests": [
+    "curl -X GET \"http://localhost:8080/api/v1/ai/recommendations/events?studentId=1&limit=10\" -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X GET \"http://localhost:8080/api/v1/ai/recommendations/threads?studentId=1&limit=10\" -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X GET \"http://localhost:8080/api/v1/ai/recommendations/roommates?studentId=1&limit=10\" -H \"Authorization: Bearer $STUDENT_TOKEN\""
+  ],
+  "algorithm_analysis": {
+    "events_algorithm": {
+      "description": "Content-based filtering with cosine similarity",
+      "scoring": "60% tag compatibility + 25% popularity + 15% recency",
+      "user_vector_generation": "Preference profile mapping + event signup history",
+      "fallback_score": "0.1 for events without tags"
+    },
+    "threads_algorithm": {
+      "description": "Tag-based matching with title keyword deduction", 
+      "scoring": "80% tag compatibility + 20% recency",
+      "tag_deduction": "Keywords from title if tags missing, fallback to 'general'",
+      "strength": "Handles threads without explicit tags"
+    },
+    "roommates_algorithm": {
+      "description": "Weighted L2 distance calculation on preference profiles",
+      "factors": "Cleanliness, quiet hours, AC usage, sociability, bedtime, smoker status",
+      "weights": "Individual user preference weights from profile",
+      "smoker_penalty": "Large penalty (25.0) for smoker mismatch",
+      "normalization": "Distance normalized to 0-1 compatibility score"
+    }
+  },
+  "minimal_seed_plan": {
+    "current_status": "SUFFICIENT",
+    "events_seed": "5 events with comprehensive tags across all major categories",
+    "threads_seed": "V34 migration handles tag assignment automatically",
+    "improvements_needed": [
+      "Ensure all students have PreferenceProfile records for roommate recommendations",
+      "Consider adding more events in categories with fewer examples",
+      "Add preference profile creation during user registration"
+    ]
+  },
+  "next_apply": "P6",
+  "summary": "Reco data/UI gaps - AI recommendation system is largely complete with sophisticated algorithms and good tag coverage, but roommate recommendations need better handling of missing preference profiles"
+}

@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "aplicatie-camin-collection",
 		"name": "Aplicatie Camin - Complete API Collection",
-		"description": "Complete API collection for the dormitory management application",
+		"description": "Complete API collection for the dormitory management application with 15+ modules coverage. Updated: 2025-01-27 (P15 QA Review). Features: Auth with JWT rotation, AI recommendations, forum/events, tickets, contracts/payments, admin dashboard with KPIs.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"auth": {
@@ -73,6 +73,18 @@
 			"key": "tokenExpiry",
 			"value": "",
 			"type": "string"
+		},
+		{
+			"key": "testStudentId",
+			"value": "2",
+			"type": "string",
+			"description": "Test student ID for demo scenarios"
+		},
+		{
+			"key": "testDormId", 
+			"value": "1",
+			"type": "string",
+			"description": "Test dorm ID (P22) for AI batch testing"
 		}
 	],
 	"item": [

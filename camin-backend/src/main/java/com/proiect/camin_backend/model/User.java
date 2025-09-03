@@ -51,6 +51,9 @@ public class User {
     @Column(name="must_change_password")
     private Boolean mustChangePassword = true;
 
+    @Column(name="fcm_token", length=500)
+    private String fcmToken;
+
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name="role")

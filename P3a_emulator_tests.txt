@@ -1,0 +1,82 @@
+# P3a Android Emulator Test Steps
+
+## Build and Install
+1. ./gradlew assembleDebug
+2. Install APK on emulator or device
+
+## Test Scenarios
+
+### 1. Student Login and Dashboard Navigation
+- Launch app
+- Login with student credentials  
+- Verify Dashboard shows two new buttons:
+  - "Preferintele mele"
+  - "Cerere de cazare"
+
+### 2. Preferences Activity Testing
+- Tap "Preferintele mele" button
+- Verify PreferencesActivity opens
+- Check that form has:
+  - 6 preference sliders (1-10): Curatenie, Liniste, AC, Sociabilitate, Ora culcare
+  - 1 switch: Fumator
+  - 6 weight sliders (1-10): Greutati pentru fiecare preferinta
+- Test loading existing preferences (should populate fields)
+- Modify some values
+- Tap "Salveaza preferintele"
+- Verify success snackbar appears
+- Navigate back and re-enter to verify persistence
+
+### 3. Housing Request Activity - New Request
+- Tap "Cerere de cazare" button  
+- Verify HousingRequestActivity opens
+- For new user (no existing requests):
+  - Verify "Cerere noua de cazare" form is visible
+  - Fill in required fields:
+    - "Preferinta camin 1": P14 (required)
+    - "Preferinta camin 2": P15 (optional)  
+    - "Preferinta camin 3": P13 (optional)
+    - Room size slider: 2 paturi
+    - Medical note: optional text
+- Tap "Trimite cererea"
+- Verify success snackbar appears
+- Verify form is replaced with status display
+
+### 4. Housing Request Activity - Existing Request
+- Return to HousingRequestActivity
+- Verify current request status is displayed
+- Verify "Istoricul cererilor" section shows previous requests
+- If status allows editing (SUBMITTED/DRAFT):
+  - Tap "Modifica cererea" button
+  - Verify form is populated with current data
+  - Modify some fields
+  - Tap "Actualizeaza cererea" 
+  - Verify success snackbar appears
+  - Verify updated data is displayed
+
+### 5. Error Handling
+- Test validation errors:
+  - Submit preferences with invalid values (should not occur with sliders)
+  - Submit housing request without required dormPref1
+  - Verify appropriate error snackbars appear
+- Test network errors:
+  - Turn off backend
+  - Attempt to save preferences
+  - Verify network error messages appear
+  - Test offline behavior
+
+### 6. Navigation and UI
+- Verify back button works from both activities
+- Test screen rotation (portrait/landscape)
+- Verify Material 3 design consistency
+- Test snackbar colors:
+  - Success: green background
+  - Error: red background
+  - Default: system colors
+
+### Expected Results:
+- All API calls succeed with proper authentication
+- Forms validate input correctly
+- Status displays update in real-time  
+- History shows chronological list of requests
+- Navigation flows smoothly between screens
+- Error states are handled gracefully with user feedback

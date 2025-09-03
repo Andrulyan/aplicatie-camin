@@ -1,0 +1,197 @@
+{
+  "audit_id": "A14",
+  "timestamp": "2025-01-27T15:15:00Z",
+  "security_audit": {
+    "security_checklist": {
+      "refresh_token_rotation": {
+        "status": "PASS",
+        "evidence": "RefreshTokenService properly implements single-use tokens with revocation",
+        "implementation": {
+          "service": "RefreshTokenService.java",
+          "revocation_method": "revokeToken() and revokeAllByUserEmail()",
+          "rotation_flow": "createRefreshToken() revokes all existing tokens then creates new UUID token",
+          "database_tracking": "RefreshToken entity with revoked boolean and expiration tracking"
+        },
+        "security_strength": "Strong - old tokens immediately invalidated on refresh"
+      },
+      "admin_route_protection": {
+        "status": "PASS", 
+        "evidence": "32 @PreAuthorize annotations found across admin controllers",
+        "coverage": [
+          "@PreAuthorize('hasRole(ADMIN)')': AdminDashboard, AdminUser, AdminRoom, AdminDorm, AdminTicket, AIController",
+          "@PreAuthorize('hasAnyRole(ADMIN,STUDENT)')': Student, Event, Forum, Housing controllers"
+        ],
+        "enforcement_mechanism": "Spring Security method-level security with role-based access control",
+        "admin_only_endpoints": [
+          "/api/v1/admin/dashboard",
+          "/api/v1/admin/users/**", 
+          "/api/v1/admin/rooms/**",
+          "/api/v1/admin/dorms/**",
+          "/api/v1/admin/tickets/**",
+          "/api/v1/admin/import/**",
+          "/api/v1/ai/**"
+        ]
+      },
+      "cors_configuration": {
+        "status": "FAIL",
+        "critical_issue": "Wildcard CORS configuration in production environment",
+        "evidence": "spring.web.cors.allowed-origins=* in application.properties",
+        "security_risk": "Allows unauthorized cross-origin requests, CSRF attacks",
+        "current_config": {
+          "allowed_origins": "*",
+          "allowed_methods": "GET,POST,PUT,DELETE,PATCH,OPTIONS", 
+          "allowed_headers": "*"
+        },
+        "production_impact": "High security vulnerability"
+      },
+      "rate_limiting": {
+        "login_rate_limiting": {
+          "status": "FAIL",
+          "evidence": "No rate limiting found on auth endpoints",
+          "missing_protection": "POST /api/v1/auth/login has no request limiting",
+          "vulnerability": "Brute force attacks against user credentials"
+        },
+        "implemented_rate_limiting": {
+          "status": "PARTIAL_TICKETS_ONLY",
+          "evidence": "TicketService implements rate limiting for ticket creation only",
+          "implementation": {
+            "max_tickets_per_hour": 5,
+            "max_open_tickets_per_student": 10,
+            "enforcement": "checkRateLimit() method with database queries"
+          }
+        }
+      },
+      "input_validation": {
+        "status": "PASS",
+        "evidence": "Comprehensive validation across 38 DTO files",
+        "validation_patterns": {
+          "@NotBlank": "Required field validation",
+          "@Size": "String length limits (e.g., title max 255, description max 5000)",
+          "@Pattern": "Regex validation for enums and formats", 
+          "@Valid": "Nested object validation",
+          "@Email": "Email format validation"
+        },
+        "examples": [
+          "EventSignupRequest: @Pattern for GOING|INTERESTED|CANCELLED status",
+          "TicketCreateDto: @Size limits and category validation",
+          "LoginRequest: @Valid ensures email domain validation"
+        ],
+        "coverage": "Authentication, tickets, events, forum, housing requests, user management"
+      },
+      "jwt_security": {
+        "status": "PARTIAL", 
+        "strengths": [
+          "HS256 algorithm implementation",
+          "Proper expiration handling with configurable TTL",
+          "Subject extraction and validation",
+          "Refresh token separation from access token"
+        ],
+        "weaknesses": [
+          "Default JWT secret 'change-this-very-long-secret-key-please' in production",
+          "Long TTL periods (14 days access, 30 days refresh)",
+          "No JTI (JWT ID) for token blacklisting beyond refresh tokens"
+        ],
+        "configuration": {
+          "access_ttl_ms": "1209600000 (14 days)",
+          "refresh_ttl_ms": "2592000000 (30 days)",
+          "secret": "Weak default value"
+        }
+      }
+    },
+    "critical_security_gaps": [
+      {
+        "priority": "HIGH",
+        "issue": "CORS Wildcard Configuration",
+        "impact": "Production security vulnerability allowing unauthorized cross-origin requests",
+        "fix": "Replace spring.web.cors.allowed-origins=* with specific allowed origins"
+      },
+      {
+        "priority": "HIGH", 
+        "issue": "Missing Login Rate Limiting",
+        "impact": "Brute force vulnerability on authentication endpoints",
+        "fix": "Implement rate limiting on /api/v1/auth/login (5 attempts/15min per IP)"
+      },
+      {
+        "priority": "MEDIUM",
+        "issue": "Weak JWT Secret",
+        "impact": "Token security compromise if secret is discovered",
+        "fix": "Replace with cryptographically strong random secret key"
+      },
+      {
+        "priority": "MEDIUM",
+        "issue": "Long JWT TTL",
+        "impact": "Extended token validity increases security window", 
+        "fix": "Reduce to 2h access token, 7d refresh token"
+      }
+    ]
+  },
+  "gap_matrix": [
+    {
+      "feature": "Refresh Token Rotation",
+      "backend_endpoint": "POST /api/v1/auth/refresh",
+      "android_screen": "Token refresh",
+      "status": "PASS",
+      "evidence": "RefreshTokenService properly invalidates old tokens",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "Admin Route Protection", 
+      "backend_endpoint": "All admin endpoints",
+      "android_screen": "Admin UI screens",
+      "status": "PASS",
+      "evidence": "32 @PreAuthorize annotations with role enforcement",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "CORS Security",
+      "backend_endpoint": "All endpoints",
+      "android_screen": "All API calls",
+      "status": "FAIL", 
+      "evidence": "Wildcard CORS allows all origins",
+      "minimal_fix_plan": "Configure specific allowed origins"
+    },
+    {
+      "feature": "Login Rate Limiting",
+      "backend_endpoint": "POST /api/v1/auth/login",
+      "android_screen": "Login screen",
+      "status": "FAIL",
+      "evidence": "No rate limiting on auth endpoints",
+      "minimal_fix_plan": "Add IP-based rate limiting"
+    },
+    {
+      "feature": "Input Validation",
+      "backend_endpoint": "All form endpoints", 
+      "android_screen": "All input forms",
+      "status": "PASS",
+      "evidence": "Comprehensive @Valid annotations across 38 DTOs",
+      "minimal_fix_plan": "None needed"
+    }
+  ],
+  "curl_security_tests": [
+    "# Test CORS vulnerability",
+    "curl -H 'Origin: http://malicious-site.com' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: Content-Type' -X OPTIONS http://localhost:8080/api/v1/auth/login",
+    "",
+    "# Test login brute force (should be rate limited but isn't)", 
+    "for i in {1..10}; do curl -X POST http://localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' -d '{\"email\":\"admin@test.com\",\"password\":\"wrong\"}'; done",
+    "",
+    "# Test input validation",
+    "curl -X POST http://localhost:8080/api/v1/tickets -H 'Authorization: Bearer TOKEN' -H 'Content-Type: application/json' -d '{\"title\":\"\",\"description\":\"\",\"category\":\"INVALID\"}'",
+    "",
+    "# Test refresh token rotation",
+    "curl -X POST http://localhost:8080/api/v1/auth/refresh -H 'Content-Type: application/json' -d '{\"refreshToken\":\"valid-refresh-token\"}'"
+  ],
+  "implementation_priorities": {
+    "immediate_fixes": [
+      "Replace CORS wildcard with specific origins",
+      "Add login rate limiting middleware",
+      "Change JWT secret to cryptographically strong value"
+    ],
+    "security_hardening": [
+      "Reduce JWT TTL to shorter periods",
+      "Add request logging for security monitoring", 
+      "Implement account lockout after failed attempts",
+      "Add IP blacklisting for repeated violations"
+    ]
+  },
+  "next_apply": "P14"
+}

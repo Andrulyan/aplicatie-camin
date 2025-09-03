@@ -1,0 +1,139 @@
+{
+  "audit_id": "A5",
+  "timestamp": "2025-01-27T13:05:00Z",
+  "forum_functionality_audit": {
+    "backend_implementation": {
+      "status": "COMPLETE",
+      "evidence": "Full ForumCategory → ForumThread → ForumPost hierarchy with proper JPA entities",
+      "endpoints": [
+        "GET /api/v1/forum/categories",
+        "GET /api/v1/forum/categories/{id}/threads",
+        "POST /api/v1/forum/categories/{id}/threads",
+        "GET /api/v1/forum/threads/{id}/posts", 
+        "POST /api/v1/forum/threads/{id}/posts"
+      ],
+      "admin_endpoints": [
+        "PUT /api/v1/admin/forum/threads/{id}/lock",
+        "PUT /api/v1/admin/forum/threads/{id}/pin"
+      ],
+      "validation": "@NotBlank validation on thread titles and post content",
+      "locked_thread_protection": "ForumService.createPost() checks isLocked before allowing posts"
+    },
+    "android_implementation": {
+      "status": "SEVERELY_INCOMPLETE",
+      "categories_fragment": {
+        "status": "PASS",
+        "evidence": "ForumFragment loads categories correctly with RecyclerView and SwipeRefreshLayout"
+      },
+      "threads_activity": {
+        "status": "FAIL", 
+        "evidence": "ForumThreadsActivity shows 'TODO: Implement full forum threads functionality' toast instead of loading threads",
+        "file_location": "ui/feed/ForumThreadsActivity.java line 22-23"
+      },
+      "posts_activity": {
+        "status": "MISSING",
+        "evidence": "No activity/fragment exists to view posts within a thread"
+      },
+      "compose_functionality": {
+        "create_thread": "MISSING - no UI to create new threads",
+        "create_post_reply": "MISSING - no UI to reply to threads"
+      },
+      "api_interfaces": {
+        "status": "PASS",
+        "evidence": "FeedApi interface has all required methods: createThread, createPost, getThreadsInCategory, getPostsInThread"
+      }
+    }
+  },
+  "gap_matrix": [
+    {
+      "feature": "Categories List",
+      "backend_endpoint": "GET /forum/categories", 
+      "android_screen": "ForumFragment",
+      "status": "PASS",
+      "evidence": "Full implementation with RecyclerView, loads categories correctly",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "Threads List",
+      "backend_endpoint": "GET /categories/{id}/threads",
+      "android_screen": "ForumThreadsActivity", 
+      "status": "FAIL",
+      "evidence": "Activity shows TODO placeholder instead of loading threads",
+      "minimal_fix_plan": "Implement threads RecyclerView with pagination"
+    },
+    {
+      "feature": "Create Thread",
+      "backend_endpoint": "POST /categories/{id}/threads",
+      "android_screen": "ForumThreadsActivity",
+      "status": "FAIL", 
+      "evidence": "Backend endpoint exists but no Android compose UI",
+      "minimal_fix_plan": "Add FAB + CreateThreadActivity"
+    },
+    {
+      "feature": "Posts List",
+      "backend_endpoint": "GET /threads/{id}/posts",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend endpoint exists but no Android activity",
+      "minimal_fix_plan": "Create ThreadPostsActivity"
+    },
+    {
+      "feature": "Create Post/Reply", 
+      "backend_endpoint": "POST /threads/{id}/posts",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend endpoint exists but no Android compose UI",
+      "minimal_fix_plan": "Add reply UI in ThreadPostsActivity"
+    },
+    {
+      "feature": "Lock/Pin Display",
+      "backend_endpoint": "Thread DTO fields",
+      "android_screen": "MISSING",
+      "status": "FAIL", 
+      "evidence": "Backend tracks isLocked/isPinned but Android doesn't show status",
+      "minimal_fix_plan": "Add visual indicators in UI"
+    }
+  ],
+  "curl_tests": [
+    "curl -X GET \"http://localhost:8080/api/v1/forum/categories\" -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X GET \"http://localhost:8080/api/v1/forum/categories/1/threads?page=0&size=20\" -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X POST \"http://localhost:8080/api/v1/forum/categories/1/threads\" -H \"Authorization: Bearer $STUDENT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"title\":\"Test Thread\",\"categoryId\":1}'",
+    "curl -X GET \"http://localhost:8080/api/v1/forum/threads/1/posts?page=0&size=50\" -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X POST \"http://localhost:8080/api/v1/forum/threads/1/posts\" -H \"Authorization: Bearer $STUDENT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"content\":\"This is my reply\",\"threadId\":1}'"
+  ],
+  "emulator_tests": [
+    "Login as student → Navigate to Forum tab → Categories load successfully ✓",
+    "Tap any category → BUG: Shows 'TODO: Implement full forum threads functionality' toast",
+    "MISSING: Should show threads list with titles, authors, post counts, last activity", 
+    "MISSING: Should have FAB button to create new thread",
+    "MISSING: Should open thread details when tapping a thread",
+    "MISSING: Should show posts/replies in chronological order with reply button"
+  ],
+  "critical_issues": [
+    "Complete Android implementation missing: Categories work, everything else is placeholder",
+    "No thread browsing: Can't see threads in categories", 
+    "No content creation: Can't create threads or reply to posts",
+    "No discussion viewing: Can't read forum conversations",
+    "Admin features not visible: Lock/pin status not displayed"
+  ],
+  "backend_completeness": {
+    "models": "COMPLETE - ForumCategory, ForumThread, ForumPost with proper relationships",
+    "repositories": "COMPLETE - Custom queries for thread ordering and post counts",
+    "services": "COMPLETE - Full CRUD operations with validation and locking checks",
+    "controllers": "COMPLETE - Both public and admin endpoints implemented",
+    "dtos": "COMPLETE - All request/response DTOs with validation annotations",
+    "admin_moderation": "COMPLETE - Lock/pin functionality implemented"
+  },
+  "android_todo_items": [
+    "Replace ForumThreadsActivity placeholder with actual thread list implementation",
+    "Create ThreadPostsActivity to display posts within a thread",
+    "Implement CreateThreadActivity for composing new threads",
+    "Add reply/compose post UI in ThreadPostsActivity", 
+    "Add visual indicators for locked/pinned threads",
+    "Implement pagination for threads and posts lists",
+    "Add proper error handling and loading states",
+    "Implement swipe-to-refresh for threads and posts"
+  ],
+  "next_apply": "P5",
+  "summary": "Forum compose gaps - Backend implementation is complete with full category/thread/post hierarchy and admin features, but Android stops at categories with everything else as TODO placeholders"
+}

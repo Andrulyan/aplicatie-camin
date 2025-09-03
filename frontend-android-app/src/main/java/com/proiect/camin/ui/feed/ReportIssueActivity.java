@@ -1,5 +1,6 @@
 package com.proiect.camin.ui.feed;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -63,8 +64,8 @@ public class ReportIssueActivity extends AppCompatActivity {
     private void setupButtons() {
         binding.btnSubmit.setOnClickListener(v -> submitTicket());
         binding.btnViewMyTickets.setOnClickListener(v -> {
-            // TODO: Navigate to MyTicketsActivity
-            Toast.makeText(this, "Vizualizarea tichetelor va fi implementata in curand", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(this, MyTicketsActivity.class);
+            startActivity(intent);
         });
     }
 
@@ -125,7 +126,8 @@ public class ReportIssueActivity extends AppCompatActivity {
         int position = binding.spinnerCategory.getSelectedItemPosition();
         if (position == 0) return null; // "Selecteaza categoria..."
         
-        String[] categories = {"", "TECHNICAL", "CLEANING", "MAINTENANCE", "SECURITY", "NOISE", "OTHER"};
+        // Map display names to backend enum values
+        String[] categories = {"", "MAINTENANCE", "CLEANING", "MAINTENANCE", "SECURITY", "NOISE", "OTHER"};
         return categories[position];
     }
 

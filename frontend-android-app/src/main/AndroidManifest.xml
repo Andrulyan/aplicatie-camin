@@ -5,8 +5,11 @@
     <!-- Permisiuni necesare -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
+        android:name=".CaminApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -40,8 +43,16 @@
             
         <activity
             android:name=".ui.dashboard.DashboardActivity"
-            android:exported="false"
-            android:theme="@style/Theme.CampusConnect" />
+            android:exported="true"
+            android:theme="@style/Theme.CampusConnect">
+            <!-- Deep link intent filters -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="camin" />
+            </intent-filter>
+        </activity>
             
         <activity
             android:name=".ui.profile.ProfileActivity"
@@ -50,6 +61,16 @@
             
         <activity
             android:name=".ui.changepassword.ChangePasswordActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.admin.AdminDashboardActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.admin.CsvImportActivity"
             android:exported="false"
             android:theme="@style/Theme.CampusConnect" />
             
@@ -79,7 +100,27 @@
             android:theme="@style/Theme.CampusConnect" />
             
         <activity
+            android:name=".ui.feed.ThreadPostsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.feed.CreateThreadActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
             android:name=".ui.feed.ReportIssueActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.feed.MyTicketsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.feed.TicketDetailActivity"
             android:exported="false"
             android:theme="@style/Theme.CampusConnect" />
             
@@ -99,9 +140,34 @@
             android:theme="@style/Theme.CampusConnect" />
             
         <activity
+            android:name=".ui.preferences.PreferencesActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.housingrequest.HousingRequestActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.settings.ThemeSettingsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
             android:name=".MainActivity"
             android:exported="false"
             android:theme="@style/Theme.CampusConnect" />
+            
+        <!-- Firebase Cloud Messaging Service -->
+        <service
+            android:name=".service.MyFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        
     </application>
 
 </manifest>

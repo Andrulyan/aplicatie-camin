@@ -10,11 +10,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.proiect.camin.R;
 import com.proiect.camin.model.dto.EventDto;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class EventsAdapter extends RecyclerView.Adapter<EventsAdapter.ViewHolder> {
     private List<EventDto> events;
     private OnEventActionListener listener;
+    private Set<Long> loadingEvents = new HashSet<>();
 
     public interface OnEventActionListener {
         void onEventSignup(EventDto event, String status);
@@ -54,6 +57,17 @@ public class EventsAdapter extends RecyclerView.Adapter<EventsAdapter.ViewHolder
     }
 
     private void setupButtons(ViewHolder holder, EventDto event, String currentStatus) {
+        boolean isLoading = loadingEvents.contains(event.getId());
+        
+        // Disable buttons if loading
+        if (isLoading) {
+            holder.btnGoing.setEnabled(false);
+            holder.btnInterested.setEnabled(false);
+            holder.btnGoing.setText("Going...");
+            holder.btnInterested.setText("Interested...");
+            return;
+        }
+        
         // Reset button states
         holder.btnGoing.setEnabled(true);
         holder.btnInterested.setEnabled(true);
@@ -99,6 +113,31 @@ public class EventsAdapter extends RecyclerView.Adapter<EventsAdapter.ViewHolder
         int oldSize = events.size();
         events.addAll(newData);
         notifyItemRangeInserted(oldSize, newData.size());
+    }
+    
+    public void setEventLoading(Long eventId, boolean loading) {
+        if (loading) {
+            loadingEvents.add(eventId);
+        } else {
+            loadingEvents.remove(eventId);
+        }
+        // Find and update the specific item
+        for (int i = 0; i < events.size(); i++) {
+            if (events.get(i).getId().equals(eventId)) {
+                notifyItemChanged(i);
+                break;
+            }
+        }
+    }
+    
+    public void updateSingleEvent(EventDto updatedEvent) {
+        for (int i = 0; i < events.size(); i++) {
+            if (events.get(i).getId().equals(updatedEvent.getId())) {
+                events.set(i, updatedEvent);
+                notifyItemChanged(i);
+                break;
+            }
+        }
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {

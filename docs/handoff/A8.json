@@ -1,0 +1,174 @@
+{
+  "audit_id": "A8",
+  "timestamp": "2025-01-27T13:45:00Z",
+  "room_management_audit": {
+    "backend_implementation": {
+      "endpoints": {
+        "admin_room_crud": {
+          "base_path": "/api/v1/admin/rooms",
+          "status": "COMPLETE",
+          "operations": ["GET (paginated)", "POST", "PUT /{id}", "DELETE /{id}", "PATCH /{id}/occupy", "PATCH /{id}/free"],
+          "by_code_support": "GET/PATCH /by-code/{dormCode}/{number} endpoints available"
+        }
+      },
+      "validation_rules": {
+        "capacity_validation": "@Min(value = 0) enforced",
+        "gender_policy": "Required GenderPolicy enum (MALE, FEMALE)",
+        "room_type": "Required RoomType enum (DOUBLE, QUAD)", 
+        "room_uniqueness": "existsByDormIdAndNumberIgnoreCase prevents duplicates per dorm",
+        "dorm_resolution": "resolveDorm() accepts either dormId or dormCode",
+        "occupancy_bounds": "bedsOccupied cannot exceed capacity in changeOccupancy()"
+      },
+      "business_logic": {
+        "dorm_mapping": "DormCode enum with P3, P5, P6, P16, P22",
+        "dorm_aggregate_recalc": "dormService.recalcAggregates() after room changes",
+        "pessimistic_locking": "roomRepository.lockById() for occupancy changes",
+        "occupancy_tracking": "capacity - bedsOccupied = availableBeds computed field"
+      }
+    },
+    "android_implementation": {
+      "room_management_activity": {
+        "file": "RoomManagementActivity.java",
+        "status": "FUNCTIONAL_WITH_GAPS",
+        "evidence": "Loads rooms, CRUD operations work, AlertDialog delete confirmation"
+      },
+      "add_edit_room_dialog": {
+        "file": "AddEditRoomDialog.java", 
+        "status": "INCOMPLETE",
+        "critical_issues": [
+          "Hardcoded dorm mapping: String[] dorms = {P3, P5, P6, P22, P16} → dormId = position + 1",
+          "Missing room type spinner (only capacity 1-4 persons)",
+          "Missing gender policy field (required by backend)",
+          "No uniqueness validation before save",
+          "No comprehensive field validation"
+        ]
+      },
+      "room_adapter": {
+        "file": "RoomAdapter.java",
+        "status": "PARTIAL",
+        "evidence": "Shows room name, capacity, binary occupied/free status",
+        "missing": "Detailed occupancy display (2/4 beds occupied)"
+      }
+    },
+    "dorm_selection_analysis": {
+      "backend_dorm_resolution": {
+        "method": "resolveDorm(Long dormId, DormCode dormCode)",
+        "supports_both": "dormId OR dormCode parameter",
+        "enum_values": ["P3", "P5", "P6", "P16", "P22"],
+        "database_seeded": "V11__seed_dorms.sql creates 5 dorms with matching codes"
+      },
+      "android_hardcoded_mapping": {
+        "spinner_values": ["P3", "P5", "P6", "P22", "P16"],
+        "id_mapping": "dormId = (long) (dormPosition + 1)",
+        "brittleness": "Breaks if database dorm IDs change or order differs",
+        "correct_approach": "Fetch dorms via AdminApi.getDorms() and populate spinner dynamically"
+      }
+    }
+  },
+  "gap_matrix": [
+    {
+      "feature": "Dorm Name→ID Selection",
+      "backend_endpoint": "resolveDorm(dormId, dormCode)",
+      "android_screen": "AddEditRoomDialog spinner",
+      "status": "FAIL", 
+      "evidence": "Android hardcodes P3→1, P5→2 mapping, backend uses DormCode enum",
+      "minimal_fix_plan": "Replace hardcoded mapping with dynamic dorm fetch"
+    },
+    {
+      "feature": "Room Type Validation",
+      "backend_endpoint": "RoomType enum (DOUBLE, QUAD)",
+      "android_screen": "AddEditRoomDialog spinner",
+      "status": "MISSING",
+      "evidence": "Backend validates DOUBLE/QUAD, Android only shows capacity numbers",
+      "minimal_fix_plan": "Add room type spinner with DOUBLE/QUAD options"
+    },
+    {
+      "feature": "Gender Policy Rules", 
+      "backend_endpoint": "GenderPolicy enum (MALE, FEMALE)",
+      "android_screen": "AddEditRoomDialog",
+      "status": "MISSING",
+      "evidence": "Backend requires gender policy per room, Android has no gender field",
+      "minimal_fix_plan": "Add gender policy spinner (MALE/FEMALE)"
+    },
+    {
+      "feature": "Two-step Delete Flow",
+      "backend_endpoint": "DELETE /admin/rooms/{id}",
+      "android_screen": "AlertDialog confirmation", 
+      "status": "PASS",
+      "evidence": "Android shows 'Esti sigur ca vrei sa stergi camera?' confirmation",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "Two-step Edit Flow",
+      "backend_endpoint": "PUT /admin/rooms/{id}",
+      "android_screen": "AddEditRoomDialog",
+      "status": "PASS",
+      "evidence": "Click room → dialog opens for editing", 
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "Capacity Rules Enforcement",
+      "backend_endpoint": "@Min(0) validation + uniqueness",
+      "android_screen": "Basic validation",
+      "status": "PARTIAL",
+      "evidence": "Backend enforces min capacity, Android only checks empty name",
+      "minimal_fix_plan": "Add capacity validation and uniqueness checks"
+    },
+    {
+      "feature": "Free/Occupied Detailed View",
+      "backend_endpoint": "bedsOccupied/capacity tracking", 
+      "android_screen": "Simple occupied/free status",
+      "status": "PARTIAL",
+      "evidence": "Backend tracks beds occupied (2/4), Android shows binary status",
+      "minimal_fix_plan": "Display '2/4 occupied' instead of just 'Ocupata'"
+    },
+    {
+      "feature": "Room Number Uniqueness",
+      "backend_endpoint": "existsByDormIdAndNumberIgnoreCase",
+      "android_screen": "No validation",
+      "status": "FAIL", 
+      "evidence": "Backend prevents duplicate room numbers per dorm, Android doesn't check",
+      "minimal_fix_plan": "Add uniqueness validation before save"
+    }
+  ],
+  "curl_tests": [
+    "curl -X GET \"http://localhost:8080/api/v1/admin/rooms?page=0&size=20\" -H \"Authorization: Bearer $ADMIN_TOKEN\"",
+    "curl -X POST \"http://localhost:8080/api/v1/admin/rooms\" -H \"Authorization: Bearer $ADMIN_TOKEN\" -H \"Content-Type: application/json\" -d '{\"dormCode\": \"P3\", \"number\": \"101\", \"type\": \"DOUBLE\", \"capacity\": 2, \"genderPolicy\": \"MALE\", \"monthlyRent\": 250.00}'",
+    "curl -X DELETE \"http://localhost:8080/api/v1/admin/rooms/123\" -H \"Authorization: Bearer $ADMIN_TOKEN\"",
+    "curl -X GET \"http://localhost:8080/api/v1/admin/dorms\" -H \"Authorization: Bearer $ADMIN_TOKEN\""
+  ],
+  "emulator_tests": [
+    "Login as admin → Tap 'Manage Rooms' → RoomManagementActivity loads ✓",
+    "MISSING: Room list should show '2/4 occupied' not just 'Ocupata'",
+    "Tap '+' → AddEditRoomDialog opens ✓", 
+    "FAIL: Dorm spinner shows P3,P5,P6,P22,P16 but hardcodes ID mapping",
+    "MISSING: No Room Type spinner (DOUBLE/QUAD)",
+    "MISSING: No Gender Policy spinner (MALE/FEMALE)",
+    "Enter room number + tap Save → FAILS: No uniqueness check",
+    "Tap room item → Edit dialog opens ✓",
+    "Tap delete → AlertDialog 'Esti sigur?' → Tap 'Da' → Deletion ✓"
+  ],
+  "backend_room_validation_rules": {
+    "capacity": "Must be ≥0, enforced via @Min(value = 0)",
+    "gender_policy": "Required enum MALE/FEMALE",
+    "room_type": "Required enum DOUBLE/QUAD (not just capacity numbers)",
+    "uniqueness": "Room number must be unique per dorm via existsByDormIdAndNumberIgnoreCase",
+    "dorm_resolution": "Either dormId OR dormCode required, resolved via resolveDorm()",
+    "occupancy_bounds": "bedsOccupied cannot exceed capacity, validated in changeOccupancy()"
+  },
+  "android_hardcoded_issues": {
+    "dorm_spinner": "String[] dorms = {\"P3\", \"P5\", \"P6\", \"P22\", \"P16\"}",
+    "brittle_mapping": "Long dormId = (long) (dormPosition + 1)",
+    "capacity_spinner": "String[] capacities = {\"1 persoana\", \"2 persoane\", \"3 persoane\", \"4 persoane\"}",
+    "missing_enums": "No room type or gender policy spinners"
+  },
+  "critical_issues": [
+    "Hardcoded dorm mapping: Android breaks if dorm IDs change in database",
+    "Missing business rules: No gender policy or room type validation in Android", 
+    "Poor occupancy display: Shows binary occupied/free instead of detailed bed counts",
+    "No uniqueness validation: Can create duplicate room numbers per dorm",
+    "API mismatch: Backend expects RoomCreateRequest with dormCode and genderPolicy, Android sends incomplete data"
+  ],
+  "next_apply": "P8",
+  "summary": "Room management backend has comprehensive validation and business rules, but Android uses hardcoded dorm mappings and missing critical fields like gender policy and room type, creating API mismatches and brittle behavior"
+}

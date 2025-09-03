@@ -9,9 +9,12 @@ import com.proiect.camin.model.dto.LoginReq;
 import com.proiect.camin.model.dto.LoginRes;
 import com.proiect.camin.model.dto.RegisterReq;
 import com.proiect.camin.model.dto.UserDto;
+import com.proiect.camin.model.dto.FcmTokenRequest;
 import com.proiect.camin.network.AuthApi;
+import com.proiect.camin.network.NotificationApi;
 import com.proiect.camin.network.RetrofitProvider;
 import com.proiect.camin.services.ConnectivityService;
+import com.google.firebase.messaging.FirebaseMessaging;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -19,6 +22,7 @@ import retrofit2.Response;
 public class AuthRepository {
     private static final String TAG = "AuthRepository";
     private final AuthApi authApi;
+    private final NotificationApi notificationApi;
     private final TokenStore tokenStore;
     private final ConnectivityService connectivityService;
     
@@ -28,6 +32,7 @@ public class AuthRepository {
         
         // Always use real API for now
         this.authApi = RetrofitProvider.get(context).create(AuthApi.class);
+        this.notificationApi = RetrofitProvider.get(context).create(NotificationApi.class);
     }
     
     public LiveData<Result<LoginRes>> login(String email, String password) {
@@ -115,6 +120,9 @@ public class AuthRepository {
                         loginRes.isMustChangePassword()
                     );
                     
+                    // Register FCM token after successful login
+                    registerFcmToken();
+                    
                     result.setValue(Result.success(completeLoginRes));
                 } else {
                     Log.e(TAG, "Failed to fetch user data: " + response.message());
@@ -200,6 +208,41 @@ public class AuthRepository {
     
     public boolean isBackendAvailable() {
         return connectivityService.isBackendAvailable();
+    }
+    
+    private void registerFcmToken() {
+        FirebaseMessaging.getInstance().getToken()
+            .addOnCompleteListener(task -> {
+                if (!task.isSuccessful()) {
+                    Log.w(TAG, "Fetching FCM registration token failed", task.getException());
+                    return;
+                }
+
+                // Get new FCM registration token
+                String token = task.getResult();
+                Log.d(TAG, "FCM Token: " + token);
+                
+                // Save locally first
+                tokenStore.saveFcmToken(token);
+                
+                // Send token to backend
+                FcmTokenRequest request = new FcmTokenRequest(token);
+                notificationApi.registerFcmToken(request).enqueue(new Callback<Void>() {
+                    @Override
+                    public void onResponse(Call<Void> call, Response<Void> response) {
+                        if (response.isSuccessful()) {
+                            Log.d(TAG, "FCM token registered successfully");
+                        } else {
+                            Log.e(TAG, "Failed to register FCM token: " + response.message());
+                        }
+                    }
+                    
+                    @Override
+                    public void onFailure(Call<Void> call, Throwable t) {
+                        Log.e(TAG, "Error registering FCM token", t);
+                    }
+                });
+            });
     }
     
     /**

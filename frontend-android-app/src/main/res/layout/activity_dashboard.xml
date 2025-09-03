@@ -19,6 +19,7 @@
             android:background="?attr/colorPrimary"
             android:elevation="4dp"
             android:theme="@style/ThemeOverlay.MaterialComponents.Dark.ActionBar"
+            android:contentDescription="@string/accessibility_toolbar"
             app:title="Dashboard Camin"
             app:titleTextColor="@android:color/white" />
 
@@ -36,7 +37,7 @@
             android:id="@+id/tvWelcome"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Bine ai venit!"
+            android:text="@string/welcome_text"
             android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="@color/purple_500"
@@ -47,7 +48,7 @@
             android:id="@+id/tvUserInfo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Utilizator: Loading..."
+            android:text="@string/loading_text"
             android:textSize="16sp"
             android:gravity="center"
             android:layout_marginBottom="32dp" />
@@ -75,10 +76,18 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Administrare"
+                        android:text="@string/administration_text"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:textColor="@color/purple_500" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAdminDashboard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/dashboard_admin_text"
+                        style="@style/Widget.MaterialComponents.Button" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnManageStudents"
@@ -133,7 +142,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Gestionare"
+                        android:text="@string/management_text"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:textColor="@color/design_default_color_primary" />
@@ -183,7 +192,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Student"
+                        android:text="@string/student_text"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:textColor="@color/design_default_color_primary" />
@@ -194,6 +203,22 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="Profilul meu"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPreferences"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Preferintele mele"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnHousingRequest"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Cerere de cazare"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
 
                     <com.google.android.material.button.MaterialButton
@@ -228,20 +253,47 @@
                         android:text="Feed &amp; Sesizari"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnDirectory"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Director studenți"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnLogout"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:text="Logout"
-            android:backgroundTint="@android:color/holo_red_dark"
-            android:textColor="@android:color/white" />
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnThemeSettings"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:text="@string/theme_settings"
+                android:contentDescription="@string/accessibility_theme_settings"
+                style="@style/Widget.Material3.Button.OutlinedButton" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLogout"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="Logout"
+                android:backgroundTint="@android:color/holo_red_dark"
+                android:textColor="@android:color/white" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            app:title="Preferinte" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Preferinte personale (1-10)"
+                    android:textAppearance="?attr/textAppearanceHeadline6"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Cleanliness -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Curatenie"
+                    android:textAppearance="?attr/textAppearanceSubtitle1" />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderCleanliness"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="1"
+                    android:valueTo="10"
+                    android:stepSize="1"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Quiet Hours -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Liniste"
+                    android:textAppearance="?attr/textAppearanceSubtitle1" />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderQuietHours"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="1"
+                    android:valueTo="10"
+                    android:stepSize="1"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Smoker -->
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchSmoker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Fumator"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- AC Usage -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Folosirea aerului conditionat"
+                    android:textAppearance="?attr/textAppearanceSubtitle1" />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderAcUsage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="1"
+                    android:valueTo="10"
+                    android:stepSize="1"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Sociability -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Sociabilitate"
+                    android:textAppearance="?attr/textAppearanceSubtitle1" />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderSociability"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="1"
+                    android:valueTo="10"
+                    android:stepSize="1"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Bedtime -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Ora de culcare"
+                    android:textAppearance="?attr/textAppearanceSubtitle1" />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderBedtime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="1"
+                    android:valueTo="10"
+                    android:stepSize="1"
+                    android:layout_marginBottom="16dp" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Greutati preferinte (1-10)"
+                    android:textAppearance="?attr/textAppearanceHeadline6"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Weight Cleanliness -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Greutate curatenie"
+                    android:textAppearance="?attr/textAppearanceSubtitle1" />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderWCleanliness"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="1"
+                    android:valueTo="10"
+                    android:stepSize="1"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Weight Quiet Hours -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Greutate liniste"
+                    android:textAppearance="?attr/textAppearanceSubtitle1" />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderWQuietHours"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="1"
+                    android:valueTo="10"
+                    android:stepSize="1"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Weight Smoker -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Greutate fumator"
+                    android:textAppearance="?attr/textAppearanceSubtitle1" />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderWSmoker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="1"
+                    android:valueTo="10"
+                    android:stepSize="1"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Weight AC Usage -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Greutate aer conditionat"
+                    android:textAppearance="?attr/textAppearanceSubtitle1" />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderWAcUsage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="1"
+                    android:valueTo="10"
+                    android:stepSize="1"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Weight Sociability -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Greutate sociabilitate"
+                    android:textAppearance="?attr/textAppearanceSubtitle1" />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderWSociability"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="1"
+                    android:valueTo="10"
+                    android:stepSize="1"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Weight Bedtime -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Greutate ora de culcare"
+                    android:textAppearance="?attr/textAppearanceSubtitle1" />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderWBedtime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="1"
+                    android:valueTo="10"
+                    android:stepSize="1"
+                    android:layout_marginBottom="16dp" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Save Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Salveaza preferintele"
+            android:layout_marginTop="16dp"
+            app:cornerRadius="8dp" />
+
+        <ProgressBar
+            android:id="@+id/progressBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="16dp"
+            android:visibility="gone" />
+
+    </LinearLayout>
+</ScrollView>

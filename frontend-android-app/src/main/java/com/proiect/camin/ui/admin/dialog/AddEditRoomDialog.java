@@ -10,9 +10,15 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import com.proiect.camin.R;
 import com.proiect.camin.model.Room;
+import com.proiect.camin.model.Dorm;
+import com.proiect.camin.services.AdminService;
+import com.proiect.camin.network.RetrofitProvider;
+import java.util.List;
+import java.util.ArrayList;
 
 public class AddEditRoomDialog extends Dialog {
     
@@ -23,7 +29,11 @@ public class AddEditRoomDialog extends Dialog {
     private EditText etRoomName;
     private Spinner spinnerDorm;
     private Spinner spinnerCapacity;
+    private Spinner spinnerRoomType;
+    private Spinner spinnerGenderPolicy;
     private Spinner spinnerStatus;
+    private List<Dorm> availableDorms;
+    private AdminService adminService;
     
     public interface OnRoomSaveListener {
         void onRoomSave(Room room);
@@ -34,6 +44,8 @@ public class AddEditRoomDialog extends Dialog {
         this.context = context;
         this.room = room;
         this.onRoomSaveListener = listener;
+        this.adminService = new AdminService(context);
+        this.availableDorms = new ArrayList<>();
     }
     
     @Override
@@ -57,19 +69,30 @@ public class AddEditRoomDialog extends Dialog {
         etRoomName = findViewById(R.id.etRoomName);
         spinnerDorm = findViewById(R.id.spinnerDorm);
         spinnerCapacity = findViewById(R.id.spinnerCapacity);
+        spinnerRoomType = findViewById(R.id.spinnerRoomType);
+        spinnerGenderPolicy = findViewById(R.id.spinnerGenderPolicy);
         spinnerStatus = findViewById(R.id.spinnerStatus);
         
-        // Setup dorm spinner
-        String[] dorms = {"P3", "P5", "P6", "P22", "P16"};
-        ArrayAdapter<String> dormAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, dorms);
-        dormAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerDorm.setAdapter(dormAdapter);
+        // Load dorms dynamically from backend
+        loadDorms();
         
         // Setup capacity spinner
         String[] capacities = {"1 persoana", "2 persoane", "3 persoane", "4 persoane"};
         ArrayAdapter<String> capacityAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, capacities);
         capacityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerCapacity.setAdapter(capacityAdapter);
+        
+        // Setup room type spinner
+        String[] roomTypes = {"DOUBLE", "QUAD"};
+        ArrayAdapter<String> roomTypeAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, roomTypes);
+        roomTypeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerRoomType.setAdapter(roomTypeAdapter);
+        
+        // Setup gender policy spinner
+        String[] genderPolicies = {"MALE", "FEMALE"};
+        ArrayAdapter<String> genderAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, genderPolicies);
+        genderAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerGenderPolicy.setAdapter(genderAdapter);
         
         // Setup status spinner
         String[] statuses = {"Libera", "Ocupata"};
@@ -90,18 +113,82 @@ public class AddEditRoomDialog extends Dialog {
         if (room != null) {
             etRoomName.setText(room.getName());
             
-            // Set dorm spinner based on dormId
-            if (room.getDormId() == 1L) spinnerDorm.setSelection(0); // P3
-            else if (room.getDormId() == 2L) spinnerDorm.setSelection(1); // P5
-            else if (room.getDormId() == 3L) spinnerDorm.setSelection(2); // P6
-            else if (room.getDormId() == 4L) spinnerDorm.setSelection(3); // P22
-            else if (room.getDormId() == 5L) spinnerDorm.setSelection(4); // P16
+            // Set dorm spinner based on dormId (done after dorms are loaded)
+            setSelectedDorm(room.getDormId());
             
             // Set capacity spinner
-            spinnerCapacity.setSelection(room.getCapacity() - 1);
+            if (room.getCapacity() != null && room.getCapacity() >= 1 && room.getCapacity() <= 4) {
+                spinnerCapacity.setSelection(room.getCapacity() - 1);
+            }
+            
+            // Set room type spinner
+            if (room.getRoomType() != null) {
+                if ("DOUBLE".equals(room.getRoomType())) {
+                    spinnerRoomType.setSelection(0);
+                } else if ("QUAD".equals(room.getRoomType())) {
+                    spinnerRoomType.setSelection(1);
+                }
+            }
+            
+            // Set gender policy spinner
+            if (room.getGenderPolicy() != null) {
+                if ("MALE".equals(room.getGenderPolicy())) {
+                    spinnerGenderPolicy.setSelection(0);
+                } else if ("FEMALE".equals(room.getGenderPolicy())) {
+                    spinnerGenderPolicy.setSelection(1);
+                }
+            }
             
             // Set status spinner
             spinnerStatus.setSelection(room.isOccupied() ? 1 : 0);
+        }
+    }
+    
+    private void loadDorms() {
+        adminService.getDorms(new AdminService.AdminCallback<List<Dorm>>() {
+            @Override
+            public void onSuccess(List<Dorm> dorms) {
+                availableDorms.clear();
+                availableDorms.addAll(dorms);
+                
+                // Create adapter with dorm names
+                ArrayList<String> dormNames = new ArrayList<>();
+                for (Dorm dorm : dorms) {
+                    dormNames.add(dorm.getName());
+                }
+                
+                ArrayAdapter<String> dormAdapter = new ArrayAdapter<>(context, 
+                    android.R.layout.simple_spinner_item, dormNames);
+                dormAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                spinnerDorm.setAdapter(dormAdapter);
+                
+                // Set selected dorm if editing
+                if (room != null) {
+                    setSelectedDorm(room.getDormId());
+                }
+            }
+            
+            @Override
+            public void onError(String error) {
+                // Fallback to hardcoded dorms if API fails
+                Toast.makeText(context, "Nu s-au putut incarca caminele. Se folosesc valorile implicite.", Toast.LENGTH_SHORT).show();
+                String[] defaultDorms = {"P3", "P5", "P6", "P22", "P16"};
+                ArrayAdapter<String> dormAdapter = new ArrayAdapter<>(context, 
+                    android.R.layout.simple_spinner_item, defaultDorms);
+                dormAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                spinnerDorm.setAdapter(dormAdapter);
+            }
+        });
+    }
+    
+    private void setSelectedDorm(Long dormId) {
+        if (dormId != null && !availableDorms.isEmpty()) {
+            for (int i = 0; i < availableDorms.size(); i++) {
+                if (availableDorms.get(i).getId().equals(dormId)) {
+                    spinnerDorm.setSelection(i);
+                    break;
+                }
+            }
         }
     }
     
@@ -122,21 +209,44 @@ public class AddEditRoomDialog extends Dialog {
             return;
         }
         
+        if (availableDorms.isEmpty()) {
+            Toast.makeText(context, "Nu s-au incarcat caminele. Incercati din nou.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
         // Get selected values
         int dormPosition = spinnerDorm.getSelectedItemPosition();
+        if (dormPosition < 0 || dormPosition >= availableDorms.size()) {
+            Toast.makeText(context, "Selectati un camin valid.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        Dorm selectedDorm = availableDorms.get(dormPosition);
+        Long dormId = selectedDorm.getId();
         int capacity = spinnerCapacity.getSelectedItemPosition() + 1;
+        String roomType = spinnerRoomType.getSelectedItem().toString();
+        String genderPolicy = spinnerGenderPolicy.getSelectedItem().toString();
         boolean isOccupied = spinnerStatus.getSelectedItemPosition() == 1;
         
-        // Map dorm position to dormId
-        Long dormId = (long) (dormPosition + 1);
+        // Validate room type matches capacity
+        if (("DOUBLE".equals(roomType) && capacity > 2) || 
+            ("QUAD".equals(roomType) && capacity > 4)) {
+            Toast.makeText(context, "Capacitatea nu corespunde tipului de camera selectat.", Toast.LENGTH_SHORT).show();
+            return;
+        }
         
-        // Create or update room
+        // Create or update room with all required fields
         Room newRoom;
         if (room == null) {
             newRoom = new Room(0L, dormId, roomName, capacity, isOccupied);
         } else {
             newRoom = new Room(room.getId(), dormId, roomName, capacity, isOccupied);
         }
+        
+        // Set additional fields
+        newRoom.setRoomType(roomType);
+        newRoom.setGenderPolicy(genderPolicy);
+        newRoom.setDormName(selectedDorm.getName());
         
         if (onRoomSaveListener != null) {
             onRoomSaveListener.onRoomSave(newRoom);

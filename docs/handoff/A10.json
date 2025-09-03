@@ -1,0 +1,196 @@
+{
+  "audit_id": "A10",
+  "timestamp": "2025-01-27T14:15:00Z",
+  "admin_import_audit": {
+    "backend_implementation": {
+      "import_endpoints": {
+        "users_import": {
+          "endpoint": "POST /admin/import/users",
+          "status": "COMPLETE",
+          "service": "AdminImportService",
+          "features": ["CSV parsing", "Email domain validation (@stud.acs.upb.ro)", "Deduplication with numeric suffixes", "Password encoding", "Role/Gender/FundingType enum parsing"],
+          "csv_fields": ["email", "fullName", "faculty", "field", "studyLevel", "year", "fundingType", "role", "password", "gender", "exemption", "exemption_pct"]
+        },
+        "preferences_import": {
+          "endpoint": "POST /admin/import/preferences",
+          "status": "COMPLETE",
+          "service": "AdminImportPreferencesService", 
+          "features": ["1-10 range validation", "Weight parameter support", "User lookup by email", "Update/create logic"],
+          "csv_fields": ["email", "cleanliness", "quiet_hours", "smoker", "ac_usage", "sociability", "bedtime", "w_cleanliness", "w_quiet_hours", "w_smoker", "w_ac_usage", "w_sociability", "w_bedtime"]
+        },
+        "requests_import": {
+          "endpoint": "POST /admin/import/requests",
+          "status": "COMPLETE",
+          "service": "AdminImportRequestsService",
+          "features": ["Dorm preference handling", "Priority fields support", "Preference snapshot creation", "Update existing requests"],
+          "csv_fields": ["email", "dormPref1", "dormPref2", "dormPref3", "roomSizePref", "medicalNote", "backlogs", "continuity", "medicalPriority"]
+        },
+        "pricing_import": {
+          "endpoint": "POST /admin/import/pricing",
+          "status": "COMPLETE",
+          "service": "AdminImportPricingService",
+          "features": ["FundingType validation", "BigDecimal price parsing", "Update/create pricing policies"],
+          "csv_fields": ["fundingType", "basePrice"]
+        },
+        "rooms_import": {
+          "endpoint": "POST /admin/import/rooms", 
+          "status": "COMPLETE",
+          "service": "AdminImportRoomsService",
+          "features": ["Auto-dorm creation", "Room uniqueness per dorm", "Dorm aggregate recalculation", "Gender policy validation"],
+          "csv_fields": ["dormName", "roomNumber", "type", "capacity", "roomGenderPolicy", "monthlyRent", "floor", "active", "hasBathroom", "hasKitchen"]
+        }
+      },
+      "common_features": {
+        "csv_processing": "Apache Commons CSV with header detection and UTF-8 support",
+        "error_handling": "Row-by-row error collection with detailed messages",
+        "response_format": "ImportSummary with created/updated/skipped counts and error list",
+        "security": "@PreAuthorize('hasRole('ADMIN')') on all endpoints",
+        "validation": "Field validation, range checking, enum parsing",
+        "deduplication": "Email-based deduplication with automatic suffix generation"
+      }
+    },
+    "android_implementation": {
+      "existing_placeholder": {
+        "file": "AdminDashboardActivity.java",
+        "evidence": "btnImportCsv.setOnClickListener(v -> showFeatureNotImplemented('Import CSV'))",
+        "status": "PLACEHOLDER_ONLY",
+        "issues": ["Only shows Toast message, no actual functionality"]
+      },
+      "missing_components": {
+        "file_picker": {
+          "status": "MISSING",
+          "evidence": "No Intent.ACTION_GET_CONTENT or file selection implementation anywhere",
+          "required": "Android file picker flow for CSV selection"
+        },
+        "import_apis": {
+          "status": "MISSING", 
+          "evidence": "AdminApi.java has no import endpoints",
+          "required": ["POST /admin/import/users", "POST /admin/import/preferences", "POST /admin/import/requests", "POST /admin/import/pricing", "POST /admin/import/rooms"]
+        },
+        "import_screens": {
+          "status": "MISSING",
+          "evidence": "No dedicated import activities or dialogs",
+          "required": ["Import selection screen", "Progress dialog", "Results display", "Error list screen"]
+        },
+        "multipart_upload": {
+          "status": "MISSING",
+          "evidence": "No multipart file upload implementation in any screen",
+          "required": "Retrofit multipart support with progress tracking"
+        }
+      }
+    }
+  },
+  "gap_matrix": [
+    {
+      "feature": "Users Import",
+      "backend_endpoint": "POST /admin/import/users",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend has full CSV import with deduplication, Android has placeholder button",
+      "minimal_fix_plan": "Create file picker + import UI"
+    },
+    {
+      "feature": "Preferences Import",
+      "backend_endpoint": "POST /admin/import/preferences", 
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend imports preference profiles with validation (1-10 ranges)",
+      "minimal_fix_plan": "Add file selection for preference CSV"
+    },
+    {
+      "feature": "Housing Requests Import",
+      "backend_endpoint": "POST /admin/import/requests",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend imports requests with priority fields and preference snapshots",
+      "minimal_fix_plan": "Add housing requests import screen"
+    },
+    {
+      "feature": "Pricing Import",
+      "backend_endpoint": "POST /admin/import/pricing",
+      "android_screen": "MISSING", 
+      "status": "FAIL",
+      "evidence": "Backend imports funding type pricing policies",
+      "minimal_fix_plan": "Add pricing import functionality"
+    },
+    {
+      "feature": "Rooms Import",
+      "backend_endpoint": "POST /admin/import/rooms",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend imports rooms with dorm creation and aggregation",
+      "minimal_fix_plan": "Add rooms CSV import interface"
+    },
+    {
+      "feature": "File Picker Flow",
+      "backend_endpoint": "N/A", 
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No Android file picker implementation anywhere",
+      "minimal_fix_plan": "Implement Intent.ACTION_GET_CONTENT flow"
+    },
+    {
+      "feature": "Import Progress",
+      "backend_endpoint": "ImportSummary response",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend returns detailed summary (created/updated/skipped/errors)",
+      "minimal_fix_plan": "Add progress dialog and result display"
+    },
+    {
+      "feature": "Import Error Handling",
+      "backend_endpoint": "Error list in ImportSummary",
+      "android_screen": "MISSING",
+      "status": "FAIL", 
+      "evidence": "Backend provides detailed error messages per row",
+      "minimal_fix_plan": "Add error display and retry functionality"
+    }
+  ],
+  "curl_tests": [
+    "curl -X POST \"http://localhost:8080/api/v1/admin/import/users\" -H \"Authorization: Bearer $ADMIN_TOKEN\" -F \"file=@users.csv\"",
+    "curl -X POST \"http://localhost:8080/api/v1/admin/import/preferences\" -H \"Authorization: Bearer $ADMIN_TOKEN\" -F \"file=@preferences.csv\"",
+    "curl -X POST \"http://localhost:8080/api/v1/admin/import/requests\" -H \"Authorization: Bearer $ADMIN_TOKEN\" -F \"file=@requests.csv\"",
+    "curl -X POST \"http://localhost:8080/api/v1/admin/import/pricing\" -H \"Authorization: Bearer $ADMIN_TOKEN\" -F \"file=@pricing.csv\"",
+    "curl -X POST \"http://localhost:8080/api/v1/admin/import/rooms\" -H \"Authorization: Bearer $ADMIN_TOKEN\" -F \"file=@rooms.csv\""
+  ],
+  "emulator_tests": [
+    "Login as admin → Dashboard → MISSING: Import CSV button shows placeholder Toast",
+    "MISSING: Should open file picker → Select CSV file → Choose import type (users/preferences/requests/pricing/rooms)",
+    "MISSING: Should show upload progress → Display import results (created: 5, updated: 2, errors: 1)", 
+    "MISSING: If errors → Show detailed error list with row numbers and messages",
+    "MISSING: Success flow → Update relevant screens (user list, room list, etc.)"
+  ],
+  "backend_csv_formats": {
+    "users_csv": "email, fullName, faculty, field, studyLevel, year, fundingType, role, password, gender, exemption, exemption_pct",
+    "preferences_csv": "email, cleanliness, quiet_hours, smoker, ac_usage, sociability, bedtime, w_cleanliness, w_quiet_hours, w_smoker, w_ac_usage, w_sociability, w_bedtime",
+    "requests_csv": "email, dormPref1, dormPref2, dormPref3, roomSizePref, medicalNote, backlogs, continuity, medicalPriority",
+    "pricing_csv": "fundingType (BUDGET/TAXA), basePrice",
+    "rooms_csv": "dormName, roomNumber, type, capacity, roomGenderPolicy, monthlyRent, floor, active, hasBathroom, hasKitchen"
+  },
+  "backend_import_features": [
+    "CSV Processing: Apache Commons CSV with header detection and UTF-8 support",
+    "Data Validation: Field validation, range checking, enum parsing with error collection", 
+    "Deduplication: Email deduplication for users with automatic numeric suffix generation",
+    "Business Logic: Dorm creation, room aggregate recalculation, preference profile updates",
+    "Error Handling: Row-by-row error collection with detailed messages",
+    "Security: Admin-only endpoints with @PreAuthorize('hasRole('ADMIN')')",
+    "Response Format: ImportSummary with created/updated/skipped counts and error list"
+  ],
+  "android_import_gaps": [
+    "AdminDashboardActivity: Has btnImportCsv but only shows 'Import CSV va fi implementata' Toast",
+    "No File Picker: No Intent.ACTION_GET_CONTENT or file selection implementation",
+    "No AdminApi Import: Missing all 5 import endpoints in AdminApi.java", 
+    "No Import Screens: No dedicated activities for different import types",
+    "No Progress/Results: No loading dialogs or import result displays",
+    "No Error Display: No UI to show import errors or validation failures"
+  ],
+  "critical_issues": [
+    "No bulk data operations: Admins can't efficiently import large datasets",
+    "Manual data entry only: No CSV upload capability despite comprehensive backend support",
+    "Missing admin efficiency: No way to bootstrap system with existing data or migrate from other systems",
+    "Incomplete admin dashboard: Import functionality advertised but not implemented", 
+    "No file handling: Android app has no file picker or upload capabilities anywhere"
+  ],
+  "next_apply": "P10",
+  "summary": "Backend has comprehensive CSV import system for all major data types (users, preferences, requests, pricing, rooms) with validation and error handling, but Android has only a placeholder button with no actual import functionality"
+}

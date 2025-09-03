@@ -14,6 +14,7 @@
         android:layout_height="120dp"
         android:src="@drawable/acs_logo_image_only"
         android:layout_marginTop="24dp"
+        android:contentDescription="@string/accessibility_logo"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -22,7 +23,7 @@
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Sistem Administrare Camine"
+        android:text="@string/system_administration_title"
         android:textSize="18sp"
         android:textStyle="bold"
         android:textColor="@color/design_default_color_primary"
@@ -105,6 +106,7 @@
         android:layout_marginTop="24dp"
         android:text="Autentificare"
         android:padding="16dp"
+        android:contentDescription="@string/accessibility_login_button"
         app:layout_constraintTop_toBottomOf="@id/tvError"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

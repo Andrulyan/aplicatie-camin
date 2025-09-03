@@ -1,0 +1,146 @@
+{
+  "audit_id": "A3a",
+  "timestamp": "2025-01-27T12:35:00Z",
+  "preferences_housing_audit": {
+    "get_preferences": {
+      "backend_endpoint": "GET /api/v1/students/{id}/preferences",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend implemented with PreferenceProfileDto, 12 fields with @Min/@Max validation (1-10 ranges)",
+      "validation_constraints": {
+        "cleanliness": "1-10",
+        "quietHours": "1-10", 
+        "smoker": "boolean",
+        "acUsage": "1-10",
+        "sociability": "1-10",
+        "bedtime": "1-10",
+        "weights": "wCleanliness, wQuietHours, wSmoker, wAcUsage, wSociability, wBedtime all 1-10"
+      }
+    },
+    "update_preferences": {
+      "backend_endpoint": "PUT /api/v1/students/{id}/preferences",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend with @Valid PreferenceProfileDto, GlobalExceptionHandler for validation errors"
+    },
+    "create_housing_request": {
+      "backend_endpoint": "POST /api/v1/students/{id}/housing-requests",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend creates SUBMITTED status, snapshots preferences JSON, HousingRequestCreateDto validation",
+      "validation_constraints": {
+        "dormPref1": "max 10 chars",
+        "dormPref2": "max 10 chars",
+        "dormPref3": "max 10 chars",
+        "roomSizePref": "1-4",
+        "medicalNote": "max 255 chars"
+      }
+    },
+    "update_housing_request": {
+      "backend_endpoint": "NONE",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No PUT endpoint exists for students to update their housing requests"
+    },
+    "get_housing_request_status": {
+      "backend_endpoint": "GET /api/v1/students/{id}/housing-requests",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend returns list with status (DRAFT|SUBMITTED|PROPOSED|ASSIGNED|REJECTED) and timestamps"
+    },
+    "get_housing_request_history": {
+      "backend_endpoint": "GET /api/v1/housing-requests (with filters)",
+      "android_screen": "MISSING",
+      "status": "PARTIAL",
+      "evidence": "Admin endpoint exists with status/dorm/gender/medical filters, student needs own filtered view"
+    }
+  },
+  "gap_matrix": [
+    {
+      "feature": "Get Preferences",
+      "backend_endpoint": "GET /students/{id}/preferences",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend implemented with PreferenceProfileDto validation (1-10 ranges)",
+      "minimal_fix_plan": "Create PreferencesActivity with form fields"
+    },
+    {
+      "feature": "Update Preferences",
+      "backend_endpoint": "PUT /students/{id}/preferences",
+      "android_screen": "MISSING", 
+      "status": "FAIL",
+      "evidence": "Backend with @Valid PreferenceProfileDto, 12 fields with @Min/@Max",
+      "minimal_fix_plan": "Create preferences editing UI"
+    },
+    {
+      "feature": "Create Housing Request",
+      "backend_endpoint": "POST /students/{id}/housing-requests",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend creates SUBMITTED status, snapshots preferences",
+      "minimal_fix_plan": "Create HousingRequestActivity"
+    },
+    {
+      "feature": "Update Housing Request", 
+      "backend_endpoint": "PUT /students/{id}/housing-requests",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No PUT endpoint exists for students",
+      "minimal_fix_plan": "Add PUT endpoint + Android UI"
+    },
+    {
+      "feature": "Get Housing Request Status",
+      "backend_endpoint": "GET /students/{id}/housing-requests", 
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "Backend returns list with status/timestamps",
+      "minimal_fix_plan": "Create status tracking UI"
+    },
+    {
+      "feature": "Get Housing Request History",
+      "backend_endpoint": "GET /housing-requests?filters",
+      "android_screen": "MISSING",
+      "status": "PARTIAL",
+      "evidence": "Admin endpoint exists, student needs own view",
+      "minimal_fix_plan": "Add filtered history view"
+    }
+  ],
+  "curl_tests": [
+    "curl -X GET http://localhost:8080/api/v1/students/1/preferences -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X PUT http://localhost:8080/api/v1/students/1/preferences -H \"Authorization: Bearer $STUDENT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"cleanliness\":5,\"quietHours\":3,\"smoker\":false,\"acUsage\":7,\"sociability\":4,\"bedtime\":8,\"wCleanliness\":6,\"wQuietHours\":7,\"wSmoker\":3,\"wAcUsage\":5,\"wSociability\":8,\"wBedtime\":4}'",
+    "curl -X POST http://localhost:8080/api/v1/students/1/housing-requests -H \"Authorization: Bearer $STUDENT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"dormPref1\":\"P14\",\"dormPref2\":\"P15\",\"dormPref3\":\"P13\",\"roomSizePref\":2,\"medicalNote\":\"No special requirements\"}'",
+    "curl -X GET http://localhost:8080/api/v1/students/1/housing-requests -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X GET \"http://localhost:8080/api/v1/housing-requests?status=SUBMITTED&page=0&size=10\" -H \"Authorization: Bearer $STUDENT_TOKEN\""
+  ],
+  "emulator_tests": [
+    "Login as student → Dashboard should show \"Preferences\" and \"Housing Request\" buttons (currently missing)",
+    "Tap \"Preferences\" → Should open preferences form with 6 main fields + 6 weight fields (1-10 sliders/inputs)",
+    "Fill preferences → Save → Should call PUT endpoint with validation",
+    "Tap \"Housing Request\" → Should show form with dorm preferences (3), room size (1-4), medical note",
+    "Submit housing request → Should create SUBMITTED status and show success message"
+  ],
+  "critical_gaps": [
+    "No Android UI for preferences management - complete backend exists but no mobile interface",
+    "No Android UI for housing request submission - backend ready but no student-facing form",
+    "Missing PUT endpoint for housing request updates - students cannot modify submitted requests",
+    "No submission window validation - backend doesn't check if housing request submission is currently open",
+    "No Android housing request status tracking - students cannot view their request progress"
+  ],
+  "backend_validation_summary": {
+    "preferences": {
+      "numeric_fields": "All preference values and weights constrained to 1-10 range",
+      "validation_annotations": "@Min(1), @Max(10) on all numeric fields", 
+      "boolean_field": "smoker field is Boolean type",
+      "error_handling": "GlobalExceptionHandler provides detailed validation error responses"
+    },
+    "housing_requests": {
+      "dorm_preferences": "All 3 dorm prefs limited to 10 chars max",
+      "room_size": "Integer constrained to 1-4 range",
+      "medical_note": "String limited to 255 chars",
+      "status_flow": "Created with SUBMITTED status, includes preference snapshot",
+      "admin_priority_fields": "backlogs, continuity, medicalPriority managed via separate admin endpoint"
+    }
+  },
+  "next_apply": "P3a",
+  "summary": "Preferences and Housing Request backend fully implemented with proper validation, but complete lack of Android UI. No submission window controls or student request update capability."
+}

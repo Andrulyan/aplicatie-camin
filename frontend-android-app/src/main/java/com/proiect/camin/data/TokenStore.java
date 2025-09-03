@@ -12,6 +12,7 @@ public class TokenStore {
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_USER_ROLE = "user_role";
     private static final String KEY_MUST_CHANGE_PASSWORD = "must_change_password";
+    private static final String KEY_FCM_TOKEN = "fcm_token";
     
     private static TokenStore instance;
     private final SharedPreferences prefs;
@@ -92,6 +93,17 @@ public class TokenStore {
         boolean hasToken = getAccessToken() != null;
         Log.d(TAG, "Checking if has token: " + hasToken);
         return hasToken;
+    }
+    
+    public void saveFcmToken(String fcmToken) {
+        Log.d(TAG, "Saving FCM token: " + (fcmToken != null ? "present" : "null"));
+        prefs.edit().putString(KEY_FCM_TOKEN, fcmToken).apply();
+    }
+    
+    public String getFcmToken() {
+        String token = prefs.getString(KEY_FCM_TOKEN, null);
+        Log.d(TAG, "Retrieved FCM token: " + (token != null ? "present" : "null"));
+        return token;
     }
     
     public void clearAll() {

@@ -4,6 +4,7 @@ import com.proiect.camin.model.Student;
 import com.proiect.camin.model.Room;
 import com.proiect.camin.model.Dorm;
 import com.proiect.camin.model.dto.PageResponse;
+import com.proiect.camin.model.dto.AdminDashboardDto;
 import retrofit2.Call;
 import retrofit2.http.*;
 
@@ -49,4 +50,8 @@ public interface AdminApi {
     
     @DELETE("api/v1/admin/dorms/{id}")
     Call<Void> deleteDorm(@Path("id") Long id);
+    
+    // Admin Dashboard
+    @GET("api/v1/admin/dashboard")
+    Call<AdminDashboardDto> getDashboard();
 }

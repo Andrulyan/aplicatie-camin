@@ -66,6 +66,16 @@ public class StudentController {
         return ResponseEntity.ok(requests);
     }
     
+    @PutMapping("/{id}/housing-requests/{requestId}")
+    @Operation(summary = "Update existing housing request for student")
+    public ResponseEntity<HousingRequestDto> updateHousingRequest(
+            @PathVariable Long id,
+            @PathVariable Long requestId,
+            @RequestBody @Valid HousingRequestCreateDto dto) {
+        HousingRequestDto updated = housingRequestService.updateForStudent(id, requestId, dto);
+        return ResponseEntity.ok(updated);
+    }
+    
     @GetMapping("/{id}/current-room")
     @Operation(summary = "Get student current room assignment with roommates")
     public ResponseEntity<RoomAssignmentDetailsDto> getCurrentRoom(@PathVariable Long id) {

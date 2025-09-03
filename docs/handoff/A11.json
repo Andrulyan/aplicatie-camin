@@ -1,0 +1,184 @@
+{
+  "audit_id": "A11",
+  "timestamp": "2025-01-27T14:30:00Z",
+  "fcm_push_notifications_audit": {
+    "backend_implementation": {
+      "fcm_infrastructure": {
+        "status": "COMPLETELY_MISSING",
+        "evidence": "No Firebase dependencies, no FCM token storage, no notification services",
+        "missing_components": [
+          "Firebase Admin SDK dependency",
+          "FCM token storage (User.fcmToken field)",
+          "NotificationService for sending push messages",
+          "Topic management endpoints",
+          "Business logic notification triggers"
+        ]
+      },
+      "notification_triggers": {
+        "status": "NOT_IMPLEMENTED",
+        "potential_triggers": [
+          "Ticket status updates (RESOLVED, REJECTED)",
+          "New announcements posted",
+          "Event reminders (24h before)",
+          "Payment due date alerts",
+          "Housing request status changes",
+          "Forum replies to user posts",
+          "Room assignment completion"
+        ],
+        "current_state": "No notification triggers in any service layer"
+      }
+    },
+    "android_implementation": {
+      "firebase_setup": {
+        "status": "MISSING",
+        "evidence": "No google-services.json, no Firebase dependencies in build.gradle",
+        "required": [
+          "google-services.json configuration file",
+          "Firebase BOM and messaging dependencies",
+          "google-services plugin in build.gradle"
+        ]
+      },
+      "fcm_service": {
+        "status": "MISSING",
+        "evidence": "No FirebaseMessagingService implementation found",
+        "required": [
+          "MyFirebaseMessagingService extends FirebaseMessagingService",
+          "Token registration with backend",
+          "Message handling and notification display"
+        ]
+      },
+      "deep_linking": {
+        "status": "MISSING",
+        "evidence": "AndroidManifest.xml only has basic MAIN/LAUNCHER intent filters",
+        "required_schemes": [
+          "camin://tickets/{id}",
+          "camin://events/{id}", 
+          "camin://forum/threads/{id}",
+          "camin://announcements/{id}",
+          "camin://payments/{id}"
+        ]
+      }
+    }
+  },
+  "gap_matrix": [
+    {
+      "feature": "FCM Token Storage",
+      "backend_endpoint": "MISSING",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No backend entity or endpoint to store FCM tokens",
+      "minimal_fix_plan": "Create FCM token endpoint and User.fcmToken field"
+    },
+    {
+      "feature": "Push Notification Service", 
+      "backend_endpoint": "MISSING",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No notification service, no Firebase Admin SDK integration",
+      "minimal_fix_plan": "Implement NotificationService with Firebase Admin SDK"
+    },
+    {
+      "feature": "Topic Subscriptions",
+      "backend_endpoint": "MISSING",
+      "android_screen": "MISSING", 
+      "status": "FAIL",
+      "evidence": "No topic management endpoints or Firebase topic handling",
+      "minimal_fix_plan": "Add topic subscription/unsubscription endpoints"
+    },
+    {
+      "feature": "Server Push Triggers",
+      "backend_endpoint": "MISSING",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No triggers in business logic (ticket updates, announcements, etc.)",
+      "minimal_fix_plan": "Add notification triggers to relevant services"
+    },
+    {
+      "feature": "Firebase Setup (Android)",
+      "backend_endpoint": "MISSING",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No google-services.json, no Firebase dependencies in build.gradle",
+      "minimal_fix_plan": "Add Firebase SDK dependencies and configuration"
+    },
+    {
+      "feature": "FCM Service (Android)",
+      "backend_endpoint": "MISSING", 
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No FirebaseMessagingService implementation",
+      "minimal_fix_plan": "Create MyFirebaseMessagingService extends FirebaseMessagingService"
+    },
+    {
+      "feature": "Deep Link Handlers",
+      "backend_endpoint": "MISSING",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No custom URL scheme, no intent filters for deep links", 
+      "minimal_fix_plan": "Add deep link intent filters and handlers"
+    },
+    {
+      "feature": "Notification Display",
+      "backend_endpoint": "MISSING",
+      "android_screen": "MISSING",
+      "status": "FAIL",
+      "evidence": "No NotificationManager, no custom notification layouts",
+      "minimal_fix_plan": "Implement notification display with actions"
+    }
+  ],
+  "missing_backend_infrastructure": [
+    "No Firebase Admin SDK: No Firebase dependencies in backend pom.xml",
+    "No FCM Token Storage: User entity has no fcmToken field for device registration",
+    "No Notification Service: No service to send push notifications to users", 
+    "No Topic Management: No endpoints to subscribe/unsubscribe users to/from topics",
+    "No Business Triggers: No notification triggers for ticket updates, announcements, events, payments, housing requests, forum posts"
+  ],
+  "missing_android_infrastructure": [
+    "No Firebase Setup: Missing google-services.json configuration file",
+    "No Dependencies: build.gradle missing Firebase/FCM dependencies",
+    "No FCM Service: No FirebaseMessagingService to handle incoming push notifications",
+    "No Token Registration: No code to register FCM tokens with backend",
+    "No Topic Subscriptions: No automatic subscription to relevant topics (dorm, year, role)",
+    "No Deep Links: AndroidManifest.xml has no custom URL schemes or deep link handlers",
+    "No Notification UI: No NotificationManager or custom notification layouts"
+  ],
+  "potential_notification_triggers": [
+    "Ticket Updates: When admin updates ticket status or adds comments",
+    "Announcements: When new announcements are posted", 
+    "Event Reminders: 24h before event start time",
+    "Payment Alerts: When payments are overdue",
+    "Housing Request Updates: Status changes from SUBMITTED → PROPOSED → ASSIGNED",
+    "Forum Replies: When someone replies to user's forum posts",
+    "Room Assignment: When AI assignment is completed"
+  ],
+  "deep_linking_requirements": [
+    "Tickets: camin://tickets/{id} → Open specific ticket details",
+    "Events: camin://events/{id} → Open event details and signup",
+    "Forum: camin://forum/threads/{id} → Open specific forum thread",
+    "Announcements: camin://announcements/{id} → Open announcement details",
+    "Payments: camin://payments/{id} → Open specific payment details"
+  ],
+  "device_test_steps": [
+    "MISSING: Install app → Should register FCM token with backend",
+    "MISSING: Login → Should subscribe to user-specific topics (dormId, role, year)",
+    "MISSING: Create ticket → Should receive push when admin responds", 
+    "MISSING: Tap notification → Should deep link to ticket details",
+    "MISSING: Admin posts announcement → Should receive push notification",
+    "MISSING: Background app → Should display notification with actions (View, Dismiss)",
+    "MISSING: Event signup → Should receive reminder notification 24h before"
+  ],
+  "curl_tests": [
+    "curl -X POST \"http://localhost:8080/api/v1/notifications/register-token\" -H \"Authorization: Bearer $TOKEN\" -d '{\"fcmToken\": \"abc123\"}'",
+    "curl -X POST \"http://localhost:8080/api/v1/notifications/subscribe-topic\" -H \"Authorization: Bearer $TOKEN\" -d '{\"topic\": \"announcements\"}'",
+    "curl -X POST \"http://localhost:8080/api/v1/admin/notifications/send\" -H \"Authorization: Bearer $ADMIN_TOKEN\" -d '{\"userIds\": [1,2], \"title\": \"Test\", \"body\": \"Test message\"}'"
+  ],
+  "critical_issues": [
+    "No real-time communication: Users don't get notified about important updates",
+    "Poor user engagement: No way to remind users about events or important actions", 
+    "Manual checking required: Users must manually refresh to see ticket updates",
+    "No deep navigation: Can't direct users to specific content from notifications",
+    "Missing modern app features: Push notifications are essential for mobile apps"
+  ],
+  "next_apply": "P11",
+  "summary": "Project has NO FCM/push notification infrastructure on either backend or Android - completely missing Firebase setup, token management, notification services, deep linking, and business triggers"
+}

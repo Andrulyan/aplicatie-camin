@@ -22,6 +22,7 @@ import java.util.List;
 public class AnnouncementService {
     
     private final AnnouncementRepository announcementRepository;
+    private final NotificationService notificationService;
 
     @Transactional(readOnly = true)
     public Page<AnnouncementDto> getActiveAnnouncements(Pageable pageable) {
@@ -63,6 +64,11 @@ public class AnnouncementService {
 
         announcement = announcementRepository.save(announcement);
         log.info("Created announcement: {}", announcement.getTitle());
+        
+        // Send push notification about new announcement
+        String deepLink = "camin://announcements/" + announcement.getId();
+        notificationService.sendNotificationToTopic("announcements", 
+                "Nou anunt!", announcement.getTitle(), deepLink);
         
         return mapToDto(announcement);
     }

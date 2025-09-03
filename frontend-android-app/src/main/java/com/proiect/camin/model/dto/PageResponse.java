@@ -1,17 +1,41 @@
 package com.proiect.camin.model.dto;
 
+import com.google.gson.annotations.SerializedName;
 import java.util.List;
 
+/**
+ * Generic page response wrapper for paginated API responses
+ */
 public class PageResponse<T> {
+    
+    @SerializedName("content")
     private List<T> content;
-    private int pageNumber;
-    private int pageSize;
+    
+    @SerializedName("totalElements")
     private long totalElements;
+    
+    @SerializedName("totalPages")
     private int totalPages;
+    
+    @SerializedName("size")
+    private int size;
+    
+    @SerializedName("number")
+    private int number;
+    
+    @SerializedName("numberOfElements")
+    private int numberOfElements;
+    
+    @SerializedName("first")
     private boolean first;
+    
+    @SerializedName("last")
     private boolean last;
     
-    // Default constructor for Gson
+    @SerializedName("empty")
+    private boolean empty;
+    
+    // Constructors
     public PageResponse() {}
     
     // Getters and Setters
@@ -21,22 +45,6 @@ public class PageResponse<T> {
     
     public void setContent(List<T> content) {
         this.content = content;
-    }
-    
-    public int getPageNumber() {
-        return pageNumber;
-    }
-    
-    public void setPageNumber(int pageNumber) {
-        this.pageNumber = pageNumber;
-    }
-    
-    public int getPageSize() {
-        return pageSize;
-    }
-    
-    public void setPageSize(int pageSize) {
-        this.pageSize = pageSize;
     }
     
     public long getTotalElements() {
@@ -55,6 +63,30 @@ public class PageResponse<T> {
         this.totalPages = totalPages;
     }
     
+    public int getSize() {
+        return size;
+    }
+    
+    public void setSize(int size) {
+        this.size = size;
+    }
+    
+    public int getNumber() {
+        return number;
+    }
+    
+    public void setNumber(int number) {
+        this.number = number;
+    }
+    
+    public int getNumberOfElements() {
+        return numberOfElements;
+    }
+    
+    public void setNumberOfElements(int numberOfElements) {
+        this.numberOfElements = numberOfElements;
+    }
+    
     public boolean isFirst() {
         return first;
     }
@@ -69,5 +101,13 @@ public class PageResponse<T> {
     
     public void setLast(boolean last) {
         this.last = last;
+    }
+    
+    public boolean isEmpty() {
+        return empty;
+    }
+    
+    public void setEmpty(boolean empty) {
+        this.empty = empty;
     }
 }

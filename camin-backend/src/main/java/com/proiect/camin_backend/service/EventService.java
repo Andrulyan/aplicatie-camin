@@ -30,6 +30,7 @@ public class EventService {
     private final EventRepository eventRepository;
     private final EventSignupRepository eventSignupRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Transactional(readOnly = true)
     public Page<EventDto> getUpcomingEvents(Pageable pageable) {
@@ -100,6 +101,11 @@ public class EventService {
 
         event = eventRepository.save(event);
         log.info("Created event: {} by user: {}", event.getTitle(), creator.getEmail());
+        
+        // Send push notification about new event
+        String deepLink = "camin://events/" + event.getId();
+        notificationService.sendNotificationToTopic("events", 
+                "Eveniment nou!", event.getTitle(), deepLink);
         
         return mapToDto(event, null);
     }

@@ -24,15 +24,17 @@ public class AuthService {
     private final AuthenticationManager authManager;
     private final JwtService jwt;
     private final RefreshTokenService refreshTokenService;
+    private final LoginRateLimitService loginRateLimitService;
 
     public AuthService(UserRepository users, PasswordEncoder encoder,
                        AuthenticationManager authManager, JwtService jwt,
-                       RefreshTokenService refreshTokenService) {
+                       RefreshTokenService refreshTokenService, LoginRateLimitService loginRateLimitService) {
         this.users = users;
         this.encoder = encoder;
         this.authManager = authManager;
         this.jwt = jwt;
         this.refreshTokenService = refreshTokenService;
+        this.loginRateLimitService = loginRateLimitService;
     }
 
     public void validateEmailDomain(String email) {
@@ -67,20 +69,38 @@ public class AuthService {
         users.save(u);
     }
 
-    public AuthResponse login(LoginRequest req) {
+    public AuthResponse login(LoginRequest req, String clientIp) {
+        // Check rate limiting before attempting authentication
+        loginRateLimitService.checkLoginRateLimit(clientIp);
+        
         validateEmailDomain(req.getEmail());
-        Authentication auth = authManager.authenticate(
-                new UsernamePasswordAuthenticationToken(req.getEmail(), req.getPassword()));
-        User u = users.findByEmail(req.getEmail()).orElseThrow();
-        String access = jwt.generateAccessToken(u.getEmail(), Map.of(
-                "role", "ROLE_" + u.getRole().name()
-        ));
-        String refresh = refreshTokenService.createRefreshToken(u.getEmail());
-        return AuthResponse.builder()
-                .accessToken(access)
-                .refreshToken(refresh)
-                .mustChangePassword(Boolean.TRUE.equals(u.getMustChangePassword()))
-                .build();
+        
+        try {
+            Authentication auth = authManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(req.getEmail(), req.getPassword()));
+            User u = users.findByEmail(req.getEmail()).orElseThrow();
+            
+            // Reset rate limiting on successful login
+            loginRateLimitService.resetLoginAttempts(clientIp);
+            
+            String access = jwt.generateAccessToken(u.getEmail(), Map.of(
+                    "role", "ROLE_" + u.getRole().name()
+            ));
+            String refresh = refreshTokenService.createRefreshToken(u.getEmail());
+            return AuthResponse.builder()
+                    .accessToken(access)
+                    .refreshToken(refresh)
+                    .mustChangePassword(Boolean.TRUE.equals(u.getMustChangePassword()))
+                    .build();
+        } catch (BadCredentialsException e) {
+            // Don't reset rate limit on failed login - let it count towards the limit
+            throw e;
+        }
+    }
+    
+    // Legacy method for backward compatibility
+    public AuthResponse login(LoginRequest req) {
+        return login(req, "unknown");
     }
 
     public AuthResponse refresh(RefreshRequest req) {
