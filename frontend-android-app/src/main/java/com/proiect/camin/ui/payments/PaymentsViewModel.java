@@ -74,9 +74,7 @@ public class PaymentsViewModel extends AndroidViewModel {
         }
         
         loading.setValue(true);
-        Call<List<PaymentDto>> call = (status == null) ?
-                studentApi.getPayments(studentId) :
-                studentApi.getPayments(studentId, status);
+        Call<List<PaymentDto>> call = studentApi.getPayments(studentId, status);
                 
         call.enqueue(new Callback<List<PaymentDto>>() {
             @Override

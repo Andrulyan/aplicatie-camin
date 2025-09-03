@@ -20,9 +20,6 @@ public interface StudentApi {
     @GET("api/v1/students/{id}/payments")
     Call<List<PaymentDto>> getPayments(@Path("id") Long studentId, @Query("status") String status);
     
-    @GET("api/v1/students/{id}/payments")
-    Call<List<PaymentDto>> getPayments(@Path("id") Long studentId);
-    
     @GET("api/v1/students/{id}/current-room")
     Call<RoomAssignmentDetailsDto> getCurrentRoom(@Path("id") Long studentId);
     
