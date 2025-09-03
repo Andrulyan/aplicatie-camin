@@ -58,7 +58,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
     private void sendTokenToServer(String token) {
         // Save token locally first
-        TokenStore tokenStore = new TokenStore(this);
+        TokenStore tokenStore = TokenStore.getInstance(this);
         tokenStore.saveFcmToken(token);
         
         // TODO: Send token to backend when user is logged in
@@ -72,7 +72,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         Intent intent;
         
         // Check if user is logged in
-        TokenStore tokenStore = new TokenStore(this);
+        TokenStore tokenStore = TokenStore.getInstance(this);
         if (tokenStore.getAccessToken() != null) {
             // User is logged in, handle deep link or go to dashboard
             if (deepLink != null && !deepLink.isEmpty()) {

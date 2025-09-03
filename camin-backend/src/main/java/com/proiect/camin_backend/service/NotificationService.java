@@ -5,6 +5,7 @@ import com.proiect.camin_backend.model.User;
 import com.proiect.camin_backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +15,7 @@ import java.util.concurrent.CompletableFuture;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@ConditionalOnProperty(name = "app.firebase.enabled", havingValue = "true", matchIfMissing = false)
 public class NotificationService {
     
     private final FirebaseMessaging firebaseMessaging;

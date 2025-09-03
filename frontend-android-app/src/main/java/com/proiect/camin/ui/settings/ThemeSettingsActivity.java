@@ -36,12 +36,12 @@ public class ThemeSettingsActivity extends AppCompatActivity {
         MaterialButton btnLightMode = findViewById(R.id.btnLightMode);
         MaterialButton btnDarkMode = findViewById(R.id.btnDarkMode);
 
-        btnFollowSystem.setOnClickListener(v -> setTheme(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
-        btnLightMode.setOnClickListener(v -> setTheme(AppCompatDelegate.MODE_NIGHT_NO));
-        btnDarkMode.setOnClickListener(v -> setTheme(AppCompatDelegate.MODE_NIGHT_YES));
+        btnFollowSystem.setOnClickListener(v -> applyTheme(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
+        btnLightMode.setOnClickListener(v -> applyTheme(AppCompatDelegate.MODE_NIGHT_NO));
+        btnDarkMode.setOnClickListener(v -> applyTheme(AppCompatDelegate.MODE_NIGHT_YES));
     }
 
-    private void setTheme(int mode) {
+    private void applyTheme(int mode) {
         sharedPreferences.edit().putInt("theme_mode", mode).apply();
         AppCompatDelegate.setDefaultNightMode(mode);
     }

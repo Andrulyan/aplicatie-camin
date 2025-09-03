@@ -1,8 +1,8 @@
 {
-  "last_audit": "A14",
+  "last_audit": "A15",
   "next": {
     "type": "APPLY",
-    "id": "P14"
+    "id": "P15"
   },
-  "summary": "Security: CORS wildcard + missing login rate limit"
+  "summary": "QA: Excellent docs/testing, minimal unit coverage"
 }

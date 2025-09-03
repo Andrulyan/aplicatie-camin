@@ -170,9 +170,9 @@ public class LatestItemsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             
             if (item.getLocation() != null && !item.getLocation().isEmpty()) {
                 tvLocation.setText(item.getLocation());
-                tvLocation.getParent().setVisibility(View.VISIBLE);
+                tvLocation.setVisibility(View.VISIBLE);
             } else {
-                tvLocation.getParent().setVisibility(View.GONE);
+                tvLocation.setVisibility(View.GONE);
             }
         }
     }

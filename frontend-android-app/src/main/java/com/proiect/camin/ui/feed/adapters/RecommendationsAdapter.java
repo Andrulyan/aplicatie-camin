@@ -112,9 +112,9 @@ public class RecommendationsAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             }
             
             // Set click listener based on recommendation type
-            Object type = recommendation.getReasons().get("type");
-            if (type != null && clickListener != null) {
-                String typeStr = type.toString();
+            Object clickType = recommendation.getReasons().get("type");
+            if (clickType != null && clickListener != null) {
+                String typeStr = clickType.toString();
                 itemHolder.itemView.setOnClickListener(v -> {
                     switch (typeStr) {
                         case "event":

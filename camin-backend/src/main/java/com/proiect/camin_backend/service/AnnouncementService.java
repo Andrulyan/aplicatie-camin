@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +23,7 @@ import java.util.List;
 public class AnnouncementService {
     
     private final AnnouncementRepository announcementRepository;
-    private final NotificationService notificationService;
+    private final Optional<NotificationService> notificationService;
 
     @Transactional(readOnly = true)
     public Page<AnnouncementDto> getActiveAnnouncements(Pageable pageable) {
@@ -65,10 +66,15 @@ public class AnnouncementService {
         announcement = announcementRepository.save(announcement);
         log.info("Created announcement: {}", announcement.getTitle());
         
-        // Send push notification about new announcement
-        String deepLink = "camin://announcements/" + announcement.getId();
-        notificationService.sendNotificationToTopic("announcements", 
-                "Nou anunt!", announcement.getTitle(), deepLink);
+        // Send push notification about new announcement (if Firebase is enabled)
+        if (notificationService.isPresent()) {
+            String deepLink = "camin://announcements/" + announcement.getId();
+            notificationService.get().sendNotificationToTopic("announcements", 
+                    "Nou anunt!", announcement.getTitle(), deepLink);
+        } else {
+            log.debug("Notification service not available - skipping push notification for announcement: {}", 
+                    announcement.getTitle());
+        }
         
         return mapToDto(announcement);
     }
