@@ -102,4 +102,21 @@
     <string name="json_valid">JSON valid ✓</string>
     <string name="json_invalid">❌ Response is not valid JSON - %s</string>
     <string name="json_status">JSON Status: %s</string>
+    
+    <!-- Activity Titles -->
+    <string name="title_contracts">Contractele mele</string>
+    <string name="title_payments">Plățile mele</string>
+    
+    <!-- Error Messages for Activities -->
+    <string name="error_not_authenticated">Nu ești autentificat</string>
+    <string name="error_loading_contracts">Eroare la încărcarea contractelor: %d</string>
+    <string name="error_loading_payments">Eroare la încărcarea plăților: %d</string>
+    <string name="error_network">Eroare de rețea: %s</string>
+    <string name="error_export_contracts">Eroare la exportarea contractelor: %d</string>
+    <string name="error_export_payments">Eroare la exportarea plăților: %d</string>
+    <string name="error_network_export">Eroare de rețea la export: %s</string>
+    <string name="error_no_app_for_file">Nu s-a găsit aplicația pentru deschiderea fișierului</string>
+    
+    <!-- Success Messages -->
+    <string name="export_success">Export realizat cu succes!</string>
 </resources>

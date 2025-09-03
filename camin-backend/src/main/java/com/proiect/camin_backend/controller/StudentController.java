@@ -83,9 +83,10 @@ public class StudentController {
     }
     
     @GetMapping("/{id}/payments")
-    @Operation(summary = "Get student payments")
-    public ResponseEntity<List<PaymentDto>> getPayments(@PathVariable Long id) {
-        List<PaymentDto> payments = paymentService.findByStudentIdAsDto(id);
+    @Operation(summary = "Get student payments with optional status filter")
+    public ResponseEntity<List<PaymentDto>> getPayments(@PathVariable Long id,
+                                                       @RequestParam(required = false) String status) {
+        List<PaymentDto> payments = paymentService.findByStudentIdAsDto(id, status);
         return ResponseEntity.ok(payments);
     }
     

@@ -41,7 +41,7 @@ public class ContractsActivity extends AppCompatActivity {
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("Contractele mele");
+            getSupportActionBar().setTitle(getString(R.string.title_contracts));
         }
     }
     
@@ -80,7 +80,7 @@ public class ContractsActivity extends AppCompatActivity {
         
         viewModel.getError().observe(this, error -> {
             if (error != null) {
-                Toast.makeText(this, "Eroare: " + error, Toast.LENGTH_LONG).show();
+                Toast.makeText(this, error, Toast.LENGTH_LONG).show();
             }
         });
         
@@ -91,14 +91,14 @@ public class ContractsActivity extends AppCompatActivity {
                 if (intent.resolveActivity(getPackageManager()) != null) {
                     startActivity(intent);
                 } else {
-                    Toast.makeText(this, "Nu s-a găsit aplicația pentru deschiderea fișierului", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.error_no_app_for_file), Toast.LENGTH_SHORT).show();
                 }
             }
         });
         
         viewModel.getExportSuccess().observe(this, success -> {
             if (success) {
-                Toast.makeText(this, "Export realizat cu succes!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.export_success), Toast.LENGTH_SHORT).show();
             }
         });
     }

@@ -11,6 +11,9 @@ import com.proiect.camin.databinding.ActivityDashboardBinding;
 import com.proiect.camin.ui.login.LoginActivity;
 import com.proiect.camin.ui.profile.ProfileActivity;
 import com.proiect.camin.ui.feed.FeedActivity;
+import com.proiect.camin.ui.contracts.ContractsActivity;
+import com.proiect.camin.ui.payments.PaymentsActivity;
+import com.proiect.camin.ui.myroom.MyRoomActivity;
 import com.proiect.camin.services.ConnectivityService;
 
 public class DashboardActivity extends AppCompatActivity {
@@ -51,7 +54,9 @@ public class DashboardActivity extends AppCompatActivity {
         
         // Student menu buttons
         binding.btnMyProfile.setOnClickListener(v -> startProfileActivity());
-        binding.btnMyRoom.setOnClickListener(v -> showFeatureNotImplemented("Camera mea"));
+        binding.btnMyRoom.setOnClickListener(v -> startMyRoomActivity());
+        binding.btnContracts.setOnClickListener(v -> startContractsActivity());
+        binding.btnPayments.setOnClickListener(v -> startPaymentsActivity());
         binding.btnFeed.setOnClickListener(v -> startFeedActivity());
     }
     
@@ -73,6 +78,24 @@ public class DashboardActivity extends AppCompatActivity {
     private void startFeedActivity() {
         Log.d(TAG, "Starting FeedActivity");
         Intent intent = new Intent(this, FeedActivity.class);
+        startActivity(intent);
+    }
+    
+    private void startMyRoomActivity() {
+        Log.d(TAG, "Starting MyRoomActivity");
+        Intent intent = new Intent(this, MyRoomActivity.class);
+        startActivity(intent);
+    }
+    
+    private void startContractsActivity() {
+        Log.d(TAG, "Starting ContractsActivity");
+        Intent intent = new Intent(this, ContractsActivity.class);
+        startActivity(intent);
+    }
+    
+    private void startPaymentsActivity() {
+        Log.d(TAG, "Starting PaymentsActivity");
+        Intent intent = new Intent(this, PaymentsActivity.class);
         startActivity(intent);
     }
     

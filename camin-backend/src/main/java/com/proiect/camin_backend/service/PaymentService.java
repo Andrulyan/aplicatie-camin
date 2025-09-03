@@ -144,6 +144,28 @@ public class PaymentService {
     }
     
     @Transactional(readOnly = true)
+    public List<PaymentDto> findByStudentIdAsDto(Long studentId, String status) {
+        List<Payment> payments = findByStudentId(studentId);
+        
+        if (status != null && !status.trim().isEmpty()) {
+            try {
+                PaymentStatus statusEnum = PaymentStatus.valueOf(status.toUpperCase());
+                payments = payments.stream()
+                        .filter(payment -> payment.getStatus() == statusEnum)
+                        .collect(Collectors.toList());
+            } catch (IllegalArgumentException e) {
+                log.warn("Invalid payment status filter: {}", status);
+                // Return empty list for invalid status
+                payments = new ArrayList<>();
+            }
+        }
+        
+        return payments.stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+    
+    @Transactional(readOnly = true)
     public List<PaymentDto> findByContractIdAsDto(Long contractId) {
         return findByContractId(contractId).stream()
                 .map(this::mapToDto)

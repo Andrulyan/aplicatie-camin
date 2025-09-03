@@ -181,40 +181,79 @@ public class LoginActivity extends AppCompatActivity {
         com.proiect.camin.services.RetrofitClient.getApiService().forgotPassword(request).enqueue(new retrofit2.Callback<java.util.Map<String, Object>>() {
             @Override
             public void onResponse(retrofit2.Call<java.util.Map<String, Object>> call, retrofit2.Response<java.util.Map<String, Object>> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    String newPassword = (String) response.body().get("newPassword");
-                    String message = (String) response.body().get("message");
-                    
-                    if (newPassword != null && !newPassword.isEmpty()) {
-                        showNewPasswordDialog(newPassword, message);
-                    } else {
-                        Toast.makeText(LoginActivity.this, message != null ? message : "Parolă resetată cu succes", Toast.LENGTH_LONG).show();
+                // Ensure UI updates happen on main thread
+                runOnUiThread(() -> {
+                    try {
+                        if (response.isSuccessful() && response.body() != null) {
+                            String newPassword = (String) response.body().get("newPassword");
+                            String message = (String) response.body().get("message");
+                            
+                            if (newPassword != null && !newPassword.isEmpty()) {
+                                showNewPasswordDialog(newPassword, message);
+                            } else {
+                                Toast.makeText(LoginActivity.this, message != null ? message : "Parolă resetată cu succes", Toast.LENGTH_LONG).show();
+                            }
+                        } else {
+                            Toast.makeText(LoginActivity.this, "Eroare la resetarea parolei", Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (Exception e) {
+                        Toast.makeText(LoginActivity.this, "Eroare la procesarea răspunsului", Toast.LENGTH_SHORT).show();
                     }
-                } else {
-                    Toast.makeText(LoginActivity.this, "Eroare la resetarea parolei", Toast.LENGTH_SHORT).show();
-                }
+                });
             }
             
             @Override
             public void onFailure(retrofit2.Call<java.util.Map<String, Object>> call, Throwable t) {
-                Toast.makeText(LoginActivity.this, "Eroare de rețea: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                // Ensure UI updates happen on main thread
+                runOnUiThread(() -> {
+                    Toast.makeText(LoginActivity.this, "Eroare de rețea: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                });
             }
         });
     }
     
     private void showNewPasswordDialog(String newPassword, String message) {
-        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
-        builder.setTitle("Parolă nouă generată");
-        builder.setMessage("Parola ta nouă este:\n\n" + newPassword + "\n\n" + 
-                          "Te rog să o notezi într-un loc sigur și să o schimbi la prima autentificare.\n\n" +
-                          (message != null ? message : ""));
-        builder.setPositiveButton("Am înțeles", (dialog, which) -> {
-            // Pre-fill the password field
-            binding.etPass.setText(newPassword);
-            dialog.dismiss();
-        });
-        builder.setCancelable(false);
-        builder.show();
+        // Check if activity is not finishing and binding is available
+        if (isFinishing() || binding == null) {
+            return;
+        }
+        
+        try {
+            android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+            builder.setTitle("Parolă nouă generată");
+            builder.setMessage("Parola ta nouă este:\n\n" + newPassword + "\n\n" + 
+                              "Te rog să o notezi într-un loc sigur și să o schimbi la prima autentificare.\n\n" +
+                              (message != null ? message : ""));
+            builder.setPositiveButton("Am înțeles", (dialog, which) -> {
+                // Pre-fill the password field if binding is still available
+                if (binding != null && binding.etPass != null) {
+                    binding.etPass.setText(newPassword);
+                }
+                dialog.dismiss();
+            });
+            
+            builder.setNegativeButton("Copiază parola", (dialog, which) -> {
+                // Copy password to clipboard
+                android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                android.content.ClipData clip = android.content.ClipData.newPlainText("Parolă nouă", newPassword);
+                clipboard.setPrimaryClip(clip);
+                Toast.makeText(this, "Parola a fost copiată în clipboard", Toast.LENGTH_SHORT).show();
+                
+                if (binding != null && binding.etPass != null) {
+                    binding.etPass.setText(newPassword);
+                }
+                dialog.dismiss();
+            });
+            
+            builder.setCancelable(false);
+            builder.show();
+        } catch (Exception e) {
+            // Fallback: just show a toast with the new password
+            Toast.makeText(this, "Parola nouă: " + newPassword, Toast.LENGTH_LONG).show();
+            if (binding != null && binding.etPass != null) {
+                binding.etPass.setText(newPassword);
+            }
+        }
     }
     
     @Override

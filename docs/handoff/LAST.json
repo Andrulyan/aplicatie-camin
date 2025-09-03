@@ -1,8 +1,8 @@
 {
-  "last_audit": "A2",
+  "last_audit": "A3",
   "next": {
     "type": "APPLY",
-    "id": "P2"
+    "id": "P3"
   },
-  "summary": "Auth hybrid fixes pending"
+  "summary": "Student core gaps"
 }

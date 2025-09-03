@@ -3,6 +3,8 @@ package com.proiect.camin.ui.payments;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
+
+import com.proiect.camin.R;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -12,9 +14,7 @@ import com.proiect.camin.model.dto.PaymentDto;
 import com.proiect.camin.network.ApiClient;
 import com.proiect.camin.network.StudentApi;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -25,7 +25,6 @@ public class PaymentsViewModel extends AndroidViewModel {
     private final StudentApi studentApi;
     private final TokenStore tokenStore;
     
-    private final MutableLiveData<List<PaymentDto>> allPayments = new MutableLiveData<>();
     private final MutableLiveData<List<PaymentDto>> payments = new MutableLiveData<>();
     private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
     private final MutableLiveData<String> error = new MutableLiveData<>();
@@ -64,75 +63,73 @@ public class PaymentsViewModel extends AndroidViewModel {
     }
     
     public void loadPayments() {
+        loadPayments(selectedStatus.getValue());
+    }
+    
+    private void loadPayments(String status) {
         Long studentId = tokenStore.getUserId();
         if (studentId == null) {
-            error.setValue("Nu ești autentificat");
+            error.setValue(getApplication().getString(R.string.error_not_authenticated));
             return;
         }
         
         loading.setValue(true);
-        studentApi.getPayments(studentId).enqueue(new Callback<List<PaymentDto>>() {
+        Call<List<PaymentDto>> call = (status == null) ?
+                studentApi.getPayments(studentId) :
+                studentApi.getPayments(studentId, status);
+                
+        call.enqueue(new Callback<List<PaymentDto>>() {
             @Override
             public void onResponse(Call<List<PaymentDto>> call, Response<List<PaymentDto>> response) {
                 loading.setValue(false);
                 if (response.isSuccessful() && response.body() != null) {
-                    allPayments.setValue(response.body());
-                    applyStatusFilter();
+                    payments.setValue(response.body());
                 } else {
-                    error.setValue("Eroare la încărcarea plăților: " + response.code());
+                    error.setValue(getApplication().getString(R.string.error_loading_payments, response.code()));
                 }
             }
             
             @Override
             public void onFailure(Call<List<PaymentDto>> call, Throwable t) {
                 loading.setValue(false);
-                error.setValue("Eroare de rețea: " + t.getMessage());
+                error.setValue(getApplication().getString(R.string.error_network, t.getMessage()));
             }
         });
     }
     
     public void filterByStatus(String status) {
         selectedStatus.setValue(status);
-        applyStatusFilter();
-    }
-    
-    private void applyStatusFilter() {
-        List<PaymentDto> allPaymentsList = allPayments.getValue();
-        String statusFilter = selectedStatus.getValue();
-        
-        if (allPaymentsList == null) {
-            return;
-        }
-        
-        List<PaymentDto> filteredPayments;
-        if (statusFilter == null) {
-            filteredPayments = new ArrayList<>(allPaymentsList);
-        } else {
-            filteredPayments = allPaymentsList.stream()
-                    .filter(payment -> statusFilter.equals(payment.getStatus()))
-                    .collect(Collectors.toList());
-        }
-        
-        payments.setValue(filteredPayments);
+        loadPayments(status);
     }
     
     public void exportPayments(String format) {
         Long studentId = tokenStore.getUserId();
         if (studentId == null) {
-            error.setValue("Nu ești autentificat");
+            error.setValue(getApplication().getString(R.string.error_not_authenticated));
             return;
         }
         
         loading.setValue(true);
-        
-        // In a real implementation, you would handle file downloads differently
-        // For now, we'll simulate the export by generating a download URL
-        String baseUrl = ApiClient.getBaseUrl();
-        String exportUrl = baseUrl + "/api/v1/students/" + studentId + "/payments/export?format=" + format;
-        
-        // Simulate successful export
-        loading.setValue(false);
-        downloadUrl.setValue(exportUrl);
-        exportSuccess.setValue(true);
+        studentApi.exportPayments(studentId, format).enqueue(new Callback<okhttp3.ResponseBody>() {
+            @Override
+            public void onResponse(Call<okhttp3.ResponseBody> call, Response<okhttp3.ResponseBody> response) {
+                loading.setValue(false);
+                if (response.isSuccessful() && response.body() != null) {
+                    // Generate download URL from the response
+                    String baseUrl = ApiClient.getBaseUrl();
+                    String exportUrl = baseUrl + "/api/v1/students/" + studentId + "/payments/export?format=" + format;
+                    downloadUrl.setValue(exportUrl);
+                    exportSuccess.setValue(true);
+                } else {
+                    error.setValue(getApplication().getString(R.string.error_export_payments, response.code()));
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<okhttp3.ResponseBody> call, Throwable t) {
+                loading.setValue(false);
+                error.setValue(getApplication().getString(R.string.error_network_export, t.getMessage()));
+            }
+        });
     }
 }

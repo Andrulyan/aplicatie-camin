@@ -1,0 +1,113 @@
+{
+  "audit_id": "A3",
+  "timestamp": "2025-01-27T12:25:00Z",
+  "student_modules_audit": {
+    "myroom": {
+      "backend_endpoint": "GET /api/v1/students/{id}/current-room",
+      "android_screen": "MyRoomActivity",
+      "status": "PASS",
+      "evidence": "Full implementation with RoomAssignmentDetailsDto, roommates list, room info display"
+    },
+    "contracts_list": {
+      "backend_endpoint": "GET /api/v1/students/{id}/contracts",
+      "android_screen": "ContractsActivity",
+      "status": "PASS",
+      "evidence": "Full implementation with RecyclerView, ContractsAdapter, refresh functionality"
+    },
+    "contracts_export": {
+      "backend_endpoint": "GET /api/v1/students/{id}/contracts/export",
+      "android_screen": "ContractsActivity export FABs",
+      "status": "PARTIAL",
+      "evidence": "Backend endpoint ready with CSV/PDF support, Android UI present but export simulated"
+    },
+    "payments_list": {
+      "backend_endpoint": "GET /api/v1/students/{id}/payments",
+      "android_screen": "PaymentsActivity",
+      "status": "PASS",
+      "evidence": "Full implementation with RecyclerView, PaymentsAdapter, refresh functionality"
+    },
+    "payments_filters": {
+      "backend_endpoint": "GET /api/v1/students/{id}/payments (no query params)",
+      "android_screen": "PaymentsActivity filter chips",
+      "status": "PARTIAL",
+      "evidence": "Android has status filter chips (All/Pending/Paid/Overdue) but filtering done client-side"
+    },
+    "payments_export": {
+      "backend_endpoint": "GET /api/v1/students/{id}/payments/export",
+      "android_screen": "PaymentsActivity export FABs",
+      "status": "PARTIAL",
+      "evidence": "Backend endpoint ready with CSV/PDF support, Android UI present but export simulated"
+    }
+  },
+  "gap_matrix": [
+    {
+      "feature": "MyRoom",
+      "backend_endpoint": "GET /students/{id}/current-room",
+      "android_screen": "MyRoomActivity",
+      "status": "PASS",
+      "evidence": "Full implementation, ViewModel loads correctly",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "Contracts List",
+      "backend_endpoint": "GET /students/{id}/contracts",
+      "android_screen": "ContractsActivity",
+      "status": "PASS",
+      "evidence": "Full implementation with RecyclerView, refresh",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "Contracts Export",
+      "backend_endpoint": "GET /students/{id}/contracts/export",
+      "android_screen": "ContractsActivity",
+      "status": "PARTIAL",
+      "evidence": "Backend ready, Android simulated",
+      "minimal_fix_plan": "Implement actual HTTP call for export"
+    },
+    {
+      "feature": "Payments List",
+      "backend_endpoint": "GET /students/{id}/payments",
+      "android_screen": "PaymentsActivity",
+      "status": "PASS",
+      "evidence": "Full implementation with RecyclerView, refresh",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "feature": "Payments Filters",
+      "backend_endpoint": "GET /students/{id}/payments (no filters)",
+      "android_screen": "PaymentsActivity chips",
+      "status": "PARTIAL",
+      "evidence": "Android filters client-side, backend no query params",
+      "minimal_fix_plan": "Add status query param to backend"
+    },
+    {
+      "feature": "Payments Export",
+      "backend_endpoint": "GET /students/{id}/payments/export",
+      "android_screen": "PaymentsActivity",
+      "status": "PARTIAL",
+      "evidence": "Backend ready, Android simulated",
+      "minimal_fix_plan": "Implement actual HTTP call for export"
+    }
+  ],
+  "curl_tests": [
+    "curl -X GET http://localhost:8080/api/v1/students/1/current-room -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X GET http://localhost:8080/api/v1/students/1/contracts -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X GET http://localhost:8080/api/v1/students/1/payments -H \"Authorization: Bearer $STUDENT_TOKEN\"",
+    "curl -X GET \"http://localhost:8080/api/v1/students/1/contracts/export?format=csv\" -H \"Authorization: Bearer $STUDENT_TOKEN\" --output contracts.csv",
+    "curl -X GET \"http://localhost:8080/api/v1/students/1/payments/export?format=pdf\" -H \"Authorization: Bearer $STUDENT_TOKEN\" --output payments.pdf"
+  ],
+  "emulator_tests": [
+    "Login as student → Navigate to Dashboard → Tap \"Camera mea\" → Should load current room with roommates list",
+    "From Dashboard → Tap \"Contractele mele\" → Should show contracts list → Tap export CSV/PDF FABs → Should trigger download",
+    "From Dashboard → Tap \"Plățile mele\" → Should show payments list → Tap status filter chips (All/Pending/Paid/Overdue) → Should filter list",
+    "In Payments → Tap export CSV/PDF FABs → Should trigger download",
+    "Test refresh functionality (swipe down) in all three screens → Should reload data from backend"
+  ],
+  "critical_gaps": [
+    "Export functionality in Android is simulated, not using actual HTTP calls",
+    "Payments filtering done client-side instead of server-side with query parameters",
+    "Missing status query parameter support in GET /students/{id}/payments endpoint"
+  ],
+  "next_apply": "P3",
+  "summary": "Student core modules mostly functional. MyRoom, Contracts/Payments lists work. Main gaps: export functionality simulated in Android, payments filtering client-side only."
+}

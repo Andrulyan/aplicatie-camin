@@ -286,7 +286,8 @@ TASK (Backend – Spring Boot):
 - CSV/PDF export: localizează antetele coloanelor prin MessageSource (RO/EN).
 - Swagger @Operation summary/description în română (nu schimbăm UI Swagger).
 - NU traduce enum-urile din DB; doar mapează-le la etichete RO/EN când exporți sau în UI.
-- Unit test minim: un test pentru ControllerAdvice (RO/EN) + un test pentru header Accept-Language.
+- Unit test minim: un tes
+t pentru ControllerAdvice (RO/EN) + un test pentru header Accept-Language.
 
 TASK (Android – Java, Material 3):
 - Strings:

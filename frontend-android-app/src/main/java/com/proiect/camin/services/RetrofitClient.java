@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 public class RetrofitClient {
     
     private static RetrofitClient instance;
-    private Retrofit retrofit;
+    private static Retrofit retrofit;
     
     private RetrofitClient() {
         // Create logging interceptor
@@ -46,7 +46,7 @@ public class RetrofitClient {
         return instance;
     }
     
-    public ApiService getApiService() {
+    public static ApiService getApiService() {
         return retrofit.create(ApiService.class);
     }
     
