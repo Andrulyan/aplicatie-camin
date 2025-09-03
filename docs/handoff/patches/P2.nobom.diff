@@ -1,0 +1,289 @@
+diff --git a/camin-backend/src/main/java/com/proiect/camin_backend/controller/AuthController.java b/camin-backend/src/main/java/com/proiect/camin_backend/controller/AuthController.java
+index 10e90ab..70dc929 100644
+--- a/camin-backend/src/main/java/com/proiect/camin_backend/controller/AuthController.java
++++ b/camin-backend/src/main/java/com/proiect/camin_backend/controller/AuthController.java
+@@ -42,6 +42,11 @@ public class AuthController {
+         return ResponseEntity.noContent().build();
+     }
+ 
++    @PostMapping("/forgot-password")
++    public ResponseEntity<ForgotPasswordResponse> forgotPassword(@RequestBody @Valid ForgotPasswordRequest req) {
++        return ResponseEntity.ok(auth.forgotPassword(req));
++    }
++
+     @PreAuthorize("hasAnyRole('ADMIN','STUDENT')")
+     @GetMapping("/me")
+     public ResponseEntity<UserProfileDto> me(@AuthenticationPrincipal UserDetails ud) {
+
+diff --git a/camin-backend/src/main/java/com/proiect/camin_backend/dto/ForgotPasswordRequest.java b/camin-backend/src/main/java/com/proiect/camin_backend/dto/ForgotPasswordRequest.java
+new file mode 100644
+index 0000000..44ad152
+--- /dev/null
++++ b/camin-backend/src/main/java/com/proiect/camin_backend/dto/ForgotPasswordRequest.java
+@@ -0,0 +1,12 @@
++package com.proiect.camin_backend.dto;
++
++import lombok.*;
++import jakarta.validation.constraints.Email;
++import jakarta.validation.constraints.NotBlank;
++
++@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
++public class ForgotPasswordRequest {
++    @NotBlank
++    @Email
++    private String email;
++}
+
+diff --git a/camin-backend/src/main/java/com/proiect/camin_backend/dto/ForgotPasswordResponse.java b/camin-backend/src/main/java/com/proiect/camin_backend/dto/ForgotPasswordResponse.java
+new file mode 100644
+index 0000000..bb56789
+--- /dev/null
++++ b/camin-backend/src/main/java/com/proiect/camin_backend/dto/ForgotPasswordResponse.java
+@@ -0,0 +1,9 @@
++package com.proiect.camin_backend.dto;
++
++import lombok.*;
++
++@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
++public class ForgotPasswordResponse {
++    private String newPassword;
++    private String message;
++}
+
+diff --git a/camin-backend/src/main/java/com/proiect/camin_backend/security/SecurityConfig.java b/camin-backend/src/main/java/com/proiect/camin_backend/security/SecurityConfig.java
+index 9798734..08a8451 100644
+--- a/camin-backend/src/main/java/com/proiect/camin_backend/security/SecurityConfig.java
++++ b/camin-backend/src/main/java/com/proiect/camin_backend/security/SecurityConfig.java
+@@ -73,7 +73,7 @@ public class SecurityConfig {
+                         "/v3/api-docs/**", "/v3/api-docs.yaml",
+                         "/swagger-resources/**", "/webjars/**",
+                         "/api/test/**", // Allow test endpoints
+-                        "/api/v1/auth/login", "/api/v1/auth/refresh"
++                        "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/forgot-password"
+                 ).permitAll()
+
+diff --git a/camin-backend/src/main/java/com/proiect/camin_backend/service/AuthService.java b/camin-backend/src/main/java/com/proiect/camin_backend/service/AuthService.java
+index 554d5c1..8afbedf 100644
+--- a/camin-backend/src/main/java/com/proiect/camin_backend/service/AuthService.java
++++ b/camin-backend/src/main/java/com/proiect/camin_backend/service/AuthService.java
+@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
+ 
+ import java.time.Instant;
+ import java.util.Map;
++import java.security.SecureRandom;
+ import com.proiect.camin_backend.model.Gender;
+ 
+ @Service
+@@ -130,6 +131,40 @@ public class AuthService {
+         refreshTokenService.revokeAllTokensForUser(email);
+     }
+ 
++    @Transactional
++    public ForgotPasswordResponse forgotPassword(ForgotPasswordRequest req) {
++        validateEmailDomain(req.getEmail());
++        
++        User u = users.findByEmail(req.getEmail()).orElse(null);
++        if (u == null) {
++            // Return success message even if user doesn't exist (security practice)
++            return ForgotPasswordResponse.builder()
++                    .message("If the email exists, a new password has been generated.")
++                    .build();
++        }
++        
++        String newPassword = generatePassword(12);
++        u.setPasswordHash(encoder.encode(newPassword));
++        u.setMustChangePassword(true);
++        users.save(u);
++        
++        // Revoke all refresh tokens for security
++        refreshTokenService.revokeAllTokensForUser(u.getEmail());
++        
++        return ForgotPasswordResponse.builder()
++                .newPassword(newPassword)
++                .message("New password generated successfully. You must change it on next login.")
++                .build();
++    }
++
++    private static String generatePassword(int len) {
++        String chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
++        SecureRandom r = new SecureRandom();
++        StringBuilder sb = new StringBuilder();
++        for (int i = 0; i < len; i++) sb.append(chars.charAt(r.nextInt(chars.length())));
++        return sb.toString();
++    }
+
+diff --git a/frontend-android-app/src/main/java/com/proiect/camin/services/ApiService.java b/frontend-android-app/src/main/java/com/proiect/camin/services/ApiService.java
+index 2455a6d..bd58d93 100644
+--- a/frontend-android-app/src/main/java/com/proiect/camin/services/ApiService.java
++++ b/frontend-android-app/src/main/java/com/proiect/camin/services/ApiService.java
+@@ -55,6 +55,9 @@ public interface ApiService {
+     @POST("api/v1/auth/login")
+     Call<Map<String, Object>> loginUser(@Body Map<String, String> credentials);
+ 
++    @POST("api/v1/auth/forgot-password")
++    Call<Map<String, Object>> forgotPassword(@Body Map<String, String> request);
++    
+     @GET("api/v1/auth/test")
+     Call<String> testAuthEndpoint();
+
+diff --git a/frontend-android-app/src/main/java/com/proiect/camin/ui/login/LoginActivity.java b/frontend-android-app/src/main/java/com/proiect/camin/ui/login/LoginActivity.java
+index 2d8fa86..fa77c3d 100644
+--- a/frontend-android-app/src/main/java/com/proiect/camin/ui/login/LoginActivity.java
++++ b/frontend-android-app/src/main/java/com/proiect/camin/ui/login/LoginActivity.java
+@@ -98,7 +98,7 @@ public class LoginActivity extends AppCompatActivity {
+ 
+         // Validate inputs
+         if (!validateEmail(email)) {
+-            binding.tilEmail.setError("ðŸ“§ Email invalid sau lipsÄƒ");
++            binding.tilEmail.setError("ðŸ“§ Email trebuie sÄƒ se termine cu @stud.acs.upb.ro");
+             binding.etEmail.requestFocus();
+             return;
+         }
+@@ -114,7 +114,11 @@ public class LoginActivity extends AppCompatActivity {
+     }
+ 
+     private boolean validateEmail(String email) {
+-        return !TextUtils.isEmpty(email) && Patterns.EMAIL_ADDRESS.matcher(email).matches();
++        if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
++            return false;
++        }
++        // Validate domain
++        return email.toLowerCase().endsWith("@stud.acs.upb.ro");
+     }
+ 
+     private boolean validatePassword(String password) {
+@@ -136,8 +140,81 @@ public class LoginActivity extends AppCompatActivity {
+     }
+ 
+     private void showForgotPassword() {
+-        Toast.makeText(this, "Functionalitatea va fi implementata in curand", Toast.LENGTH_SHORT).show();
+-        // TODO: Implement forgot password functionality
++        // Create a simple dialog for forgot password
++        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
++        builder.setTitle("Resetare parolÄƒ");
++        
++        // Create input field
++        android.widget.EditText input = new android.widget.EditText(this);
++        input.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
++        input.setHint("Introdu email-ul tÄƒu @stud.acs.upb.ro");
++        builder.setView(input);
++        
++        builder.setPositiveButton("Trimite", (dialog, which) -> {
++            String email = input.getText().toString().trim();
++            if (validateEmail(email)) {
++                handleForgotPassword(email);
++            } else {
++                Toast.makeText(this, "Email trebuie sÄƒ se termine cu @stud.acs.upb.ro", Toast.LENGTH_SHORT).show();
++            }
++        });
++        
++        builder.setNegativeButton("AnuleazÄƒ", (dialog, which) -> dialog.cancel());
++        builder.show();
++    }
++    
++    private void handleForgotPassword(String email) {
++        if (!connectivityService.isConnected()) {
++            Toast.makeText(this, "Nu ai conexiune la internet", Toast.LENGTH_SHORT).show();
++            return;
++        }
++        
++        if (!connectivityService.isBackendAvailable()) {
++            Toast.makeText(this, "Serverul nu este disponibil", Toast.LENGTH_SHORT).show();
++            return;
++        }
++        
++        // Call forgot password API
++        java.util.Map<String, String> request = new java.util.HashMap<>();
++        request.put("email", email);
++        
++        com.proiect.camin.services.RetrofitClient.getApiService().forgotPassword(request).enqueue(new retrofit2.Callback<java.util.Map<String, Object>>() {
++            @Override
++            public void onResponse(retrofit2.Call<java.util.Map<String, Object>> call, retrofit2.Response<java.util.Map<String, Object>> response) {
++                if (response.isSuccessful() && response.body() != null) {
++                    String newPassword = (String) response.body().get("newPassword");
++                    String message = (String) response.body().get("message");
++                    
++                    if (newPassword != null && !newPassword.isEmpty()) {
++                        showNewPasswordDialog(newPassword, message);
++                    } else {
++                        Toast.makeText(LoginActivity.this, message != null ? message : "ParolÄƒ resetatÄƒ cu succes", Toast.LENGTH_LONG).show();
++                    }
++                } else {
++                    Toast.makeText(LoginActivity.this, "Eroare la resetarea parolei", Toast.LENGTH_SHORT).show();
++                }
++            }
++            
++            @Override
++            public void onFailure(retrofit2.Call<java.util.Map<String, Object>> call, Throwable t) {
++                Toast.makeText(LoginActivity.this, "Eroare de reÈ›ea: " + t.getMessage(), Toast.LENGTH_SHORT).show();
++            }
++        });
++    }
++    
++    private void showNewPasswordDialog(String newPassword, String message) {
++        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
++        builder.setTitle("ParolÄƒ nouÄƒ generatÄƒ");
++        builder.setMessage("Parola ta nouÄƒ este:\n\n" + newPassword + "\n\n" + 
++                          "Te rog sÄƒ o notezi Ã®ntr-un loc sigur È™i sÄƒ o schimbi la prima autentificare.\n\n" +
++                          (message != null ? message : ""));
++        builder.setPositiveButton("Am Ã®nÈ›eles", (dialog, which) -> {
++            // Pre-fill the password field
++            binding.etPass.setText(newPassword);
++            dialog.dismiss();
++        });
++        builder.setCancelable(false);
++        builder.show();
+     }
+
+diff --git a/frontend-android-app/src/main/java/com/proiect/camin/ui/register/RegisterActivity.java b/frontend-android-app/src/main/java/com/proiect/camin/ui/register/RegisterActivity.java
+index f32f4a4..347a90c 100644
+--- a/frontend-android-app/src/main/java/com/proiect/camin/ui/register/RegisterActivity.java
++++ b/frontend-android-app/src/main/java/com/proiect/camin/ui/register/RegisterActivity.java
+@@ -34,7 +34,13 @@ public class RegisterActivity extends AppCompatActivity {
+     }
+ 
+     private void setupViews() {
+-        binding.btnRegister.setOnClickListener(v -> attemptRegister());
++        // Disable registration and show admin-only message
++        binding.btnRegister.setEnabled(false);
++        binding.btnRegister.setText("Doar admins pot crea conturi");
++        binding.tvError.setText("â„¹ï¸ ÃŽnregistrarea este disponibilÄƒ doar pentru administratori. ContacteazÄƒ un admin pentru a-È›i crea contul.");
++        binding.tvError.setVisibility(View.VISIBLE);
++        
++        binding.btnRegister.setOnClickListener(v -> showAdminOnlyMessage());
+         binding.tvLoginLink.setOnClickListener(v -> startLoginActivity());
+     }
+ 
+@@ -97,7 +103,7 @@ public class RegisterActivity extends AppCompatActivity {
+         }
+ 
+         if (!validateEmail(email)) {
+-            binding.tilEmail.setError("Email invalid");
++            binding.tilEmail.setError("Email trebuie sÄƒ se termine cu @stud.acs.upb.ro");
+             return;
+         }
+ 
+@@ -127,7 +133,11 @@ public class RegisterActivity extends AppCompatActivity {
+     }
+ 
+     private boolean validateEmail(String email) {
+-        return !TextUtils.isEmpty(email) && Patterns.EMAIL_ADDRESS.matcher(email).matches();
++        if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
++            return false;
++        }
++        // Validate domain
++        return email.toLowerCase().endsWith("@stud.acs.upb.ro");
+     }
+ 
+     private boolean validatePassword(String password) {
+@@ -147,6 +157,10 @@ public class RegisterActivity extends AppCompatActivity {
+         return "male"; // default
+     }
+ 
++    private void showAdminOnlyMessage() {
++        Toast.makeText(this, "Doar administratorii pot crea conturi noi. Te rog sÄƒ contactezi un administrator.", Toast.LENGTH_LONG).show();
++    }
++    
+     private void startLoginActivity() {
+         Intent intent = new Intent(this, LoginActivity.class);
+         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
