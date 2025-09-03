@@ -1,0 +1,210 @@
+#P2
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P2 on branch feat/auth-hybrid
+- Read docs/handoff/LAST.json and docs/handoff/A2.json.
+- Implement exactly the minimal_fix_plan from A2.json (flags, register gate, whitelist, rate-limit, forgot flow or Ticket, /auth/me, mustChange redirect in app).
+- Return ONLY: `git diff` + 3–5 test commands (curl/emulator). Stop >400 lines → CHUNK? with plan.
+
+
+#P3
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P3 on branch feat/student-core
+- Read handoff A3.json.
+- Wire MyRoom endpoint; Contracts/Payments lists + CSV/PDF export; error/empty states; strings via R.string.
+- Return ONLY: `git diff` + tests (curl contracts/payments/room + emulator; 1 PDF + 1 CSV).
+
+
+#P3a
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P3a on branch feat/student-preferences-request
+- Read handoff A3a.json.
+- PreferencesActivity GET/PUT; HousingRequestActivity POST/PUT + status + history; validations; snackbars.
+- Return ONLY: `git diff` + curl + emulator steps.
+
+
+#P3b
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P3b on branch feat/directory
+- Read handoff A3b.json.
+- SearchView + filters + paging; GDPR-safe fields.
+- Return ONLY: `git diff` + 3 curl samples + emulator steps.
+
+
+
+#P4
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P4 on branch feat/events-toggles
+- Read handoff A4.json.
+- Persist POST /events/{id}/signup {status}; disable during request; re-fetch item; proper states.
+- Return ONLY: `git diff` + 3 curl toggle sequence + emulator steps.
+
+
+#P5
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P5 on branch feat/forum-compose
+- Read handoff A5.json.
+- Categories→threads→posts paging; Create thread; Reply; lock/pin UI; remove placeholders.
+- Return ONLY: `git diff` + curl + emulator steps.
+
+#P6
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P6 on branch feat/ai-recommendations
+- Read handoff A6.json.
+- If data missing: OUTPUT-ONLY a minimal SQL seed (100–200 lines, INSERT ... ON DUPLICATE KEY UPDATE).
+- Then DIFF-ONLY PATCH Android: cards with reasons, tap→detail/Join.
+- Return ONLY: SQL (if any) + `git diff` + 3 curl + emulator steps (3 students, ≥5 reco).
+
+
+#P7
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P7 on branch feat/admin-dashboard
+- Read handoff A7.json.
+- Consume /admin/dashboard; KPI cards + short lists; quick actions (Import CSV, Create Event, Run AI) with navigation.
+- Return ONLY: `git diff` + emulator steps.
+
+
+
+#P8
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P8 on branch feat/admin-rooms-dorms
+- Read handoff A8.json.
+- Spinner dorm name→dormId; two-step Delete/Edit; free/occupied view; gender rules.
+- Return ONLY: `git diff` + curl + emulator steps.
+
+
+#P9
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P9 on branch feat/tickets
+- Read handoff A9.json.
+- Create ticket (categorie, titlu, descriere, attachment multipart); My tickets list + comments + status.
+- Return ONLY: `git diff` + curl + emulator steps.
+
+
+#P10
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P10 on branch feat/import-csv
+- Read handoff A10.json.
+- Admin screen: file picker → POST /admin/import/{users|preferences|requests|pricing}; show insert/error summary.
+- Return ONLY: `git diff` + curl + emulator steps.
+
+
+#P11
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P11 on branch feat/push-deeplink
+- Read handoff A11.json.
+- FCM token save + topics; server triggers on new announcement/event; Android handler → deep-link to detail.
+- Return ONLY: `git diff` + device test steps.
+
+
+#P12
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P12 on branch feat/m3-daynight
+- Read handoff A12.json.
+- Theme.Material3.DayNight.NoActionBar; MaterialToolbar/Card/Button/ExtendedFAB; theme switch (Follow system/Light/Dark) persisted; strings in R.string; skeleton/error/empty states; TalkBack labels.
+- Return ONLY: `git diff` (≤~200 lines total; else CHUNK?) + emulator screenshots steps.
+
+
+#P13
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P13 on branch feat/observability
+- Read handoff A13.json.
+- Backend: request-id logging, audit logs, dashboard cache hit; Android: OkHttp logging (redact tokens), retry, timeouts.
+- Return ONLY: `git diff` + commands to measure p50/p95 on 5 routes.
+
+
+
+#P14
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P14 on branch feat/security-rbac
+- Read handoff A14.json.
+- Ensure refresh rotation invalidates old token; admin-only routes enforced; CORS + rate-limit login; input validation fixes.
+- Return ONLY: `git diff` + curl tests for each item.
+
+
+#P15
+
+SHORT HEADER
+- Use Project Rules — Unified (read handoff if present).
+- Start in READ-ONLY AUDIT mode by default.
+- Do NOT modify code/DB without my explicit "OK APPLY <module>".
+
+OK APPLY P15 on branch release/mod16_android_polish_done
+- Read handoff A15.json.
+- Produce QA Matrix (md/csv), update Postman collection, write README-QA.md (run backend, seed, AI reco tests, build APK, demo user), create git tag.
+- Return ONLY: changed docs (as `git diff`), and the exact git tag command.
+

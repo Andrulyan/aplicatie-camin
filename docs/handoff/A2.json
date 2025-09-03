@@ -1,0 +1,113 @@
+{
+  "audit_id": "A2",
+  "timestamp": "2025-01-27T12:15:00Z",
+  "auth_policy": {
+    "selfRegister": false,
+    "resetEnabled": true,
+    "domainWhitelist": ["@stud.acs.upb.ro"],
+    "mustChangePassword": true,
+    "note": "ADMIN-only registration, domain-restricted, forced password change on first login/reset"
+  },
+  "flows_audit": {
+    "login": {
+      "backend_endpoint": "POST /api/v1/auth/login",
+      "android_screen": "LoginActivity",
+      "status": "PASS",
+      "evidence": "JWT+refresh returned, TokenStore implementation correct"
+    },
+    "register": {
+      "backend_endpoint": "POST /api/v1/auth/register (ADMIN only)",
+      "android_screen": "RegisterActivity",
+      "status": "PARTIAL",
+      "evidence": "Backend rejects non-ADMIN, but Android shows public registration UI"
+    },
+    "forgot_password": {
+      "backend_endpoint": "NONE",
+      "android_screen": "LoginActivity (TODO stub)",
+      "status": "FAIL", 
+      "evidence": "No backend endpoint, Android shows 'va fi implementata in curand'"
+    },
+    "change_password": {
+      "backend_endpoint": "PUT /api/v1/auth/change-password",
+      "android_screen": "ChangePasswordActivity",
+      "status": "PASS",
+      "evidence": "mustChangePassword logic works, old password optional when forced"
+    },
+    "refresh_rotation": {
+      "backend_endpoint": "POST /api/v1/auth/refresh",
+      "android_screen": "TokenAuthenticator",
+      "status": "PASS",
+      "evidence": "Single-flight pattern, token rotation, refresh token invalidation"
+    },
+    "must_change_password": {
+      "backend_endpoint": "Built into login/change flows",
+      "android_screen": "TokenStore + ChangePasswordActivity",
+      "status": "PASS",
+      "evidence": "Forced on first login, admin resets, Android UI adapts correctly"
+    }
+  },
+  "gap_matrix": [
+    {
+      "flow": "Login",
+      "endpoints": "POST /api/v1/auth/login",
+      "android_screen": "LoginActivity",
+      "status": "PASS",
+      "evidence": "JWT+refresh returned, TokenStore saves",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "flow": "Register", 
+      "endpoints": "POST /api/v1/auth/register",
+      "android_screen": "RegisterActivity",
+      "status": "PARTIAL",
+      "evidence": "ADMIN-only backend vs public UI",
+      "minimal_fix_plan": "Add domain validation or hide self-registration"
+    },
+    {
+      "flow": "Forgot",
+      "endpoints": "NONE",
+      "android_screen": "LoginActivity stub",
+      "status": "FAIL",
+      "evidence": "Backend missing, Android shows TODO",
+      "minimal_fix_plan": "Add forgot password endpoint + UI"
+    },
+    {
+      "flow": "ChangePassword",
+      "endpoints": "PUT /api/v1/auth/change-password",
+      "android_screen": "ChangePasswordActivity",
+      "status": "PASS",
+      "evidence": "mustChangePassword logic works",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "flow": "Refresh",
+      "endpoints": "POST /api/v1/auth/refresh",
+      "android_screen": "TokenAuthenticator",
+      "status": "PASS",
+      "evidence": "Single-flight pattern, token rotation",
+      "minimal_fix_plan": "None needed"
+    },
+    {
+      "flow": "mustChangePassword",
+      "endpoints": "Built into login/change flows",
+      "android_screen": "TokenStore + UI logic",
+      "status": "PASS",
+      "evidence": "Forced on first login, admin resets",
+      "minimal_fix_plan": "None needed"
+    }
+  ],
+  "curl_tests": [
+    "curl -X POST http://localhost:8080/api/v1/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"admin@stud.acs.upb.ro\",\"password\":\"password\"}'",
+    "curl -X GET http://localhost:8080/api/v1/auth/me -H \"Authorization: Bearer $ACCESS_TOKEN\"",
+    "curl -X POST http://localhost:8080/api/v1/auth/refresh -H \"Content-Type: application/json\" -d '{\"refreshToken\":\"$REFRESH_TOKEN\"}'",
+    "curl -X PUT http://localhost:8080/api/v1/auth/change-password -H \"Authorization: Bearer $ACCESS_TOKEN\" -H \"Content-Type: application/json\" -d '{\"newPassword\":\"newpass123\"}'",
+    "curl -X POST http://localhost:8080/api/v1/admin/users/1/reset-password -H \"Authorization: Bearer $ADMIN_TOKEN\""
+  ],
+  "critical_gaps": [
+    "Missing forgot password functionality (backend + Android)",
+    "Misleading registration UI (Android shows public registration for ADMIN-only backend)",
+    "Android email validation insufficient (pattern only, not domain restriction)"
+  ],
+  "next_apply": "P2",
+  "summary": "Auth system mostly complete with refresh rotation, mustChangePassword flows working. Main gaps: forgot password missing, registration UI mismatch."
+}

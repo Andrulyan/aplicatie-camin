@@ -101,6 +101,13 @@ Note: PROMPT 6B implementat: Android Student Feed complet cu 4 tab-uri (Anunturi
 ## mod14-android-student-modules
 Status: DONE
 Branch: plan/bootstrap
-Tag: mod014
+Tag: mod14_done
 Commit: 59ffad8
 Note: PROMPT 8 implementat: Android Student MyRoom, Contracts, Payments complet; MyRoomActivity cu camera curentă (GET /api/v1/students/{id}/current-room), colegi de cameră și butoane stub; ContractsActivity cu listă contracte + export CSV/PDF (GET /api/v1/students/{id}/contracts); PaymentsActivity cu listă plăți + filtrare status PENDING/PAID/OVERDUE + export (GET /api/v1/students/{id}/payments); RoomAssignmentService backend cu getCurrentRoomWithRoommates(); DTO-uri RoomAssignmentDetailsDto, ContractDto, PaymentDto; AndroidViewModel cu Application context pentru TokenStore; Adapters + layouts Material 3; Resurse drawable + colors complete; mvn package + ./gradlew assembleDebug: BUILD SUCCESSFUL.
+
+## mod15-qa-seed-postman-readme
+Status: DONE  
+Branch: plan/bootstrap
+Tag: mod15_done
+Commit: HEAD
+Note: PROMPT 9 implementat: QA, Seed, Postman, README complet; Bug fixes majore: UserRepository query fix (endDate → toDate), Caffeine dependency explicit v3.1.8; App rebranding: CaminApp → CampusConnect ACS (strings.xml, themes.xml, AndroidManifest.xml); Seed data complete: 2500+ studenți, 700+ camere, preferences, requests, events, forum, tickets; Aplicatie_Camin_Postman_Collection.json cu toate endpoint-urile; README.md comprehensiv cu setup, user demos, import flow; Architecture clarificată: Caffeine cache 45s pentru admin dashboard, storage/tickets/ pentru attachments, Maven backend + Gradle Android; final_smoke_tests.ps1 verification; mvn package + assembleDebug: BUILD SUCCESSFUL.

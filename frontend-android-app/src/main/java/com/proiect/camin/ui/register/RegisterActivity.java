@@ -34,7 +34,13 @@ public class RegisterActivity extends AppCompatActivity {
     }
     
     private void setupViews() {
-        binding.btnRegister.setOnClickListener(v -> attemptRegister());
+        // Disable registration and show admin-only message
+        binding.btnRegister.setEnabled(false);
+        binding.btnRegister.setText("Doar admins pot crea conturi");
+        binding.tvError.setText("ℹ️ Înregistrarea este disponibilă doar pentru administratori. Contactează un admin pentru a-ți crea contul.");
+        binding.tvError.setVisibility(View.VISIBLE);
+        
+        binding.btnRegister.setOnClickListener(v -> showAdminOnlyMessage());
         binding.tvLoginLink.setOnClickListener(v -> startLoginActivity());
     }
     
@@ -97,7 +103,7 @@ public class RegisterActivity extends AppCompatActivity {
         }
         
         if (!validateEmail(email)) {
-            binding.tilEmail.setError("Email invalid");
+            binding.tilEmail.setError("Email trebuie să se termine cu @stud.acs.upb.ro");
             return;
         }
         
@@ -127,7 +133,11 @@ public class RegisterActivity extends AppCompatActivity {
     }
     
     private boolean validateEmail(String email) {
-        return !TextUtils.isEmpty(email) && Patterns.EMAIL_ADDRESS.matcher(email).matches();
+        if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            return false;
+        }
+        // Validate domain
+        return email.toLowerCase().endsWith("@stud.acs.upb.ro");
     }
     
     private boolean validatePassword(String password) {
@@ -145,6 +155,10 @@ public class RegisterActivity extends AppCompatActivity {
             return "female";
         }
         return "male"; // default
+    }
+    
+    private void showAdminOnlyMessage() {
+        Toast.makeText(this, "Doar administratorii pot crea conturi noi. Te rog să contactezi un administrator.", Toast.LENGTH_LONG).show();
     }
     
     private void startLoginActivity() {

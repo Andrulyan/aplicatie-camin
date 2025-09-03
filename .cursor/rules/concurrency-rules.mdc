@@ -1,0 +1,14 @@
+---
+alwaysApply: true
+
+
+   CONCURRENCY RULES
+- APPLY is single-threaded by default. Do not modify code unless I say "OK APPLY <module>".
+- If I explicitly allow parallel APPLY, you MUST:
+  - use a UNIQUE git branch per module (feat/<module>),
+  - declare the branch at the start of the chat,
+  - touch ONLY files listed up front; no cross-module edits,
+  - stop immediately if you detect conflicts and WAIT.
+
+
+---

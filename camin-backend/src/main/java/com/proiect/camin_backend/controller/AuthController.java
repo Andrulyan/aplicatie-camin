@@ -42,6 +42,11 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ForgotPasswordResponse> forgotPassword(@RequestBody @Valid ForgotPasswordRequest req) {
+        return ResponseEntity.ok(auth.forgotPassword(req));
+    }
+
     @PreAuthorize("hasAnyRole('ADMIN','STUDENT')")
     @GetMapping("/me")
     public ResponseEntity<UserProfileDto> me(@AuthenticationPrincipal UserDetails ud) {
