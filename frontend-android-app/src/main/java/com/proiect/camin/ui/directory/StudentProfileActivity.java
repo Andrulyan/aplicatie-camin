@@ -144,7 +144,7 @@ public class StudentProfileActivity extends AppCompatActivity {
             binding.chipAssignmentStatus.setChipBackgroundColorResource(R.color.success);
         } else {
             binding.chipAssignmentStatus.setText("Necazat");
-            binding.chipAssignmentStatus.setChipBackgroundColorResource(R.color.warning);
+            binding.chipAssignmentStatus.setChipBackgroundColorResource(R.color.warning_color);
         }
     }
     
