@@ -40,13 +40,13 @@ public class AuthRepository {
         
         // Check connectivity first
         if (!connectivityService.isConnected()) {
-            result.setValue(Result.error("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou."));
+            result.setValue(Result.error("📶 Fără internet - verifică conexiunea"));
             return result;
         }
         
         // Check if backend is available
         if (!connectivityService.isBackendAvailable()) {
-            result.setValue(Result.error("Backend-ul nu este disponibil momentan. Încearcă mai târziu."));
+            result.setValue(Result.error("⚡ Server indisponibil - încearcă mai târziu"));
             return result;
         }
         
@@ -87,11 +87,11 @@ public class AuthRepository {
                 
                 // Check if it's a connectivity issue
                 if (!connectivityService.isConnected()) {
-                    result.setValue(Result.error("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou."));
+                    result.setValue(Result.error("📶 Fără internet - verifică conexiunea"));
                 } else if (!connectivityService.isBackendAvailable()) {
-                    result.setValue(Result.error("Backend-ul nu este disponibil momentan. Încearcă mai târziu."));
+                    result.setValue(Result.error("⚡ Server indisponibil - încearcă mai târziu"));
                 } else {
-                    result.setValue(Result.error("Eroare de rețea: " + t.getMessage()));
+                    result.setValue(Result.error("🔌 Probleme de rețea"));
                 }
             }
         });
@@ -110,7 +110,7 @@ public class AuthRepository {
                     Log.d(TAG, "User data fetched successfully: ID=" + user.getId() + ", Role=" + user.getRole());
                     
                     // Save user info including new fields
-                    tokenStore.saveUserInfo(user.getId(), user.getRole());
+                    tokenStore.saveUserInfo(user.getId(), user.getRole(), user.getFullName());
                     tokenStore.saveMustChangePassword(user.isMustChangePassword());
                     
                     // Create a complete LoginRes with user data
@@ -136,9 +136,9 @@ public class AuthRepository {
                 
                 // Check if it's a connectivity issue
                 if (!connectivityService.isConnected()) {
-                    result.setValue(Result.error("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou."));
+                    result.setValue(Result.error("📶 Fără internet - verifică conexiunea"));
                 } else if (!connectivityService.isBackendAvailable()) {
-                    result.setValue(Result.error("Backend-ul nu este disponibil momentan. Încearcă mai târziu."));
+                    result.setValue(Result.error("⚡ Server indisponibil - încearcă mai târziu"));
                 } else {
                     result.setValue(Result.error("Eroare la preluarea datelor utilizatorului: " + t.getMessage()));
                 }
@@ -151,13 +151,13 @@ public class AuthRepository {
         
         // Check connectivity first
         if (!connectivityService.isConnected()) {
-            result.setValue(Result.error("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou."));
+            result.setValue(Result.error("📶 Fără internet - verifică conexiunea"));
             return result;
         }
         
         // Check if backend is available
         if (!connectivityService.isBackendAvailable()) {
-            result.setValue(Result.error("Backend-ul nu este disponibil momentan. Încearcă mai târziu."));
+            result.setValue(Result.error("⚡ Server indisponibil - încearcă mai târziu"));
             return result;
         }
         
@@ -178,11 +178,11 @@ public class AuthRepository {
                 
                 // Check if it's a connectivity issue
                 if (!connectivityService.isConnected()) {
-                    result.setValue(Result.error("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou."));
+                    result.setValue(Result.error("📶 Fără internet - verifică conexiunea"));
                 } else if (!connectivityService.isBackendAvailable()) {
-                    result.setValue(Result.error("Backend-ul nu este disponibil momentan. Încearcă mai târziu."));
+                    result.setValue(Result.error("⚡ Server indisponibil - încearcă mai târziu"));
                 } else {
-                    result.setValue(Result.error("Eroare de rețea: " + t.getMessage()));
+                    result.setValue(Result.error("🔌 Probleme de rețea"));
                 }
             }
         });

@@ -79,9 +79,9 @@ public class DashboardActivity extends AppCompatActivity {
     private void checkConnectivityStatus() {
         // Check and display connectivity status
         if (!connectivityService.isConnected()) {
-            Toast.makeText(this, "Nu ai conexiune la internet. Funcționalitățile vor fi limitate.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "📶 Offline - funcționalități limitate", Toast.LENGTH_SHORT).show();
         } else if (!connectivityService.isBackendAvailable()) {
-            Toast.makeText(this, "Backend-ul nu este disponibil momentan. Se folosesc datele locale.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "⚡ Mod local activ", Toast.LENGTH_SHORT).show();
         }
     }
     
@@ -158,19 +158,29 @@ public class DashboardActivity extends AppCompatActivity {
     }
     
     private void displayUserInfo() {
+        String fullName = tokenStore.getUserFullName();
         String role = tokenStore.getUserRole();
-        String userInfo = "Rol: " + role;
         
-        // Add connectivity status to user info
-        if (!connectivityService.isConnected()) {
-            userInfo += " | Offline";
-        } else if (!connectivityService.isBackendAvailable()) {
-            userInfo += " | Local Mode";
+        // Display personalized greeting
+        String greeting;
+        if (fullName != null && !fullName.isEmpty()) {
+            greeting = "Bine ai venit, " + fullName;
         } else {
-            userInfo += " | Online";
+            greeting = "Bine ai venit!";
         }
         
-        binding.tvUserInfo.setText(userInfo);
+        // Add role and connectivity status
+        String statusInfo = "Rol: " + role;
+        if (!connectivityService.isConnected()) {
+            statusInfo += " | Offline";
+        } else if (!connectivityService.isBackendAvailable()) {
+            statusInfo += " | Local Mode";
+        } else {
+            statusInfo += " | Online";
+        }
+        
+        // Set greeting as main text
+        binding.tvUserInfo.setText(greeting + "\n" + statusInfo);
     }
     
     private void setupRoleBasedMenu() {
@@ -192,7 +202,7 @@ public class DashboardActivity extends AppCompatActivity {
     }
     
     private void showFeatureNotImplemented(String featureName) {
-        Toast.makeText(this, featureName + " va fi implementata in curand", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "🚧 " + featureName + " - în curând!", Toast.LENGTH_SHORT).show();
         // TODO: Implement these features in future iterations
     }
     
@@ -256,7 +266,7 @@ public class DashboardActivity extends AppCompatActivity {
                     if ("ADMIN".equals(tokenStore.getUserRole())) {
                         handleAdminDeepLink(segments);
                     } else {
-                        Toast.makeText(this, "Nu aveți permisiuni de admin", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "🚫 Acces restrictionat - doar admin", Toast.LENGTH_SHORT).show();
                     }
                     break;
                 default:

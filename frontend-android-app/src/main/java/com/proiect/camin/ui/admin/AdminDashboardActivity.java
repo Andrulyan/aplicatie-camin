@@ -21,6 +21,7 @@ import com.proiect.camin.databinding.ActivityAdminDashboardBinding;
 import com.proiect.camin.model.dto.AdminDashboardDto;
 import com.proiect.camin.services.AdminService;
 import com.proiect.camin.ui.admin.fragments.LatestItemsFragment;
+import com.proiect.camin.data.TokenStore;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +48,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
         setupViews();
         setupSwipeRefresh();
         setupObservers();
+        displayAdminGreeting();
         
         // Load data via ViewModel
         viewModel.loadDashboardData();
@@ -95,6 +97,21 @@ public class AdminDashboardActivity extends AppCompatActivity {
         );
     }
     
+    private void displayAdminGreeting() {
+        TokenStore tokenStore = TokenStore.getInstance(this);
+        String fullName = tokenStore.getUserFullName();
+        
+        // Display personalized greeting for admin
+        String greeting;
+        if (fullName != null && !fullName.isEmpty()) {
+            greeting = "Bine ai venit, " + fullName;
+        } else {
+            greeting = "Bine ai venit, Admin!";
+        }
+        
+        binding.tvAdminGreeting.setText(greeting);
+    }
+
     private void setupObservers() {
         // Observe loading state
         viewModel.getIsLoading().observe(this, isLoading -> {
@@ -222,7 +239,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
     private void showError(String error) {
         binding.contentLayout.setVisibility(View.GONE);
         binding.progressBar.setVisibility(View.GONE);
-        binding.tvError.setText("Eroare la incarcarea datelor: " + error);
+        binding.tvError.setText("❌ Nu se pot încărca datele: " + error);
         binding.tvError.setVisibility(View.VISIBLE);
     }
     

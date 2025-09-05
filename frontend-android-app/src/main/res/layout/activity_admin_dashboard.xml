@@ -42,6 +42,18 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
+                <!-- Admin Greeting -->
+                <TextView
+                    android:id="@+id/tvAdminGreeting"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:text="Bine ai venit, Admin!"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/onSurface"
+                    android:gravity="center" />
+
                 <!-- Loading Progress -->
                 <ProgressBar
                     android:id="@+id/progressBar"

@@ -11,6 +11,7 @@ public class TokenStore {
     private static final String KEY_REFRESH_TOKEN = "refresh_token";
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_USER_ROLE = "user_role";
+    private static final String KEY_USER_FULLNAME = "user_fullname";
     private static final String KEY_MUST_CHANGE_PASSWORD = "must_change_password";
     private static final String KEY_FCM_TOKEN = "fcm_token";
     
@@ -66,6 +67,15 @@ public class TokenStore {
             .apply();
     }
     
+    public void saveUserInfo(Long userId, String role, String fullName) {
+        Log.d(TAG, "Saving user info - ID: " + userId + ", Role: " + role + ", FullName: " + (fullName != null ? "present" : "null"));
+        prefs.edit()
+            .putLong(KEY_USER_ID, userId)
+            .putString(KEY_USER_ROLE, role)
+            .putString(KEY_USER_FULLNAME, fullName)
+            .apply();
+    }
+    
     public void saveMustChangePassword(boolean mustChangePassword) {
         Log.d(TAG, "Saving mustChangePassword: " + mustChangePassword);
         prefs.edit().putBoolean(KEY_MUST_CHANGE_PASSWORD, mustChangePassword).apply();
@@ -87,6 +97,12 @@ public class TokenStore {
         String role = prefs.getString(KEY_USER_ROLE, null);
         Log.d(TAG, "Retrieved user role: " + role);
         return role;
+    }
+    
+    public String getUserFullName() {
+        String fullName = prefs.getString(KEY_USER_FULLNAME, null);
+        Log.d(TAG, "Retrieved user full name: " + (fullName != null ? "present" : "null"));
+        return fullName;
     }
     
     public boolean hasToken() {
