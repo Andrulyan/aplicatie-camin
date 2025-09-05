@@ -68,22 +68,21 @@ public class EventsAdapter extends RecyclerView.Adapter<EventsAdapter.ViewHolder
             return;
         }
         
-        // Reset button states
+        // Reset button states - ensure default OFF (not preset)
         holder.btnGoing.setEnabled(true);
         holder.btnInterested.setEnabled(true);
+        holder.btnGoing.setText("Going");
+        holder.btnInterested.setText("Interested");
 
+        // Only highlight if user has explicitly chosen a status
         if ("GOING".equals(currentStatus)) {
             holder.btnGoing.setText("✓ Going");
-            holder.btnGoing.setEnabled(false);
-            holder.btnInterested.setText("Interested");
+            holder.btnGoing.setEnabled(false); // Can't unselect directly
         } else if ("INTERESTED".equals(currentStatus)) {
-            holder.btnInterested.setText("✓ Interested");
-            holder.btnInterested.setEnabled(false);
-            holder.btnGoing.setText("Going");
-        } else {
-            holder.btnGoing.setText("Going");
-            holder.btnInterested.setText("Interested");
+            holder.btnInterested.setText("✓ Interested");  
+            holder.btnInterested.setEnabled(false); // Can't unselect directly
         }
+        // For null/empty status: both buttons remain unselected (default OFF)
 
         holder.btnGoing.setOnClickListener(v -> {
             if (listener != null) {

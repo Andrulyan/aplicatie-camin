@@ -94,7 +94,11 @@ public class DormService {
         Dorm dorm = Dorm.builder()
                 .name(request.getName())
                 .dormCode(DormCode.valueOf(request.getDormCode().toUpperCase()))
-                .address(request.getAddress())
+                .address(request.getAddress() != null ? request.getAddress() : "Splaiul Independentei 290, Regie, Sector 6, Bucuresti")
+                .latitude(request.getLatitude())
+                .longitude(request.getLongitude())
+                .roomsCount(request.getRoomsCount())
+                .planLink(request.getPlanLink())
                 .hasSharedKitchen(request.getHasSharedKitchen() != null ? request.getHasSharedKitchen() : false)
                 .active(request.getActive() != null ? request.getActive() : true)
                 .totalRooms(0)
@@ -137,6 +141,18 @@ public class DormService {
         if (request.getAddress() != null) {
             dorm.setAddress(request.getAddress());
         }
+        if (request.getLatitude() != null) {
+            dorm.setLatitude(request.getLatitude());
+        }
+        if (request.getLongitude() != null) {
+            dorm.setLongitude(request.getLongitude());
+        }
+        if (request.getRoomsCount() != null) {
+            dorm.setRoomsCount(request.getRoomsCount());
+        }
+        if (request.getPlanLink() != null) {
+            dorm.setPlanLink(request.getPlanLink());
+        }
         if (request.getHasSharedKitchen() != null) {
             dorm.setHasSharedKitchen(request.getHasSharedKitchen());
         }
@@ -158,6 +174,12 @@ public class DormService {
     public void delete(Long id) {
         Dorm dorm = dormRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Dorm", id));
+        
+        // Check if dorm has active room assignments (students)
+        Long activeAssignments = dormRepository.countActiveAssignments(id);
+        if (activeAssignments > 0) {
+            throw new ResourceConflictException("Caminul are ocupanti; eliberati camerele inainte de stergere.");
+        }
         
         // Check if dorm has active rooms
         Long activeRoomsCount = dormRepository.countActiveRooms(id);
@@ -218,6 +240,10 @@ public class DormService {
                 .name(dorm.getName())
                 .dormCode(dorm.getDormCode() != null ? dorm.getDormCode().name() : null)
                 .address(dorm.getAddress())
+                .latitude(dorm.getLatitude())
+                .longitude(dorm.getLongitude())
+                .roomsCount(dorm.getRoomsCount() != null ? dorm.getRoomsCount() : dorm.getTotalRooms())
+                .planLink(dorm.getPlanLink())
                 .hasSharedKitchen(dorm.getHasSharedKitchen())
                 .active(dorm.getActive())
                 .totalRooms(dorm.getTotalRooms())

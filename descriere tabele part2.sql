@@ -1,0 +1,12 @@
+DESCRIBE assignment_batches;
+DESCRIBE assignment_proposals;
+DESCRIBE assignment_decisions;
+DESCRIBE tickets;
+DESCRIBE ticket_comments;
+DESCRIBE ticket_attachments;
+DESCRIBE forum_categories;
+DESCRIBE forum_threads;
+DESCRIBE forum_posts;
+DESCRIBE announcements;
+DESCRIBE events;
+DESCRIBE event_signups;

@@ -1,0 +1,170 @@
+{
+  "audit_id": "A10_ADMIN_STABILITY_AUDIT", 
+  "timestamp": "2025-01-27T19:30:00Z",
+  "scope": "PACHETUL 2 - Admin stabilitate (A10-A13)",
+  "summary": "Comprehensive audit of admin management modules - significant backend implementation with critical Android gaps",
+  
+  "gap_matrix": {
+    "A10_admin_students_crud": {
+      "module": "A10 — Admin Students CRUD",
+      "backend_endpoints": "FOUND",
+      "android_screen": "FOUND", 
+      "status": "PARTIAL",
+      "evidence": [
+        "✅ Backend: AdminUserController complete CRUD (/api/v1/admin/users)",
+        "✅ Backend: AdminUserService with validation and search",
+        "✅ Android: StudentManagementActivity + AddEditStudentDialog",
+        "⚠️  Create flow: works but missing validation error display",
+        "❌ Study level→years logic: no validation (L=1-4, M=1-2, D=1-4)",
+        "❌ Field validation: no backend enforcement for editable campos"
+      ],
+      "files": [
+        "camin-backend/src/main/java/com/proiect/camin_backend/controller/AdminUserController.java",
+        "camin-backend/src/main/java/com/proiect/camin_backend/service/AdminUserService.java",
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/StudentManagementActivity.java",
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/dialog/AddEditStudentDialog.java"
+      ],
+      "minimal_fix_plan": "Add study level validation + improve Android error handling"
+    },
+    
+    "A11_admin_rooms_ux": {
+      "module": "A11 — Admin Rooms UX",
+      "backend_endpoints": "FOUND",
+      "android_screen": "PARTIAL", 
+      "status": "FAIL",
+      "evidence": [
+        "✅ Backend: Complete room CRUD with capacity rules",
+        "✅ Backend: Gender policy (MALE/FEMALE) and occupancy tracking",
+        "✅ Android: RoomManagementActivity exists",
+        "❌ Editor: hardcoded dorm mapping breaks with DB changes",
+        "❌ Filters: no Occupied/Partial/Vacant filtering in Android",
+        "❌ Search: no room/student search in Android UI",
+        "❌ Gender policy: not enforced in Android (missing from dialog)"
+      ],
+      "files": [
+        "camin-backend/src/main/java/com/proiect/camin_backend/controller/AdminRoomController.java",
+        "camin-backend/src/main/java/com/proiect/camin_backend/service/RoomService.java", 
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/RoomManagementActivity.java",
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/dialog/AddEditRoomDialog.java"
+      ],
+      "minimal_fix_plan": "Fix hardcoded dorm mapping + add filters + gender policy validation"
+    },
+    
+    "A12_admin_dorms": {
+      "module": "A12 — Admin Dorms", 
+      "backend_endpoints": "FOUND",
+      "android_screen": "FOUND",
+      "status": "PARTIAL",
+      "evidence": [
+        "✅ Backend: AdminDormController with CRUD operations", 
+        "✅ Backend: Dorm model with address field",
+        "❌ Missing: lat/lon coordinates in Dorm model",
+        "❌ Missing: roomsCount field (uses totalRooms instead)",
+        "❌ Missing: planLink field for floor plans",
+        "✅ Delete protection: prevents deletion with active rooms",
+        "✅ Android: DormManagementActivity functional"
+      ],
+      "files": [
+        "camin-backend/src/main/java/com/proiect/camin_backend/controller/AdminDormController.java",
+        "camin-backend/src/main/java/com/proiect/camin_backend/model/Dorm.java",
+        "camin-backend/src/main/java/com/proiect/camin_backend/service/DormService.java",
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/DormManagementActivity.java"
+      ],
+      "minimal_fix_plan": "Add lat/lon/planLink fields to Dorm model + migration"
+    },
+    
+    "A13_admin_quick_actions": {
+      "module": "A13 — Admin Quick Actions",
+      "backend_endpoints": "FOUND", 
+      "android_screen": "MISSING",
+      "status": "FAIL", 
+      "evidence": [
+        "✅ Backend: Import CSV services for all types (users, preferences, requests, pricing, rooms)",
+        "✅ Backend: AdminImportController with all endpoints",
+        "✅ Backend: Event creation via AdminEventController",  
+        "✅ Backend: AI batch creation via AIAssignmentService",
+        "❌ Android: btnImportCsv only shows 'va fi implementata' Toast",
+        "❌ Android: no file picker or import UI",
+        "❌ Missing: timeout/crash reproduction for import",
+        "❌ Missing: AI batch UI with status display"
+      ],
+      "files": [
+        "camin-backend/src/main/java/com/proiect/camin_backend/service/AdminImportService.java",
+        "camin-backend/src/main/java/com/proiect/camin_backend/service/AdminImportRoomsService.java",
+        "camin-backend/src/main/java/com/proiect/camin_backend/service/AIAssignmentService.java",
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/AdminDashboardActivity.java"
+      ],
+      "minimal_fix_plan": "Implement Android import UI + file picker + AI batch interface"
+    }
+  },
+
+  "detailed_findings": {
+    "create_student_flow_issue": {
+      "current_behavior": "AddEditStudentDialog validates fields but errors from backend API not displayed properly",
+      "root_cause": "AdminService.createStudent() shows generic error messages, not specific validation failures",
+      "impact": "Poor UX when creation fails due to backend validation"
+    },
+    
+    "study_level_validation_missing": {
+      "current_behavior": "Backend accepts any studyLevel (L/M/D) with any year (1-6)", 
+      "expected_behavior": "Licență 1-4, Master 1-2, Doctorat 1-4 validation",
+      "location": "No validation in AdminUserService or User entity"
+    },
+    
+    "room_hardcoded_dorm_mapping": {
+      "current_behavior": "String[] dorms = {\"P3\", \"P5\", \"P6\", \"P22\", \"P16\"}; Long dormId = (long) (dormPosition + 1)",
+      "problem": "Breaks if dorm IDs change in database",
+      "location": "AddEditRoomDialog.java line ~160"
+    },
+    
+    "gender_policy_mix_missing": {
+      "current_behavior": "Backend enforces MALE/FEMALE gender policy per room",
+      "question": "Can M/F students mix in same room?", 
+      "answer": "NO - GenderPolicy enum only supports MALE or FEMALE, no MIXED option"
+    },
+    
+    "dorm_coordinates_missing": {
+      "current_fields": "id, name, dormCode, address, hasSharedKitchen, active, totalRooms, totalBeds, bedsOccupied",
+      "missing_fields": "lat, lon, roomsCount (different from totalRooms), planLink"
+    },
+    
+    "import_csv_timeout_crash": {
+      "backend_status": "All import services implemented with error handling",
+      "android_status": "Only Toast message, no actual implementation",
+      "reproduce_needed": "Need to test large CSV files to reproduce timeout/crash"
+    }
+  },
+
+  "test_plan": [
+    "curl -X POST /api/v1/admin/users -d '{\"fullName\":\"Test Student\",\"email\":\"test@stud.acs.upb.ro\",\"studyLevel\":\"L\",\"year\":5}' # Should fail with year validation",
+    "curl -X GET /api/v1/admin/rooms?dormId=1&availableOnly=true # Check room filtering",  
+    "curl -X POST /api/v1/admin/dorms -d '{\"name\":\"Test Dorm\",\"address\":\"Test Address\"}' # Check dorm creation",
+    "# Android emulator: Login as admin → Manage Students → Add Student with invalid data",
+    "# Android emulator: Login as admin → Manage Rooms → Check if filters work"
+  ],
+
+  "ready_commands": [
+    "cd camin-backend && mvn -q -DskipTests package", 
+    "cd frontend-android-app && ./gradlew assembleDebug",
+    "curl -X GET http://localhost:8080/api/v1/admin/users/students?page=0&size=5",
+    "curl -X GET http://localhost:8080/api/v1/admin/rooms?page=0&size=5"
+  ],
+
+  "priority_fixes": {
+    "HIGH": [
+      "A11: Fix hardcoded dorm mapping in Android room dialog",  
+      "A13: Implement Android import CSV functionality",
+      "A10: Add study level→years validation in backend"
+    ],
+    "MEDIUM": [
+      "A12: Add lat/lon/planLink fields to Dorm model",
+      "A11: Add room filtering UI (Occupied/Partial/Vacant)",
+      "A10: Improve Android error message display"
+    ],
+    "LOW": [
+      "A11: Add room search functionality", 
+      "A13: Add AI batch status UI",
+      "A10: Add field editing restrictions validation"
+    ]
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "implementation_id": "P18_A2_HOUSING_REQUEST_IMPLEMENTATION",
+  "type": "APPLY_FIXES",
+  "timestamp": "2025-01-27T23:45:00Z",
+  "based_on_audit": "A18_PACKETUL1_STUDENT_FLOW_AUDIT",
+  "module": "A2_housing_request",
+  "summary": "Complete implementation of A2 Housing Request fixes: chooseOwnRoommate field, housing deadline API, UI improvements",
+  "implementation_results": {
+    "backend_changes": {
+      "flyway_migration": {
+        "file": "V38__add_choose_own_roommate_and_settings.sql",
+        "description": "Added chooseOwnRoommate BOOLEAN field to housing_requests, created settings table with housing deadline configuration",
+        "status": "completed"
+      },
+      "entity_updates": {
+        "HousingRequest": {
+          "file": "camin-backend/src/main/java/com/proiect/camin_backend/model/HousingRequest.java",
+          "changes": "Added chooseOwnRoommate Boolean field with default false",
+          "status": "completed"
+        },
+        "Settings": {
+          "file": "camin-backend/src/main/java/com/proiect/camin_backend/model/Settings.java",
+          "changes": "New entity for application settings with key-value pairs",
+          "status": "completed"
+        }
+      },
+      "repository_updates": {
+        "SettingsRepository": {
+          "file": "camin-backend/src/main/java/com/proiect/camin_backend/repository/SettingsRepository.java",
+          "changes": "New repository with findBySettingKey method",
+          "status": "completed"
+        }
+      },
+      "service_updates": {
+        "SettingsService": {
+          "file": "camin-backend/src/main/java/com/proiect/camin_backend/service/SettingsService.java",
+          "changes": "Service for housing deadline management with get/set/isPassed methods",
+          "status": "completed"
+        },
+        "HousingRequestService": {
+          "file": "camin-backend/src/main/java/com/proiect/camin_backend/service/HousingRequestService.java",
+          "changes": "Updated create/update/toDto methods to handle chooseOwnRoommate field",
+          "status": "completed"
+        }
+      },
+      "controller_updates": {
+        "AdminHousingController": {
+          "file": "camin-backend/src/main/java/com/proiect/camin_backend/controller/AdminHousingController.java",
+          "changes": "New controller with GET/PUT /api/v1/admin/housing-deadline endpoints",
+          "status": "completed"
+        }
+      },
+      "dto_updates": {
+        "HousingRequestDto": {
+          "file": "camin-backend/src/main/java/com/proiect/camin_backend/dto/HousingRequestDto.java",
+          "changes": "Added chooseOwnRoommate Boolean field",
+          "status": "completed"
+        },
+        "HousingRequestCreateDto": {
+          "file": "camin-backend/src/main/java/com/proiect/camin_backend/dto/HousingRequestCreateDto.java",
+          "changes": "Added chooseOwnRoommate Boolean field with default false, updated constructor",
+          "status": "completed"
+        },
+        "HousingDeadlineDto": {
+          "file": "camin-backend/src/main/java/com/proiect/camin_backend/dto/HousingDeadlineDto.java",
+          "changes": "New DTO for housing deadline with deadline and isPassed fields",
+          "status": "completed"
+        }
+      },
+      "error_handling": {
+        "description": "Leveraged existing GlobalExceptionHandler for standardized error responses",
+        "status": "completed"
+      }
+    },
+    "android_changes": {
+      "ui_updates": {
+        "housing_request_layout": {
+          "file": "frontend-android-app/src/main/res/layout/activity_housing_request.xml",
+          "changes": "Removed medical note field, added roommate choice RadioGroup with MaterialRadioButtons",
+          "status": "completed"
+        },
+        "strings_resources": {
+          "file": "frontend-android-app/src/main/res/values/strings.xml",
+          "changes": "Added housing request strings: roommate question, yes/no, deadline messages, dynamic welcome",
+          "status": "completed"
+        }
+      },
+      "dto_updates": {
+        "HousingRequestCreateDto": {
+          "file": "frontend-android-app/src/main/java/com/proiect/camin/model/dto/HousingRequestCreateDto.java",
+          "changes": "Added chooseOwnRoommate Boolean field, updated constructor",
+          "status": "completed"
+        },
+        "HousingRequestDto": {
+          "file": "frontend-android-app/src/main/java/com/proiect/camin/model/dto/HousingRequestDto.java",
+          "changes": "Added chooseOwnRoommate Boolean field, completed getters/setters",
+          "status": "completed"
+        },
+        "HousingDeadlineDto": {
+          "file": "frontend-android-app/src/main/java/com/proiect/camin/model/dto/HousingDeadlineDto.java",
+          "changes": "New DTO matching backend with deadline and isPassed fields",
+          "status": "completed"
+        }
+      },
+      "api_updates": {
+        "AdminApi": {
+          "file": "frontend-android-app/src/main/java/com/proiect/camin/network/AdminApi.java",
+          "changes": "Added housing deadline GET/PUT endpoints",
+          "status": "completed"
+        }
+      },
+      "activity_updates": {
+        "HousingRequestActivity": {
+          "file": "frontend-android-app/src/main/java/com/proiect/camin/ui/housingrequest/HousingRequestActivity.java",
+          "changes": "Added deadline checking, roommate choice handling, conditional recommendations hint, read-only mode logic",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "api_endpoints_added": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/housing-deadline",
+      "description": "Get current housing request editing deadline",
+      "security": "ADMIN role required"
+    },
+    {
+      "method": "PUT", 
+      "path": "/api/v1/admin/housing-deadline",
+      "description": "Set housing request editing deadline",
+      "security": "ADMIN role required"
+    }
+  ],
+  "database_changes": [
+    {
+      "table": "housing_requests",
+      "change": "ADD COLUMN choose_own_roommate BOOLEAN NOT NULL DEFAULT FALSE",
+      "description": "Whether student wants to choose their own roommate"
+    },
+    {
+      "table": "settings",
+      "change": "CREATE TABLE with id, setting_key (UNIQUE), setting_value (TEXT), description (TEXT), timestamps",
+      "description": "Application configuration settings table"
+    },
+    {
+      "table": "settings",
+      "change": "INSERT housing.deadline = '2025-09-15T23:59:59'",
+      "description": "Default housing deadline setting"
+    }
+  ],
+  "functionality_implemented": [
+    {
+      "feature": "chooseOwnRoommate field",
+      "description": "Students can indicate if they want to choose their own roommate",
+      "backend_complete": true,
+      "android_complete": true
+    },
+    {
+      "feature": "housing deadline management", 
+      "description": "Admins can set/get housing request editing deadlines",
+      "backend_complete": true,
+      "android_complete": true
+    },
+    {
+      "feature": "conditional recommendations hint",
+      "description": "Show recommendations hint when chooseOwnRoommate=true after successful request",
+      "backend_complete": true,
+      "android_complete": true
+    },
+    {
+      "feature": "read-only mode past deadline",
+      "description": "Disable form editing when deadline has passed",
+      "backend_complete": true,
+      "android_complete": true
+    },
+    {
+      "feature": "medical note removal",
+      "description": "Removed medical note field from housing request UI as requested",
+      "backend_complete": false,
+      "android_complete": true,
+      "note": "Backend field kept for compatibility, only UI removed"
+    }
+  ],
+  "build_status": {
+    "backend_compile": "SUCCESS - mvn -q package completed",
+    "android_compile": "SUCCESS - ./gradlew -q assembleDebug completed",
+    "migrations_ready": true,
+    "api_documented": true
+  },
+  "test_commands": [
+    "curl -X GET \"http://localhost:8080/api/v1/admin/housing-deadline\" -H \"Authorization: Bearer YOUR_ADMIN_TOKEN\"",
+    "curl -X PUT \"http://localhost:8080/api/v1/admin/housing-deadline\" -H \"Authorization: Bearer YOUR_ADMIN_TOKEN\" -H \"Content-Type: application/json\" -d '{\"deadline\":\"2025-12-31T23:59:59\"}'",
+    "curl -X POST \"http://localhost:8080/api/v1/students/{studentId}/housing-requests\" -H \"Authorization: Bearer YOUR_STUDENT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"dormPref1\":\"P12\",\"roomSizePref\":2,\"chooseOwnRoommate\":true}'"
+  ],
+  "next_recommended_actions": [
+    {
+      "action": "Test housing deadline functionality", 
+      "description": "Verify admin can set deadlines and students see read-only mode"
+    },
+    {
+      "action": "Test roommate choice flow",
+      "description": "Verify roommate selection updates and recommendations hint display"
+    },
+    {
+      "action": "Consider A4 implementation",
+      "description": "A4 roommate selection missing peer confirmation endpoint for mutual choice workflow"
+    }
+  ],
+  "fixes_audit_gaps": {
+    "A2_chooseOwnRoommate_field": "FIXED - Added to entity, DTOs, and UI",
+    "A2_deadline_configuration": "FIXED - Settings table and admin endpoints created", 
+    "A2_medical_note_removal": "FIXED - Removed from Android UI",
+    "A2_error_standardization": "LEVERAGED - Used existing GlobalExceptionHandler"
+  }
+}

@@ -3,11 +3,15 @@ package com.proiect.camin_backend.service;
 import com.proiect.camin_backend.dto.*;
 import com.proiect.camin_backend.model.Role;
 import com.proiect.camin_backend.model.User;
+import com.proiect.camin_backend.model.PreferenceProfile;
+import com.proiect.camin_backend.model.Gender;
 import com.proiect.camin_backend.repository.UserRepository;
+import com.proiect.camin_backend.repository.PreferenceProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
@@ -17,9 +21,15 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.ArrayList;
 
 import java.security.SecureRandom;
 import java.time.format.DateTimeFormatter;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +38,7 @@ public class AdminUserService {
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final RefreshTokenService refreshTokenService;
+    private final PreferenceProfileRepository preferenceRepo;
     private static final DateTimeFormatter F = DateTimeFormatter.ISO_INSTANT;
 
     public Page<UserListItemDto> list(String search, int page, int size) {
@@ -71,6 +82,7 @@ public class AdminUserService {
         users.save(u);
     }
 
+    @Transactional
     public UserListItemDto createUser(UserUpdateRequest request) {
         User user = new User();
         user.setFullName(request.getFullName());
@@ -81,10 +93,19 @@ public class AdminUserService {
         user.setYear(request.getYear());
         user.setFundingType(request.getFundingType());
         user.setRole(Role.STUDENT);
-        user.setPasswordHash(encoder.encode("password123")); // Default password
+        user.setPasswordHash(encoder.encode("Start123!")); // Default password
         user.setMustChangePassword(true);
         
+        // Set required non-null fields with defaults
+        user.setGender(Gender.M); // Default gender
+        user.setExemption("none"); // Default exemption
+        user.setExemptionPct(0); // Default exemption percentage
+        
         User savedUser = users.save(user);
+        
+        // Auto-insert default preferences (all values = 5, weights = 5)
+        createDefaultPreferences(savedUser.getId());
+        
         return map(savedUser);
     }
 
@@ -118,10 +139,38 @@ public class AdminUserService {
         return map(savedUser);
     }
 
+    @Transactional
     public void deleteUser(Long id) {
         User user = users.findById(id).orElseThrow(() -> 
             new RuntimeException("User not found with id: " + id));
+        
+        // Delete preferences first (cascade logic)
+        if (preferenceRepo.existsByStudentId(id)) {
+            preferenceRepo.deleteByStudentId(id);
+        }
+        
         users.delete(user);
+    }
+
+    private void createDefaultPreferences(Long studentId) {
+        PreferenceProfile profile = PreferenceProfile.builder()
+                .studentId(studentId)
+                .cleanliness(5)
+                .quietHours(5)
+                .smoker(false)
+                .acUsage(5)
+                .sociability(5)
+                .bedtime(5)
+                .wCleanliness(5)
+                .wQuietHours(5)
+                .wSmoker(5)
+                .wAcUsage(5)
+                .wSociability(5)
+                .wBedtime(5)
+                .updatedAt(LocalDateTime.now())
+                .build();
+        
+        preferenceRepo.save(profile);
     }
 
     private UserListItemDto map(User u) {
@@ -208,5 +257,118 @@ public class AdminUserService {
 
     private static String safe(String s) { return s == null ? "" : s; }
     private static String nullToEmpty(String s) { return s == null ? "" : s; }
+
+    @Transactional
+    public Map<String, Object> fixUserGenders(boolean dryRun, int limit) {
+        // Lists of common Romanian first names for gender detection
+        Set<String> femaleNames = Set.of(
+            "alexandra", "ana", "andreea", "maria", "elena", "ioana", "carmen", "beatrice", 
+            "cristina", "diana", "daniela", "mihaela", "monica", "laura", "raluca", "oana",
+            "claudia", "simona", "adriana", "alina", "georgiana", "roxana", "nicoleta",
+            "gabriela", "iulia", "catalina", "florina", "ramona", "silvia", "teodora",
+            "camelia", "felicia", "liliana", "mariana", "valeria", "violeta", "loredana",
+            "corina", "delia", "irina", "madalina", "petra", "sonia", "stefania", "bianca"
+        );
+        
+        Set<String> maleNames = Set.of(
+            "alexandru", "ion", "mihai", "dan", "bogdan", "adrian", "catalin", "cristian",
+            "andrei", "george", "florin", "stefan", "marius", "daniel", "gabriel", "nicolae",
+            "radu", "sergiu", "vasile", "traian", "calin", "octavian", "razvan", "vlad",
+            "cosmin", "dragos", "eduard", "emil", "eugen", "felix", "horia", "ilie",
+            "laurentiu", "lucian", "marcel", "ovidiu", "petru", "romeo", "sorin", "tudor"
+        );
+
+        List<User> usersToFix = users.findAll().stream()
+            .filter(u -> u.getRole() == Role.STUDENT) // Only students
+            .limit(limit)
+            .toList();
+
+        List<Map<String, Object>> changes = new ArrayList<>();
+        int maleFixed = 0, femaleFixed = 0, uncertain = 0;
+
+        for (User user : usersToFix) {
+            String fullName = user.getFullName();
+            if (fullName == null || fullName.trim().isEmpty()) continue;
+
+            String[] nameParts = fullName.trim().split("\\s+");
+            if (nameParts.length == 0) continue;
+
+            // Take the first name (prenumele)
+            String firstName = nameParts[0].toLowerCase().trim();
+            
+            Gender currentGender = user.getGender();
+            Gender detectedGender = null;
+            String reason = "";
+
+            if (femaleNames.contains(firstName)) {
+                detectedGender = Gender.F;
+                reason = "Female first name: " + firstName;
+            } else if (maleNames.contains(firstName)) {
+                detectedGender = Gender.M;
+                reason = "Male first name: " + firstName;
+            } else {
+                // Fallback: Romanian name endings heuristics
+                if (firstName.endsWith("a") && !firstName.equals("ioana")) { // Ioana is already in femaleNames
+                    detectedGender = Gender.F;
+                    reason = "Female name ending: -a";
+                } else if (firstName.endsWith("ele") || firstName.endsWith("ela")) {
+                    detectedGender = Gender.F;
+                    reason = "Female name ending: -ele/-ela";
+                } else {
+                    // Keep as uncertain
+                    uncertain++;
+                    
+                    Map<String, Object> change = new HashMap<>();
+                    change.put("userId", user.getId());
+                    change.put("fullName", user.getFullName());
+                    change.put("email", user.getEmail());
+                    change.put("currentGender", currentGender);
+                    change.put("detectedGender", "UNCERTAIN");
+                    change.put("firstName", firstName);
+                    change.put("reason", "Name not in database");
+                    changes.add(change);
+                    continue;
+                }
+            }
+
+            // Only fix if detection disagrees with current value
+            if (detectedGender != null && detectedGender != currentGender) {
+                Map<String, Object> change = new HashMap<>();
+                change.put("userId", user.getId());
+                change.put("fullName", user.getFullName());
+                change.put("email", user.getEmail());
+                change.put("currentGender", currentGender);
+                change.put("detectedGender", detectedGender);
+                change.put("firstName", firstName);
+                change.put("reason", reason);
+                changes.add(change);
+
+                if (detectedGender == Gender.F) femaleFixed++;
+                else if (detectedGender == Gender.M) maleFixed++;
+
+                if (!dryRun) {
+                    user.setGender(detectedGender);
+                    users.save(user);
+                }
+            }
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("dryRun", dryRun);
+        result.put("totalProcessed", usersToFix.size());
+        result.put("changesCount", changes.size());
+        result.put("maleFixed", maleFixed);
+        result.put("femaleFixed", femaleFixed);
+        result.put("uncertain", uncertain);
+        result.put("changes", changes);
+        
+        if (dryRun) {
+            result.put("message", "DRY RUN: No changes applied. Use dryRun=false to apply fixes.");
+        } else {
+            result.put("message", "Gender fixes applied successfully!");
+        }
+
+        return result;
+    }
 
 }

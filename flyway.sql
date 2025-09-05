@@ -1,0 +1,2 @@
+SELECT MIN(id), MAX(id), COUNT(*) FROM users;
+SHOW TABLE STATUS LIKE 'users'   -- vezi AUTO_INCREMENT

@@ -35,6 +35,9 @@ public class Room {
     @Column(name = "number", nullable = false, length = 50)
     private String number;
 
+    @Column(name = "name", length = 100)
+    private String name;
+
     @Column(name = "floor")
     private Integer floor;
 

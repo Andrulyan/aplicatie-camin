@@ -12,4 +12,6 @@ public interface PreferenceProfileRepository extends JpaRepository<PreferencePro
     Optional<PreferenceProfile> findByStudentId(Long studentId);
     
     boolean existsByStudentId(Long studentId);
+    
+    void deleteByStudentId(Long studentId);
 }

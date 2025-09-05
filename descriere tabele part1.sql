@@ -1,0 +1,10 @@
+DESCRIBE users;
+DESCRIBE dorms;
+DESCRIBE rooms;
+DESCRIBE preference_profiles;
+DESCRIBE housing_requests;
+DESCRIBE contracts;
+DESCRIBE payments;
+DESCRIBE room_assignments;
+DESCRIBE pricing_policy;
+DESCRIBE refresh_tokens;

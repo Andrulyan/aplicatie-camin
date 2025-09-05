@@ -35,6 +35,10 @@ public interface DormRepository extends JpaRepository<Dorm, Long> {
     
     @Query("SELECT COALESCE(SUM(r.bedsOccupied), 0) FROM Room r WHERE r.dorm.id = :dormId AND r.active = true")
     Long sumActiveBedsOccupied(@Param("dormId") Long dormId);
+    
+    // Check for active room assignments in the dorm
+    @Query("SELECT COUNT(ra) FROM RoomAssignment ra JOIN ra.room r WHERE r.dorm.id = :dormId AND (ra.toDate IS NULL OR ra.toDate > CURRENT_DATE)")
+    Long countActiveAssignments(@Param("dormId") Long dormId);
 }
 
 

@@ -1,0 +1,1 @@
+SELECT * FROM camin_db.rooms;

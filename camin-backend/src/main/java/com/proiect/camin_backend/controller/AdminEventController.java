@@ -2,6 +2,7 @@ package com.proiect.camin_backend.controller;
 
 import com.proiect.camin_backend.dto.*;
 import com.proiect.camin_backend.service.EventService;
+import com.proiect.camin_backend.service.EventSuggestionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/admin/events")
@@ -30,6 +32,7 @@ import java.net.URI;
 public class AdminEventController {
     
     private final EventService eventService;
+    private final EventSuggestionService eventSuggestionService;
 
     @GetMapping
     @Operation(summary = "Get all events (admin view)")
@@ -80,6 +83,53 @@ public class AdminEventController {
     public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
         eventService.deleteEvent(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // EVENT SUGGESTIONS MANAGEMENT
+
+    @GetMapping("/suggestions")
+    @Operation(summary = "Get all event suggestions")
+    public ResponseEntity<Page<EventSuggestionDto>> getAllSuggestions(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String status) {
+        
+        Pageable pageable = PageRequest.of(page, size);
+        
+        if (status != null && !status.trim().isEmpty()) {
+            return ResponseEntity.ok(eventSuggestionService.getSuggestionsByStatus(status, pageable));
+        } else {
+            return ResponseEntity.ok(eventSuggestionService.getAllSuggestions(pageable));
+        }
+    }
+
+    @GetMapping("/suggestions/{id}")
+    @Operation(summary = "Get event suggestion by ID")
+    public ResponseEntity<EventSuggestionDto> getSuggestionById(@PathVariable Long id) {
+        return ResponseEntity.ok(eventSuggestionService.getSuggestionById(id));
+    }
+
+    @PostMapping("/suggestions/{id}/process")
+    @Operation(summary = "Approve or reject an event suggestion")
+    public ResponseEntity<EventSuggestionDto> processSuggestion(
+            @PathVariable Long id,
+            @RequestBody @Valid EventApprovalRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        
+        Long adminId = getCurrentUserId(userDetails);
+        EventSuggestionDto processedSuggestion = eventSuggestionService.processSuggestion(id, adminId, request);
+        
+        return ResponseEntity.ok(processedSuggestion);
+    }
+
+    @GetMapping("/suggestions/stats")
+    @Operation(summary = "Get event suggestions statistics")
+    public ResponseEntity<Map<String, Object>> getSuggestionsStats() {
+        Long pendingCount = eventSuggestionService.getPendingSuggestionsCount();
+        Map<String, Object> stats = Map.of(
+            "pendingCount", pendingCount
+        );
+        return ResponseEntity.ok(stats);
     }
 
     // Helper method to get current user ID

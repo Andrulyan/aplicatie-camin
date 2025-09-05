@@ -7,7 +7,9 @@ import com.proiect.camin_backend.model.Dorm;
 import com.proiect.camin_backend.model.DormCode;
 import com.proiect.camin_backend.model.Room;
 import com.proiect.camin_backend.model.RoomType;
+import com.proiect.camin_backend.model.GenderPolicy;
 import com.proiect.camin_backend.repository.RoomRepository;
+import com.proiect.camin_backend.repository.DormRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -15,8 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
 public class RoomService {
     
     private final RoomRepository roomRepository;
+    private final DormRepository dormRepository;
     private final DormService dormService;
     
     // READ operations
@@ -378,5 +380,104 @@ public class RoomService {
         Room room = roomRepository.findByDorm_DormCodeAndNumber(dormCodeEnum, number)
                 .orElseThrow(() -> new ResourceNotFoundException("Room not found with dorm code: " + dormCode + " and number: " + number));
         changeOccupancy(room.getId(), -count);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> generateRoomsAudit() {
+        Map<String, Object> audit = new HashMap<>();
+        
+        // Get all rooms and dorms for analysis
+        List<Room> allRooms = roomRepository.findAll();
+        List<Dorm> allDorms = dormRepository.findAll();
+        
+        // Total rooms count
+        audit.put("totalRooms", allRooms.size());
+        
+        // Distribution by dorm
+        Map<String, Object> dormDistribution = new HashMap<>();
+        for (Dorm dorm : allDorms) {
+            long roomCount = allRooms.stream().filter(r -> r.getDorm().getId().equals(dorm.getId())).count();
+            dormDistribution.put(dorm.getDormCode().name(), roomCount);
+        }
+        audit.put("dormDistribution", dormDistribution);
+        
+        // Capacity distribution (2 vs 4)
+        Map<String, Object> capacityDistribution = new HashMap<>();
+        long capacity2Rooms = allRooms.stream().filter(r -> r.getCapacity() == 2).count();
+        long capacity4Rooms = allRooms.stream().filter(r -> r.getCapacity() == 4).count();
+        long otherCapacityRooms = allRooms.stream().filter(r -> r.getCapacity() != 2 && r.getCapacity() != 4).count();
+        capacityDistribution.put("capacity2", capacity2Rooms);
+        capacityDistribution.put("capacity4", capacity4Rooms);
+        capacityDistribution.put("other", otherCapacityRooms);
+        audit.put("capacityDistribution", capacityDistribution);
+        
+        // Rooms without names (name is null or blank) - using number field since no name field exists
+        long unnamedRooms = allRooms.stream()
+                .filter(r -> r.getNumber() == null || r.getNumber().trim().isEmpty())
+                .count();
+        audit.put("unnamedRooms", unnamedRooms);
+        
+        // Invalid gender policy count (not M/F)
+        long invalidGenderPolicy = allRooms.stream()
+                .filter(r -> r.getGenderPolicy() == null || 
+                           (r.getGenderPolicy() != GenderPolicy.MALE && r.getGenderPolicy() != GenderPolicy.FEMALE))
+                .count();
+        audit.put("invalidGenderPolicy", invalidGenderPolicy);
+        
+        // Occupancy inconsistencies
+        Map<String, Object> occupancyIssues = new HashMap<>();
+        
+        // Rooms marked occupied but no actual room assignments
+        List<Room> occupiedWithoutAssignments = allRooms.stream()
+                .filter(r -> r.getBedsOccupied() > 0)
+                .filter(r -> {
+                    // Check if room has active assignments - simplified check for now
+                    return false; // TODO: implement proper room assignment check
+                })
+                .toList();
+        occupancyIssues.put("occupiedWithoutAssignments", occupiedWithoutAssignments.size());
+        
+        // Rooms with assignments but marked as vacant
+        List<Room> assignedButVacant = allRooms.stream()
+                .filter(r -> r.getBedsOccupied() == 0)
+                .filter(r -> {
+                    // Check if room has active assignments - simplified check for now
+                    return false; // TODO: implement proper room assignment check
+                })
+                .toList();
+        occupancyIssues.put("assignedButVacant", assignedButVacant.size());
+        
+        audit.put("occupancyInconsistencies", occupancyIssues);
+        
+        // Index suggestions
+        List<String> indexSuggestions = new ArrayList<>();
+        indexSuggestions.add("idx(dorm_id, capacity) - for room filtering by dorm and size");
+        indexSuggestions.add("idx(gender_policy) - for gender-based room searches");  
+        indexSuggestions.add("idx(beds_occupied, capacity) - for availability queries");
+        audit.put("recommendedIndexes", indexSuggestions);
+        
+        // Auto-naming preview (first 10 rooms without names) - using number since no name field
+        List<Map<String, Object>> autoNamingPreview = allRooms.stream()
+                .filter(r -> r.getNumber() == null || r.getNumber().trim().isEmpty())
+                .limit(10)
+                .map(r -> {
+                    Map<String, Object> preview = new HashMap<>();
+                    preview.put("roomId", r.getId());
+                    preview.put("currentNumber", r.getNumber());
+                    preview.put("suggestedName", generateRoomName(r));
+                    return preview;
+                })
+                .toList();
+        audit.put("autoNamingPreview", autoNamingPreview);
+        
+        return audit;
+    }
+    
+    private String generateRoomName(Room room) {
+        // Generate room name using pattern: {DormCode}-{Floor}-{Number}
+        String dormCode = room.getDorm().getDormCode().name();
+        Integer floor = room.getFloor() != null ? room.getFloor() : 0;
+        String number = room.getNumber();
+        return dormCode + "-" + floor + "-" + number;
     }
 }

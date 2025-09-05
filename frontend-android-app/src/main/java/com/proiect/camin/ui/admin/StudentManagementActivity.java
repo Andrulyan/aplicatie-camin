@@ -13,6 +13,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
@@ -59,6 +60,12 @@ public class StudentManagementActivity extends AppCompatActivity {
     }
     
     private void setupToolbar() {
+        // Find and set toolbar
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        if (toolbar != null) {
+            setSupportActionBar(toolbar);
+        }
+        
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle("Gestionare Studenti");
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -188,7 +195,9 @@ public class StudentManagementActivity extends AppCompatActivity {
                         showLoading(false);
                         students.add(result);
                         adapter.notifyItemInserted(students.size() - 1);
-                        Toast.makeText(StudentManagementActivity.this, "Student adaugat cu succes", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(StudentManagementActivity.this, 
+                            "Cont creat cu succes! Parola inițială: Start123! (trebuie schimbată la prima autentificare)", 
+                            Toast.LENGTH_LONG).show();
                     });
                 }
                 
@@ -290,11 +299,14 @@ public class StudentManagementActivity extends AppCompatActivity {
     }
     
     @Override
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
+    }
+    
+    @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
-            return true;
-        } else if (item.getItemId() == R.id.action_search) {
+        if (item.getItemId() == R.id.action_search) {
             // TODO: Implement search functionality
             Toast.makeText(this, "Cautare va fi implementata", Toast.LENGTH_SHORT).show();
             return true;

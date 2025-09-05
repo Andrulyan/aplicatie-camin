@@ -3,6 +3,7 @@ package com.proiect.camin_backend.dto;
 import com.proiect.camin_backend.model.DormCode;
 import com.proiect.camin_backend.model.GenderPolicy;
 import com.proiect.camin_backend.model.RoomType;
+import com.proiect.camin_backend.model.BathroomType;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -31,6 +32,7 @@ public class RoomAssignmentDetailsDto {
     private Integer bedsOccupied;
     private Boolean hasBathroom;
     private Boolean hasKitchen;
+    private BathroomType bathroomType;
     private BigDecimal monthlyRent;
     private GenderPolicy genderPolicy;
     
@@ -52,8 +54,11 @@ public class RoomAssignmentDetailsDto {
     @AllArgsConstructor
     public static class RoommateDto {
         private Long studentId;
-        private String studentName;
+        private String studentName; // fullName
         private String studentEmail;
+        private String faculty;
+        private String studyLevel;  // L/M/D 
+        private Integer year;       // year of study
         private LocalDate assignedFrom;
         private boolean isCurrentUser;
     }

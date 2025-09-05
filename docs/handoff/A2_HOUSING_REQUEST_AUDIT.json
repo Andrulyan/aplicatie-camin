@@ -1,0 +1,199 @@
+{
+  "audit_id": "A2_HOUSING_REQUEST_AUDIT",
+  "type": "FEATURE_MISSING_FIELDS_AUDIT",
+  "timestamp": "2025-01-10T15:45:00Z",
+  "summary": "Audited chooseOwnRoommate field existence, POST error investigation, and deadline configuration. Multiple missing features identified.",
+  "audit_findings": {
+    "chooseOwnRoommate_field": {
+      "status": "❌ NOT_FOUND",
+      "searched_locations": [
+        "camin-backend/src/main/java/com/proiect/camin_backend/model/HousingRequest.java",
+        "camin-backend/src/main/java/com/proiect/camin_backend/dto/HousingRequestDto.java",
+        "camin-backend/src/main/java/com/proiect/camin_backend/dto/HousingRequestCreateDto.java",
+        "frontend-android-app/src/main/java/com/proiect/camin/model/dto/HousingRequestDto.java",
+        "frontend-android-app/src/main/java/com/proiect/camin/model/dto/HousingRequestCreateDto.java"
+      ],
+      "existing_fields": [
+        "dormPref1", "dormPref2", "dormPref3", "roomSizePref", "medicalNote", 
+        "status", "snapshotPreferencesJson", "backlogs", "continuity", "medicalPriority"
+      ],
+      "missing_field_details": {
+        "field_name": "chooseOwnRoommate",
+        "expected_type": "Boolean",
+        "purpose": "Allow students to specify if they want to choose their own roommate",
+        "database_column_needed": "choose_own_roommate BOOLEAN DEFAULT FALSE"
+      }
+    },
+    "post_error_investigation": {
+      "error_message": "Nu s-a putut trimite cererea",
+      "exact_location": {
+        "file": "frontend-android-app/src/main/java/com/proiect/camin/ui/housingrequest/HousingRequestActivity.java",
+        "line": 195,
+        "context": "showError(\"Nu s-a putut trimite cererea de cazare\");"
+      },
+      "trigger_conditions": {
+        "when": "response.isSuccessful() returns false",
+        "api_endpoint": "POST /api/v1/students/{id}/housing-requests",
+        "controller": "StudentController.createHousingRequest()",
+        "service": "HousingRequestService.createForStudent()"
+      },
+      "possible_failure_reasons": [
+        {
+          "reason": "Student already has active housing request",
+          "exception": "RuntimeException: Student already has an active housing request",
+          "service_line": "HousingRequestService.java:59",
+          "status_codes_checked": ["SUBMITTED", "PROPOSED", "ASSIGNED"]
+        },
+        {
+          "reason": "Student not found",
+          "exception": "RuntimeException: Student not found",
+          "service_line": "HousingRequestService.java:49"
+        },
+        {
+          "reason": "Validation errors",
+          "bean_validation": "HousingRequestCreateDto validation failures",
+          "fields_validated": ["dormPref1", "dormPref2", "dormPref3", "roomSizePref", "medicalNote"]
+        },
+        {
+          "reason": "JSON serialization error",
+          "context": "Preferences snapshot serialization",
+          "service_line": "HousingRequestService.java:67",
+          "logged_as": "warn level - continues execution"
+        }
+      ],
+      "payload_structure": {
+        "expected_dto": "HousingRequestCreateDto",
+        "required_fields": ["dormPref1", "roomSizePref"],
+        "optional_fields": ["dormPref2", "dormPref3", "medicalNote"],
+        "validation_constraints": {
+          "dormPref1": "max 10 chars",
+          "dormPref2": "max 10 chars", 
+          "dormPref3": "max 10 chars",
+          "roomSizePref": "min 1, max 4",
+          "medicalNote": "max 255 chars"
+        }
+      },
+      "missing_logging": "No detailed error logging in Android app - only generic message shown to user"
+    },
+    "editing_deadline_configuration": {
+      "status": "❌ NOT_FOUND",
+      "searched_locations": [
+        "camin-backend/src/main/resources/application.properties",
+        "camin-backend/src/main/java/com/proiect/camin_backend/config/",
+        "camin-backend/src/main/java/com/proiect/camin_backend/service/HousingRequestService.java",
+        "Database migrations V13-V34"
+      ],
+      "existing_time_based_configs": [
+        {
+          "config": "JWT access token TTL",
+          "value": "app.jwt.access-ttl-ms=7200000 (2 hours)",
+          "file": "application.properties:29"
+        },
+        {
+          "config": "JWT refresh token TTL", 
+          "value": "app.jwt.refresh-ttl-ms=604800000 (7 days)",
+          "file": "application.properties:30"
+        },
+        {
+          "config": "Cache TTL for admin dashboard",
+          "value": "expireAfterWrite(45, TimeUnit.SECONDS)",
+          "file": "CacheConfig.java:32"
+        },
+        {
+          "config": "Rate limiting for tickets",
+          "value": "MAX_TICKETS_PER_HOUR = 5",
+          "file": "TicketService.java:40"
+        },
+        {
+          "config": "Login rate limiting",
+          "value": "MAX_LOGIN_ATTEMPTS_PER_IP = 25, RATE_LIMIT_WINDOW_MINUTES = 1",
+          "file": "LoginRateLimitService.java:18-19"
+        },
+        {
+          "config": "Payment due day",
+          "value": "camin.payment.due-day:15 (15th of each month)",
+          "file": "PaymentService.java:29"
+        }
+      ],
+      "missing_deadline_config": {
+        "needed_config": "Housing request editing deadline",
+        "suggested_property": "camin.housing-request.edit-deadline-hours",
+        "suggested_default": "48 (48 hours after submission)",
+        "implementation_needed": "Time-based validation in HousingRequestService.updateForStudent()"
+      }
+    }
+  },
+  "repairs_needed": [
+    {
+      "priority": "HIGH",
+      "type": "DATABASE_SCHEMA_UPDATE",
+      "description": "Add chooseOwnRoommate field to housing_requests table",
+      "files_to_modify": [
+        "Create new migration: V35__add_choose_own_roommate_field.sql"
+      ],
+      "migration_sql": "ALTER TABLE housing_requests ADD COLUMN choose_own_roommate BOOLEAN DEFAULT FALSE AFTER medical_note;",
+      "entity_updates": [
+        "camin-backend/src/main/java/com/proiect/camin_backend/model/HousingRequest.java - add field",
+        "camin-backend/src/main/java/com/proiect/camin_backend/dto/HousingRequestDto.java - add field",
+        "camin-backend/src/main/java/com/proiect/camin_backend/dto/HousingRequestCreateDto.java - add field",
+        "frontend-android-app/src/main/java/com/proiect/camin/model/dto/*.java - add field"
+      ]
+    },
+    {
+      "priority": "MEDIUM",
+      "type": "ERROR_LOGGING_IMPROVEMENT", 
+      "description": "Add detailed error logging for housing request POST failures",
+      "files_to_modify": [
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/housingrequest/HousingRequestActivity.java"
+      ],
+      "improvements": [
+        "Log response.code() and response.errorBody() details",
+        "Parse backend error response for specific error messages",
+        "Show specific error messages instead of generic 'Nu s-a putut trimite cererea'"
+      ]
+    },
+    {
+      "priority": "MEDIUM",
+      "type": "CONFIGURATION_ADDITION",
+      "description": "Add editing deadline configuration for housing requests", 
+      "files_to_modify": [
+        "camin-backend/src/main/resources/application.properties",
+        "camin-backend/src/main/java/com/proiect/camin_backend/service/HousingRequestService.java"
+      ],
+      "config_additions": [
+        "# Housing Request Configuration",
+        "camin.housing-request.edit-deadline-hours=48",
+        "camin.housing-request.max-modifications=3"
+      ],
+      "service_validation": "Check time difference between created_at and current time in updateForStudent() method"
+    },
+    {
+      "priority": "LOW",
+      "type": "UI_ENHANCEMENT",
+      "description": "Add chooseOwnRoommate checkbox to Android housing request form",
+      "files_to_modify": [
+        "frontend-android-app/src/main/res/layout/activity_housing_request.xml",
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/housingrequest/HousingRequestActivity.java"
+      ]
+    }
+  ],
+  "testing_reproduction_steps": {
+    "chooseOwnRoommate_missing": [
+      "1. Check HousingRequest entity - field not found",
+      "2. Check all DTOs - field not present anywhere", 
+      "3. Check Android forms - no checkbox for this option"
+    ],
+    "post_error_reproduction": [
+      "1. Student tries to create second housing request",
+      "2. Backend returns 400/500 error", 
+      "3. Android shows generic 'Nu s-a putut trimite cererea'",
+      "4. No detailed error info available to user"
+    ],
+    "deadline_missing": [
+      "1. Student submits housing request",
+      "2. Student can modify request anytime (no time limit)",
+      "3. No configuration exists to restrict editing after deadline"
+    ]
+  },
+  "context_for_future_chats": "This audit identified missing chooseOwnRoommate field, poor error handling in housing request submission, and absence of editing deadline configuration. All require backend and frontend modifications."
+}

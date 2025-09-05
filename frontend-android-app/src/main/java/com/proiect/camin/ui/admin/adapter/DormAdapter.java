@@ -66,7 +66,28 @@ public class DormAdapter extends RecyclerView.Adapter<DormAdapter.DormViewHolder
         
         public void bind(Dorm dorm) {
             tvDormName.setText(dorm.getName());
-            tvDormId.setText("ID: " + dorm.getId());
+            
+            // Enhanced display with address and location info (full version)
+            StringBuilder details = new StringBuilder();
+            details.append("ID: ").append(dorm.getId());
+            
+            if (dorm.getAddress() != null) {
+                details.append("\n📍 ").append(dorm.getAddress());
+            }
+            
+            if (dorm.getLatitude() != null && dorm.getLongitude() != null) {
+                details.append("\n🌍 ").append(String.format("%.4f, %.4f", dorm.getLatitude(), dorm.getLongitude()));
+            }
+            
+            if (dorm.getRoomsCount() != null) {
+                details.append("\n🏠 ").append(dorm.getRoomsCount()).append(" camere");
+            }
+            
+            if (dorm.getPlanLink() != null) {
+                details.append("\n🗺️ Plan disponibil");
+            }
+            
+            tvDormId.setText(details.toString());
             
             // Set click listeners
             itemView.setOnClickListener(v -> {

@@ -1,0 +1,224 @@
+{
+  "audit_id": "A3_ROOMMATE_RECOMMENDATION_AUDIT", 
+  "type": "ALGORITHM_FILTERING_AUDIT",
+  "timestamp": "2025-01-10T16:15:00Z",
+  "summary": "Audited RecommendationService.recommendRoommates() for gender filtering, dorm preference intersection, and scoring formula. Found partial implementation with significant gaps in dorm intersection logic.",
+  "audit_findings": {
+    "gender_filtering": {
+      "status": "⚠️ PARTIAL - Type Mismatch Issue",
+      "implementation_location": {
+        "file": "camin-backend/src/main/java/com/proiect/camin_backend/repository/UserRepository.java",
+        "lines": "47-53",
+        "query": "AND (:gender IS NULL OR u.gender = :gender)"
+      },
+      "issue_details": {
+        "problem": "String to Enum comparison mismatch",
+        "parameter_type": "String gender (from controller)", 
+        "database_type": "Gender enum in User entity",
+        "current_comparison": "u.gender = :gender (String compared to Enum)",
+        "potential_failure": "Query may fail or return unexpected results if string doesn't match enum exactly"
+      },
+      "controller_signature": {
+        "file": "AiRecommendationController.java:54",
+        "parameter": "@RequestParam(required = false) String gender"
+      },
+      "fix_needed": "Convert String to Gender enum or change query to use string representation"
+    },
+    "dorm_intersection_logic": {
+      "status": "❌ MAJOR GAP - Only Single Dorm Filtering",
+      "current_implementation": {
+        "query_logic": "EXISTS (SELECT hr FROM HousingRequest hr WHERE hr.student = u AND (hr.dormPref1 = :dormId OR hr.dormPref2 = :dormId OR hr.dormPref3 = :dormId))",
+        "description": "Finds candidates who want the PROVIDED dormId in any of their 3 preferences"
+      },
+      "missing_logic": {
+        "expected_behavior": "Find candidates who share at least one dorm preference with the requesting student",
+        "current_gap": "Method doesn't fetch student's own housing request to get their dorm preferences",
+        "intersection_missing": "No logic to compare student's (dormPref1, dormPref2, dormPref3) with candidates' (dormPref1, dormPref2, dormPref3)"
+      },
+      "current_caller_responsibility": {
+        "controller": "AiRecommendationController.java:55",
+        "parameter": "@RequestParam(required = false) Long dormId", 
+        "limitation": "Caller must provide ONE dormId, but doesn't know student's multiple preferences"
+      },
+      "proper_intersection_needed": {
+        "step1": "Get student's HousingRequest to extract dormPref1, dormPref2, dormPref3",
+        "step2": "Find candidates where ANY of student's prefs intersects with ANY of candidate's prefs",
+        "step3": "Enhanced scoring based on preference priority (dormPref1 > dormPref2 > dormPref3)"
+      }
+    },
+    "scoring_formula_analysis": {
+      "status": "✅ WELL IMPLEMENTED",
+      "algorithm": "Weighted L2 (Euclidean) Distance converted to 0-1 compatibility score",
+      "location": {
+        "method": "calculateRoommateCompatibility()",
+        "file": "RecommendationService.java:322-367"
+      },
+      "formula_breakdown": {
+        "step1_weighted_distance": {
+          "description": "For each preference dimension (cleanliness, quietHours, acUsage, sociability, bedtime)",
+          "calculation": "weightedDistance += avgWeight * (diff^2)",
+          "weight_calculation": "avgWeight = (studentWeight + candidateWeight) / 2.0",
+          "difference_calculation": "diff = abs(studentValue - candidateValue)"
+        },
+        "step2_smoker_penalty": {
+          "description": "Special boolean preference with high penalty",
+          "condition": "if (!student.smoker.equals(candidate.smoker))",
+          "penalty": "weightedDistance += avgSmokerWeight * 25.0",
+          "reasoning": "Smoking mismatch is considered major incompatibility"
+        },
+        "step3_normalization": {
+          "description": "Convert distance to 0-1 compatibility score",
+          "formula": "normalizedDistance = sqrt(weightedDistance / totalWeight)",
+          "compatibility_score": "max(0.0, 1.0 - normalizedDistance / 10.0)",
+          "range_explanation": "10.0 is max theoretical difference (preferences range 1-10)"
+        }
+      },
+      "ui_explanation_formula": {
+        "compatibility_percentage": "compatibility * 100 + '%'",
+        "score_interpretation": {
+          "0.9_to_1.0": "Excellent match (90-100%)",
+          "0.7_to_0.9": "Good match (70-89%)", 
+          "0.5_to_0.7": "Moderate match (50-69%)",
+          "0.3_to_0.5": "Poor match (30-49%)",
+          "0.0_to_0.3": "Very poor match (0-29%)"
+        },
+        "detailed_breakdown_available": {
+          "individual_differences": "cleanlinessWeightedImpact, quietHoursWeightedImpact, etc.",
+          "weight_transparency": "Shows both students' weights for each preference",
+          "smoker_penalty": "Highlighted if smoker mismatch exists"
+        }
+      }
+    }
+  },
+  "fixes_required": [
+    {
+      "priority": "HIGH",
+      "type": "GENDER_FILTER_TYPE_CONVERSION", 
+      "description": "Fix String to Gender enum comparison in database query",
+      "files_to_modify": [
+        "camin-backend/src/main/java/com/proiect/camin_backend/repository/UserRepository.java"
+      ],
+      "options": [
+        {
+          "approach": "Convert parameter to enum",
+          "change": "Change query parameter to Gender enum instead of String",
+          "query_fix": "AND (:gender IS NULL OR u.gender = :gender) // works correctly with enum"
+        },
+        {
+          "approach": "Use string representation", 
+          "change": "Use CAST or string comparison in query",
+          "query_fix": "AND (:gender IS NULL OR CAST(u.gender AS string) = :gender)"
+        }
+      ]
+    },
+    {
+      "priority": "HIGH", 
+      "type": "DORM_INTERSECTION_IMPLEMENTATION",
+      "description": "Implement proper dorm preference intersection logic", 
+      "files_to_modify": [
+        "camin-backend/src/main/java/com/proiect/camin_backend/service/RecommendationService.java",
+        "camin-backend/src/main/java/com/proiect/camin_backend/repository/UserRepository.java"
+      ],
+      "implementation_plan": {
+        "step1": "Modify recommendRoommates() to fetch student's HousingRequest",
+        "step2": "Extract student's dormPref1, dormPref2, dormPref3", 
+        "step3": "Create enhanced query for intersection matching",
+        "step4": "Add scoring boost for higher preference matches"
+      },
+      "enhanced_query_needed": "SELECT u FROM User u WHERE u.id != :excludeStudentId AND u.role = 'STUDENT' AND u.gender = :studentGender AND EXISTS (SELECT hr1 FROM HousingRequest hr1 WHERE hr1.student = u AND EXISTS (SELECT hr2 FROM HousingRequest hr2 WHERE hr2.student.id = :studentId AND (hr1.dormPref1 IN (hr2.dormPref1, hr2.dormPref2, hr2.dormPref3) OR hr1.dormPref2 IN (hr2.dormPref1, hr2.dormPref2, hr2.dormPref3) OR hr1.dormPref3 IN (hr2.dormPref1, hr2.dormPref2, hr2.dormPref3))))"
+    },
+    {
+      "priority": "MEDIUM",
+      "type": "ENHANCED_SCORING_WITH_DORM_PRIORITY",
+      "description": "Add dorm preference priority bonus to compatibility scoring",
+      "logic": {
+        "dormPref1_match": "+0.1 compatibility bonus",
+        "dormPref2_match": "+0.05 compatibility bonus", 
+        "dormPref3_match": "+0.02 compatibility bonus",
+        "multiple_matches": "Cumulative bonuses"
+      }
+    },
+    {
+      "priority": "LOW",
+      "type": "CONTROLLER_INTERFACE_IMPROVEMENT",
+      "description": "Remove dormId parameter from controller since it will be auto-detected",
+      "files_to_modify": [
+        "camin-backend/src/main/java/com/proiect/camin_backend/controller/AiRecommendationController.java"
+      ],
+      "change": "Remove @RequestParam(required = false) Long dormId since method will fetch student's preferences automatically"
+    }
+  ],
+  "injection_points": {
+    "gender_filter_fix": {
+      "location": "UserRepository.findPotentialRoommates() query",
+      "current_line": "AND (:gender IS NULL OR u.gender = :gender)",
+      "fix_options": [
+        "Change parameter type to Gender enum in method signature",
+        "Use string comparison: CAST(u.gender AS string) = :gender"
+      ]
+    },
+    "dorm_intersection_injection": {
+      "location": "RecommendationService.recommendRoommates() method", 
+      "injection_point": "After line 118 (before calling findPotentialRoommates)",
+      "steps": [
+        "// Get student's housing request",
+        "HousingRequest studentRequest = housingRequestRepository.findByStudentId(studentId).orElse(null);",
+        "if (studentRequest == null) return Collections.emptyList();",
+        "",
+        "// Extract student's dorm preferences", 
+        "List<String> studentDormPrefs = Arrays.asList(",
+        "    studentRequest.getDormPref1(),", 
+        "    studentRequest.getDormPref2(),",
+        "    studentRequest.getDormPref3()",
+        ").stream().filter(Objects::nonNull).collect(Collectors.toList());",
+        "",
+        "// Use enhanced query with intersection logic"
+      ]
+    }
+  },
+  "ui_scoring_explanation": {
+    "compatibility_display": {
+      "main_score": "Show percentage: Math.round(compatibility * 100) + '%'",
+      "color_coding": {
+        "90_100": "Green - Excellent match",
+        "70_89": "Light green - Good match", 
+        "50_69": "Yellow - Moderate match",
+        "30_49": "Orange - Poor match",
+        "0_29": "Red - Very poor match"
+      }
+    },
+    "detailed_breakdown": {
+      "preference_impacts": [
+        "Cleanliness impact: cleanlinessWeightedImpact (lower is better)",
+        "Quiet hours impact: quietHoursWeightedImpact (lower is better)",
+        "Sociability impact: sociabilityWeightedImpact (lower is better)", 
+        "Bedtime impact: bedtimeWeightedImpact (lower is better)",
+        "AC usage impact: acUsageWeightedImpact (lower is better)",
+        "Smoker match: smokerMatch (true = good, false = -penalty)"
+      ],
+      "weight_transparency": "Show both students' importance weights for each preference",
+      "interpretation_help": "Lower impact values mean better compatibility in that area"
+    }
+  },
+  "testing_scenarios": {
+    "gender_filter_test": [
+      "1. Call with gender='M' - should return only male candidates",
+      "2. Call with gender='F' - should return only female candidates", 
+      "3. Call with gender=null - should return candidates of both genders",
+      "4. Call with invalid gender string - should handle gracefully"
+    ],
+    "dorm_intersection_test": [
+      "1. Student wants dorms [A,B,C], candidate wants [B,D,E] → should match (intersection: B)",
+      "2. Student wants [A,B,C], candidate wants [D,E,F] → should NOT match",
+      "3. Student wants [A,B,null], candidate wants [A,null,null] → should match (intersection: A)",
+      "4. Multiple candidates with different intersection patterns → should rank by compatibility"
+    ],
+    "scoring_formula_test": [
+      "1. Identical preferences → should score near 1.0",
+      "2. Opposite preferences → should score near 0.0", 
+      "3. Smoker vs non-smoker → should have significant penalty",
+      "4. Mixed compatibility → should score between 0.3-0.7"
+    ]
+  },
+  "context_for_future_chats": "RecommendationService.recommendRoommates() has working preference compatibility scoring but needs fixes for gender enum conversion and complete redesign for proper dorm preference intersection logic. Current implementation only supports single-dorm filtering instead of student-candidate preference intersection."
+}

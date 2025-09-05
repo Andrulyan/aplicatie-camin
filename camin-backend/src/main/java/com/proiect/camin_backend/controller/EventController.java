@@ -2,6 +2,7 @@ package com.proiect.camin_backend.controller;
 
 import com.proiect.camin_backend.dto.*;
 import com.proiect.camin_backend.service.EventService;
+import com.proiect.camin_backend.service.EventSuggestionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,6 +31,7 @@ import java.time.LocalDateTime;
 public class EventController {
     
     private final EventService eventService;
+    private final EventSuggestionService eventSuggestionService;
 
     @GetMapping
     @Operation(summary = "Get events with optional filters")
@@ -93,6 +95,33 @@ public class EventController {
         Long userId = getCurrentUserId(userDetails);
         
         return ResponseEntity.ok(eventService.getUserSignups(userId, pageable));
+    }
+
+    // EVENT SUGGESTIONS ENDPOINTS
+
+    @PostMapping("/suggestions")
+    @Operation(summary = "Suggest a new event")
+    public ResponseEntity<EventSuggestionDto> suggestEvent(
+            @RequestBody @Valid EventSuggestionRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        
+        Long userId = getCurrentUserId(userDetails);
+        EventSuggestionDto suggestion = eventSuggestionService.createSuggestion(userId, request);
+        
+        return ResponseEntity.ok(suggestion);
+    }
+
+    @GetMapping("/suggestions/my")
+    @Operation(summary = "Get my event suggestions")
+    public ResponseEntity<Page<EventSuggestionDto>> getMySuggestions(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        
+        Pageable pageable = PageRequest.of(page, size);
+        Long userId = getCurrentUserId(userDetails);
+        
+        return ResponseEntity.ok(eventSuggestionService.getUserSuggestions(userId, pageable));
     }
 
     // Helper method to get current user ID

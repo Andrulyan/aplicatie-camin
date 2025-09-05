@@ -46,16 +46,23 @@ public class AiRecommendationController {
     }
 
     @Operation(summary = "Recomandări colegi de cameră pentru student", 
-               description = "Returnează studenți compatibili ca potențiali colegi de cameră pe baza profilului de preferințe")
+               description = "Returnează studenți compatibili ca potențiali colegi de cameră cu intersecție dorm preferences și filtru strict same-gender (max 5 rezultate). groupSize=2 pentru perechi, groupSize=3 pentru triouri (cameră de 4)")
     @GetMapping("/roommates")
     @PreAuthorize("hasAnyRole('ADMIN','STUDENT')")
     public ResponseEntity<List<RecommendationDto>> recommendRoommates(
             @RequestParam Long studentId,
             @RequestParam(required = false) String gender,
             @RequestParam(required = false) Long dormId,
-            @RequestParam(defaultValue = "10") int limit) {
+            @RequestParam(defaultValue = "5") int limit,
+            @RequestParam(defaultValue = "2") int groupSize) {
         
-        List<RecommendationDto> recommendations = recommendationService.recommendRoommates(studentId, gender, dormId, limit);
-        return ResponseEntity.ok(recommendations);
+        // Note: gender and dormId are auto-detected from student's housing request - parameters deprecated
+        if (groupSize == 3) {
+            List<RecommendationDto> recommendations = recommendationService.recommendRoommateTrios(studentId, limit);
+            return ResponseEntity.ok(recommendations);
+        } else {
+            List<RecommendationDto> recommendations = recommendationService.recommendRoommates(studentId, gender, dormId, limit);
+            return ResponseEntity.ok(recommendations);
+        }
     }
 }

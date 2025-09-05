@@ -12,6 +12,8 @@ import com.proiect.camin.model.dto.ForumPostDto;
 import com.proiect.camin.model.dto.ForumThreadDto;
 import com.proiect.camin.model.dto.PageResponse;
 import com.proiect.camin.model.dto.RecommendationDto;
+import com.proiect.camin.model.dto.RoommateChoiceRequest;
+import com.proiect.camin.model.dto.RoommateGroupChoiceRequest;
 import com.proiect.camin.model.dto.TicketAttachmentDto;
 import com.proiect.camin.model.dto.TicketCommentDto;
 import com.proiect.camin.model.dto.TicketDto;
@@ -68,7 +70,15 @@ public interface FeedApi {
     Call<List<RecommendationDto>> getThreadRecommendations(@Query("studentId") Long studentId, @Query("limit") int limit);
 
     @GET("/api/v1/ai/recommendations/roommates")
-    Call<List<RecommendationDto>> getRoommateRecommendations(@Query("studentId") Long studentId, @Query("limit") int limit);
+    Call<List<RecommendationDto>> getRoommateRecommendations(@Query("studentId") Long studentId, @Query("limit") int limit, @Query("groupSize") int groupSize);
+    
+    // Roommate Choice Confirmation
+    @POST("/api/v1/students/{studentId}/roommate-choice")
+    Call<Map<String, Object>> confirmRoommateChoice(@Path("studentId") Long studentId, @Body RoommateChoiceRequest request);
+    
+    // Roommate Group Choice Confirmation (4 students)
+    @POST("/api/v1/students/{studentId}/roommate-choice-group")
+    Call<Map<String, Object>> confirmRoommateGroupChoice(@Path("studentId") Long studentId, @Body RoommateGroupChoiceRequest request);
 
     // Tickets
     @POST("/api/v1/tickets")

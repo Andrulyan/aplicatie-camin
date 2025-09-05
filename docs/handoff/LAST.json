@@ -1,8 +1,28 @@
 {
-  "last_audit": "A15",
+  "last_audit": "A20_TRIO_RECOMMENDATIONS_ROOMS_AUDIT",
+  "timestamp": "2025-01-28T02:45:00Z",
   "next": {
-    "type": "APPLY",
-    "id": "P15"
+    "type": "APPLY_DUAL_OBJECTIVES",
+    "options": [
+      {
+        "id": "P20_TRIO_RECOMMENDATIONS_IMPLEMENTATION", 
+        "description": "Backend groupSize=3 endpoint + RecommendationService.recommendRoommateTrios() + Android toggle UI"
+      },
+      {
+        "id": "P21_ROOMS_AUDIT_IMPLEMENTATION",
+        "description": "Admin rooms audit endpoint + room name fallback logic + UI integration"
+      },
+      {
+        "id": "P20_P21_PARALLEL",
+        "description": "Both objectives in parallel - minimal dependencies between them"
+      }
+    ]
   },
-  "summary": "QA: Excellent docs/testing, minimal unit coverage"
+  "summary": "A20 audit complete - Found MISSING trio recommendations (backend+Android) and PARTIAL rooms audit functionality. Ready for implementation in P20/P21.",
+  "critical_gaps": [
+    "No groupSize=3 parameter in roommate recommendations endpoint",
+    "No Android toggle for 'Cameră de 2' vs 'Cameră de 4'", 
+    "No admin rooms audit endpoint for systematic data analysis",
+    "Room names are NULL, missing gender_policy defaults"
+  ]
 }

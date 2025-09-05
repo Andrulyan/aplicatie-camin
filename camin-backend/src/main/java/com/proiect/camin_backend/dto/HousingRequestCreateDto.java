@@ -21,4 +21,6 @@ public class HousingRequestCreateDto {
     
     @Size(max = 255, message = "Medical note must be at most 255 characters")
     private String medicalNote;
+    
+    private Boolean chooseOwnRoommate = false;
 }

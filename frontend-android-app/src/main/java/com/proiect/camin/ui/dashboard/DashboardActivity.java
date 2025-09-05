@@ -1,6 +1,7 @@
 package com.proiect.camin.ui.dashboard;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -41,6 +42,9 @@ public class DashboardActivity extends AppCompatActivity {
         displayUserInfo();
         setupRoleBasedMenu();
         checkConnectivityStatus();
+        
+        // Handle deep links if this activity was launched from one
+        handleDeepLinks();
     }
     
     private void setupViews() {
@@ -199,6 +203,93 @@ public class DashboardActivity extends AppCompatActivity {
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
+    }
+    
+    private void handleDeepLinks() {
+        Intent intent = getIntent();
+        Uri data = intent.getData();
+        
+        if (data != null && "camin".equals(data.getScheme()) && "app".equals(data.getHost())) {
+            Log.d(TAG, "Deep link received: " + data.toString());
+            
+            String path = data.getPath();
+            if (path != null) {
+                navigateToDeepLink(path);
+            }
+        }
+    }
+    
+    private void navigateToDeepLink(String path) {
+        try {
+            String[] segments = path.split("/");
+            if (segments.length < 2) return;
+            
+            String module = segments[1]; // First part after /
+            
+            switch (module.toLowerCase()) {
+                case "profile":
+                    startProfileActivity();
+                    break;
+                case "preferences":
+                    startPreferencesActivity();
+                    break;
+                case "housing":
+                    startHousingRequestActivity();
+                    break;
+                case "room":
+                    startMyRoomActivity();
+                    break;
+                case "contracts":
+                    startContractsActivity();
+                    break;
+                case "payments":
+                    startPaymentsActivity();
+                    break;
+                case "feed":
+                case "events":
+                    startFeedActivity();
+                    break;
+                case "directory":
+                    startDirectoryActivity();
+                    break;
+                case "admin":
+                    if ("ADMIN".equals(tokenStore.getUserRole())) {
+                        handleAdminDeepLink(segments);
+                    } else {
+                        Toast.makeText(this, "Nu aveți permisiuni de admin", Toast.LENGTH_SHORT).show();
+                    }
+                    break;
+                default:
+                    Log.w(TAG, "Unknown deep link module: " + module);
+                    break;
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error processing deep link: " + path, e);
+        }
+    }
+    
+    private void handleAdminDeepLink(String[] segments) {
+        if (segments.length < 3) {
+            startAdminDashboard();
+            return;
+        }
+        
+        String adminModule = segments[2];
+        switch (adminModule.toLowerCase()) {
+            case "students":
+                startStudentManagement();
+                break;
+            case "rooms":
+                startRoomManagement();
+                break;
+            case "dorms":
+                startDormManagement();
+                break;
+            case "dashboard":
+            default:
+                startAdminDashboard();
+                break;
+        }
     }
     
     @Override

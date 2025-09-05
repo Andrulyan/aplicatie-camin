@@ -1,0 +1,1 @@
+DELETE FROM users WHERE email = 'iulian.din2@stud.acs.upb.ro';

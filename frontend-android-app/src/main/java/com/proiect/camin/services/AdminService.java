@@ -7,6 +7,14 @@ import com.proiect.camin.model.Room;
 import com.proiect.camin.model.Dorm;
 import com.proiect.camin.model.dto.PageResponse;
 import com.proiect.camin.model.dto.AdminDashboardDto;
+import com.proiect.camin.model.dto.ImportSummaryDto;
+import com.proiect.camin.model.dto.RoomSearchResultDto;
+import com.proiect.camin.model.dto.RoomOccupantDto;
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
+import java.io.IOException;
+import java.io.InputStream;
 import com.proiect.camin.network.RetrofitProvider;
 import com.proiect.camin.network.AdminApi;
 import com.proiect.camin.services.ConnectivityService;
@@ -15,6 +23,10 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 import java.util.List;
+import java.util.Map;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import java.lang.reflect.Type;
 
 public class AdminService {
     private static final String TAG = "AdminService";
@@ -87,7 +99,8 @@ public class AdminService {
                 if (response.isSuccessful() && response.body() != null) {
                     callback.onSuccess(response.body());
                 } else {
-                    callback.onError("Failed to create student: " + response.code());
+                    String errorMessage = parseErrorResponse(response, "Failed to create student");
+                    callback.onError(errorMessage);
                 }
             }
             
@@ -143,7 +156,8 @@ public class AdminService {
                         callback.onSuccess(responseStudent);
                     } else {
                         Log.e(TAG, "Update student failed with code: " + response.code());
-                        callback.onError("Failed to update student: " + response.code());
+                        String errorMessage = parseErrorResponse(response, "Failed to update student");
+                        callback.onError(errorMessage);
                     }
                 }
             
@@ -502,8 +516,20 @@ public class AdminService {
             public void onResponse(Call<Void> call, Response<Void> response) {
                 if (response.isSuccessful()) {
                     callback.onSuccess(null);
+                } else if (response.code() == 409) {
+                    // Handle conflict - dorm has active assignments
+                    try {
+                        String errorBody = response.errorBody() != null ? response.errorBody().string() : "";
+                        if (errorBody.contains("ocupanti")) {
+                            callback.onError("Caminul are ocupanți; eliberați camerele înainte de ștergere.");
+                        } else {
+                            callback.onError("Nu se poate șterge caminul: există date dependente.");
+                        }
+                    } catch (Exception e) {
+                        callback.onError("Nu se poate șterge caminul: există ocupanți activi.");
+                    }
                 } else {
-                    callback.onError("Failed to delete dorm: " + response.code());
+                    callback.onError(parseErrorResponse(response, "Eroare la ștergerea caminului"));
                 }
             }
             
@@ -571,6 +597,368 @@ public class AdminService {
         });
     }
     
+    // CSV Import
+    public void importCsv(String importType, InputStream inputStream, AdminCallback<ImportSummaryDto> callback) {
+        // Check connectivity first
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        // Check if backend is available
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        try {
+            // Convert InputStream to byte array (Android API compatible)
+            byte[] fileBytes = readInputStreamToBytes(inputStream);
+            RequestBody fileBody = RequestBody.create(MediaType.parse("text/csv"), fileBytes);
+            MultipartBody.Part filePart = MultipartBody.Part.createFormData("file", "import.csv", fileBody);
+            
+            Call<ImportSummaryDto> call;
+            switch (importType) {
+                case "users":
+                    call = adminApi.importUsers(filePart);
+                    break;
+                case "rooms":
+                    call = adminApi.importRooms(filePart);
+                    break;
+                case "preferences":
+                    call = adminApi.importPreferences(filePart);
+                    break;
+                case "requests":
+                    call = adminApi.importRequests(filePart);
+                    break;
+                case "pricing":
+                    call = adminApi.importPricing(filePart);
+                    break;
+                default:
+                    callback.onError("Tip de import necunoscut: " + importType);
+                    return;
+            }
+            
+            call.enqueue(new Callback<ImportSummaryDto>() {
+                @Override
+                public void onResponse(Call<ImportSummaryDto> call, Response<ImportSummaryDto> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        callback.onSuccess(response.body());
+                    } else {
+                        callback.onError("Import failed: " + response.code() + " " + response.message());
+                    }
+                }
+                
+                @Override
+                public void onFailure(Call<ImportSummaryDto> call, Throwable t) {
+                    Log.e(TAG, "Error importing CSV", t);
+                    
+                    // Check if it's a connectivity issue
+                    if (!connectivityService.isConnected()) {
+                        callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                    } else if (!connectivityService.isBackendAvailable()) {
+                        callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                    } else {
+                        callback.onError("Eroare de rețea: " + t.getMessage());
+                    }
+                }
+            });
+            
+        } catch (IOException e) {
+            Log.e(TAG, "Error reading input stream", e);
+            callback.onError("Eroare la citirea fisierului: " + e.getMessage());
+        }
+    }
+    
+    // Helper method for Android API compatibility
+    private byte[] readInputStreamToBytes(InputStream inputStream) throws IOException {
+        byte[] buffer = new byte[8192];
+        int bytesRead;
+        java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream();
+        while ((bytesRead = inputStream.read(buffer)) != -1) {
+            output.write(buffer, 0, bytesRead);
+        }
+        return output.toByteArray();
+    }
+    
+    private String parseErrorResponse(Response<?> response, String defaultMessage) {
+        try {
+            if (response.errorBody() != null) {
+                String errorJson = response.errorBody().string();
+                Log.d(TAG, "Error response JSON: " + errorJson);
+                
+                // Try to parse Spring Boot validation errors
+                Gson gson = new Gson();
+                Type type = new TypeToken<Map<String, Object>>(){}.getType();
+                Map<String, Object> errorMap = gson.fromJson(errorJson, type);
+                
+                if (errorMap.containsKey("message")) {
+                    String message = (String) errorMap.get("message");
+                    if (message != null && !message.isEmpty()) {
+                        return message;
+                    }
+                }
+                
+                // Check for validation errors (Spring Boot format)
+                if (errorMap.containsKey("errors")) {
+                    Object errors = errorMap.get("errors");
+                    if (errors instanceof List) {
+                        List<?> errorList = (List<?>) errors;
+                        if (!errorList.isEmpty() && errorList.get(0) instanceof Map) {
+                            Map<?, ?> firstError = (Map<?, ?>) errorList.get(0);
+                            if (firstError.containsKey("defaultMessage")) {
+                                return (String) firstError.get("defaultMessage");
+                            }
+                        }
+                    }
+                }
+                
+                // Check for field errors (alternative format)
+                if (errorMap.containsKey("fieldErrors")) {
+                    Object fieldErrors = errorMap.get("fieldErrors");
+                    if (fieldErrors instanceof List) {
+                        List<?> errorList = (List<?>) fieldErrors;
+                        if (!errorList.isEmpty() && errorList.get(0) instanceof Map) {
+                            Map<?, ?> firstError = (Map<?, ?>) errorList.get(0);
+                            if (firstError.containsKey("defaultMessage")) {
+                                return (String) firstError.get("defaultMessage");
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error parsing error response", e);
+        }
+        
+        return defaultMessage + " (Code: " + response.code() + ")";
+    }
+    
+    // Room Search Methods
+    public void searchRoomsByStudent(String nameOrEmail, AdminCallback<List<RoomSearchResultDto>> callback) {
+        // Check connectivity first
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        // Check if backend is available
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.searchRoomsByStudent(nameOrEmail).enqueue(new Callback<List<RoomSearchResultDto>>() {
+            @Override
+            public void onResponse(Call<List<RoomSearchResultDto>> call, Response<List<RoomSearchResultDto>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Failed to search rooms by student: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<List<RoomSearchResultDto>> call, Throwable t) {
+                Log.e(TAG, "Error searching rooms by student", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+    
+    public void searchRoomsByRoom(String roomIdOrName, AdminCallback<List<RoomSearchResultDto>> callback) {
+        // Check connectivity first
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        // Check if backend is available
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.searchRoomsByRoom(roomIdOrName).enqueue(new Callback<List<RoomSearchResultDto>>() {
+            @Override
+            public void onResponse(Call<List<RoomSearchResultDto>> call, Response<List<RoomSearchResultDto>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Failed to search rooms by room: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<List<RoomSearchResultDto>> call, Throwable t) {
+                Log.e(TAG, "Error searching rooms by room", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+    
+    // Room Filter Methods
+    public void getOccupiedRooms(AdminCallback<List<Room>> callback) {
+        // Check connectivity first
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        // Check if backend is available
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getOccupiedRooms().enqueue(new Callback<List<Room>>() {
+            @Override
+            public void onResponse(Call<List<Room>> call, Response<List<Room>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Failed to get occupied rooms: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<List<Room>> call, Throwable t) {
+                Log.e(TAG, "Error getting occupied rooms", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+    
+    public void getPartialRooms(AdminCallback<List<Room>> callback) {
+        // Check connectivity first
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        // Check if backend is available
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getPartialRooms().enqueue(new Callback<List<Room>>() {
+            @Override
+            public void onResponse(Call<List<Room>> call, Response<List<Room>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Failed to get partial rooms: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<List<Room>> call, Throwable t) {
+                Log.e(TAG, "Error getting partial rooms", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+    
+    public void getVacantRooms(AdminCallback<List<Room>> callback) {
+        // Check connectivity first
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        // Check if backend is available
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getVacantRooms().enqueue(new Callback<List<Room>>() {
+            @Override
+            public void onResponse(Call<List<Room>> call, Response<List<Room>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Failed to get vacant rooms: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<List<Room>> call, Throwable t) {
+                Log.e(TAG, "Error getting vacant rooms", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+    
+    // Room Occupants Method
+    public void getRoomOccupants(Long roomId, AdminCallback<List<RoomOccupantDto>> callback) {
+        // Check connectivity first
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        // Check if backend is available
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getRoomOccupants(roomId).enqueue(new Callback<List<RoomOccupantDto>>() {
+            @Override
+            public void onResponse(Call<List<RoomOccupantDto>> call, Response<List<RoomOccupantDto>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Failed to get room occupants: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<List<RoomOccupantDto>> call, Throwable t) {
+                Log.e(TAG, "Error getting room occupants", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+
     public interface AdminCallback<T> {
         void onSuccess(T result);
         void onError(String error);

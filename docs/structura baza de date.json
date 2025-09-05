@@ -1,0 +1,4985 @@
+{
+  "databaseName": "camin_db",
+  "exportTimestamp": "2025-09-04T18:29:24.6013069",
+  "tables": [
+    {
+      "tableName": "announcements",
+      "tableComment": "",
+      "rowCount": 3,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "title",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "body",
+          "dataType": "text",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 65535,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "published_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "expires_at",
+          "dataType": "datetime",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "audience",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 20,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "assignment_batches",
+      "tableComment": "",
+      "rowCount": 1,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "dorm_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "gender",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 1,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "algorithm",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": "BASELINE",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 50,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "status",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": "PENDING",
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 10,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "total_requests",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "total_proposals",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "committed_proposals",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "processing_logs",
+          "dataType": "text",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 65535,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "MUL",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(6)",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "processed_at",
+          "dataType": "datetime",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "committed_at",
+          "dataType": "datetime",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "contracts",
+      "tableComment": "",
+      "rowCount": 5,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "student_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "room_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "start_date",
+          "dataType": "date",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "end_date",
+          "dataType": "date",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "base_price",
+          "dataType": "decimal",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 2
+        },
+        {
+          "columnName": "reduction",
+          "dataType": "decimal",
+          "isNullable": true,
+          "columnDefault": "0.00",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 2
+        },
+        {
+          "columnName": "total_due",
+          "dataType": "decimal",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 2
+        },
+        {
+          "columnName": "status",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": "ACTIVE",
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 6,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "timestamp",
+          "isNullable": true,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "timestamp",
+          "isNullable": true,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "decisions",
+      "tableComment": "",
+      "rowCount": 0,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "proposal_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "UNI",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "decision",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 8,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "reason",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 500,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "decided_by",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 100,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "MUL",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "dorms",
+      "tableComment": "",
+      "rowCount": 5,
+      "columns": [
+        {
+          "columnName": "active",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "1",
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "beds_occupied",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "has_shared_kitchen",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "total_beds",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "total_rooms",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "name",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "UNI",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 150,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "address",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "dorm_code",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "UNI",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 3,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "event_signups",
+      "tableComment": "",
+      "rowCount": 13,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "event_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "student_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "status",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 20,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "events",
+      "tableComment": "",
+      "rowCount": 5,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "title",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "description",
+          "dataType": "text",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 65535,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "start_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "end_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "location",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "capacity",
+          "dataType": "int",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "tags",
+          "dataType": "text",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 65535,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_by",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "flyway_schema_history",
+      "tableComment": "",
+      "rowCount": 41,
+      "columns": [
+        {
+          "columnName": "installed_rank",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "version",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 50,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "description",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 200,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "type",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 20,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "script",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 1000,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "checksum",
+          "dataType": "int",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "installed_by",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 100,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "installed_on",
+          "dataType": "timestamp",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "execution_time",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "success",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        }
+      ]
+    },
+    {
+      "tableName": "forum_categories",
+      "tableComment": "",
+      "rowCount": 3,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "name",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "UNI",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 100,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "description",
+          "dataType": "text",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 65535,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "is_locked",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "forum_posts",
+      "tableComment": "",
+      "rowCount": 12,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "thread_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "author_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "content",
+          "dataType": "text",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 65535,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "datetime",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "forum_threads",
+      "tableComment": "",
+      "rowCount": 6,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "category_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "author_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "title",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(6)",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "is_locked",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "is_pinned",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "tags",
+          "dataType": "text",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 65535,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "housing_requests",
+      "tableComment": "",
+      "rowCount": 1733,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "student_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "dorm_pref1",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 10,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "dorm_pref2",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 10,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "dorm_pref3",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 10,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "room_size_pref",
+          "dataType": "int",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "medical_note",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "status",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": "DRAFT",
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 9,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "snapshot_preferences_json",
+          "dataType": "json",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "timestamp",
+          "isNullable": true,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "timestamp",
+          "isNullable": true,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "backlogs",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "continuity",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "medical_priority",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        }
+      ]
+    },
+    {
+      "tableName": "issues",
+      "tableComment": "",
+      "rowCount": 0,
+      "columns": [
+        {
+          "columnName": "assigned_to",
+          "dataType": "bigint",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "reporter_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "resolved_at",
+          "dataType": "datetime",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "room_id",
+          "dataType": "bigint",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "datetime",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "category",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "description",
+          "dataType": "text",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 65535,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "estimated_resolution_time",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "priority",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "resolution_notes",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "status",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "title",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "payments",
+      "tableComment": "",
+      "rowCount": 0,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "contract_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "month",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "amount",
+          "dataType": "decimal",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 2
+        },
+        {
+          "columnName": "due_date",
+          "dataType": "date",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "status",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": "PENDING",
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 7,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "paid_at",
+          "dataType": "timestamp",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "method",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 32,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "timestamp",
+          "isNullable": true,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "timestamp",
+          "isNullable": true,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "posts",
+      "tableComment": "",
+      "rowCount": 0,
+      "columns": [
+        {
+          "columnName": "comments_count",
+          "dataType": "int",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "is_announcement",
+          "dataType": "bit",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 1,
+          "numericScale": null
+        },
+        {
+          "columnName": "is_pinned",
+          "dataType": "bit",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 1,
+          "numericScale": null
+        },
+        {
+          "columnName": "likes_count",
+          "dataType": "int",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "author_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "datetime",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "category",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "content",
+          "dataType": "text",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 65535,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "tags",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "title",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "preference_profiles",
+      "tableComment": "",
+      "rowCount": 2501,
+      "columns": [
+        {
+          "columnName": "student_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "cleanliness",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "quiet_hours",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "smoker",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "ac_usage",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "sociability",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "bedtime",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "w_cleanliness",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "w_quiet_hours",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "w_smoker",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "w_ac_usage",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "w_sociability",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "w_bedtime",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "timestamp",
+          "isNullable": true,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "pricing_policy",
+      "tableComment": "",
+      "rowCount": 2,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "funding_type",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 6,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "base_price",
+          "dataType": "decimal",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 2
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "timestamp",
+          "isNullable": true,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "timestamp",
+          "isNullable": true,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "proposals",
+      "tableComment": "",
+      "rowCount": 0,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "batch_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "housing_request_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "room_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "score",
+          "dataType": "decimal",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 6
+        },
+        {
+          "columnName": "status",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": "PENDING",
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 8,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "priority_reasons",
+          "dataType": "json",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "compatibility_details",
+          "dataType": "json",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(6)",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "decided_at",
+          "dataType": "datetime",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "refresh_tokens",
+      "tableComment": "",
+      "rowCount": 40,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "token",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "UNI",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "userEmail",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "expiresAt",
+          "dataType": "timestamp",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "revoked",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "createdAt",
+          "dataType": "timestamp",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "reservations",
+      "tableComment": "",
+      "rowCount": 0,
+      "columns": [
+        {
+          "columnName": "end_date",
+          "dataType": "date",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "monthly_rent",
+          "dataType": "double",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 22,
+          "numericScale": null
+        },
+        {
+          "columnName": "start_date",
+          "dataType": "date",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "approved_at",
+          "dataType": "datetime",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "approved_by",
+          "dataType": "bigint",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "room_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "user_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "notes",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "status",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "room_assignments",
+      "tableComment": "",
+      "rowCount": 0,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "student_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "room_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "from_date",
+          "dataType": "date",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "to_date",
+          "dataType": "date",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "version",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "timestamp",
+          "isNullable": true,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "timestamp",
+          "isNullable": true,
+          "columnDefault": "CURRENT_TIMESTAMP",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "rooms",
+      "tableComment": "",
+      "rowCount": 756,
+      "columns": [
+        {
+          "columnName": "active",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "1",
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "beds_occupied",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "capacity",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "floor",
+          "dataType": "int",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "has_bathroom",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "has_kitchen",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "monthly_rent",
+          "dataType": "decimal",
+          "isNullable": false,
+          "columnDefault": "0.00",
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 2
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "dorm_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "number",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 50,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "gender_policy",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 6,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "type",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 20,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "ticket_attachments",
+      "tableComment": "",
+      "rowCount": 0,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "ticket_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "filename",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "content_type",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 100,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "size",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "storage_key",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 500,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "uploaded_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "MUL",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "ticket_comments",
+      "tableComment": "",
+      "rowCount": 4,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "ticket_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "author_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "message",
+          "dataType": "text",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 65535,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "MUL",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "tickets",
+      "tableComment": "",
+      "rowCount": 8,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "student_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "category",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 50,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "title",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "description",
+          "dataType": "text",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 65535,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "status",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": "OPEN",
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 20,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "priority",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": "MEDIUM",
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 20,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "MUL",
+          "extra": "DEFAULT_GENERATED",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": "CURRENT_TIMESTAMP(6)",
+          "columnKey": "",
+          "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(6)",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "closed_at",
+          "dataType": "datetime",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "dorm_id",
+          "dataType": "bigint",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "room_id",
+          "dataType": "bigint",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        }
+      ]
+    },
+    {
+      "tableName": "users",
+      "tableComment": "",
+      "rowCount": 2419,
+      "columns": [
+        {
+          "columnName": "must_change_password",
+          "dataType": "bit",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 1,
+          "numericScale": null
+        },
+        {
+          "columnName": "year_of_study",
+          "dataType": "int",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "PRI",
+          "extra": "auto_increment",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "email",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "UNI",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "faculty",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "field",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "full_name",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "funding_type",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "password_hash",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "study_level",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "role",
+          "dataType": "enum",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 7,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "gender",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": "M",
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 1,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "exemption",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "exemption_pct",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "fcm_token",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "MUL",
+          "extra": "",
+          "columnComment": "Firebase Cloud Messaging token for push notifications",
+          "characterMaximumLength": 500,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "v_dorms_agg",
+      "tableComment": "VIEW",
+      "rowCount": 0,
+      "columns": [
+        {
+          "columnName": "id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "dorm_code",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 3,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "name",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 150,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "address",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "has_shared_kitchen",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "active",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "1",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "total_rooms",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "total_beds",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "beds_occupied",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "available_beds",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "occupancy_percentage",
+          "dataType": "decimal",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 16,
+          "numericScale": 2
+        },
+        {
+          "columnName": "created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "updated_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    },
+    {
+      "tableName": "v_rooms",
+      "tableComment": "VIEW",
+      "rowCount": 0,
+      "columns": [
+        {
+          "columnName": "room_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "room_number",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 50,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "floor",
+          "dataType": "int",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "room_type",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 20,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "capacity",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "beds_occupied",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "room_active",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "1",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "has_bathroom",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "has_kitchen",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "monthly_rent",
+          "dataType": "decimal",
+          "isNullable": false,
+          "columnDefault": "0.00",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 2
+        },
+        {
+          "columnName": "gender_policy",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 6,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "room_created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "room_updated_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "dorm_id",
+          "dataType": "bigint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 19,
+          "numericScale": 0
+        },
+        {
+          "columnName": "dorm_code",
+          "dataType": "enum",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 3,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "dorm_name",
+          "dataType": "varchar",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 150,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "dorm_address",
+          "dataType": "varchar",
+          "isNullable": true,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": 255,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "has_shared_kitchen",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "dorm_active",
+          "dataType": "tinyint",
+          "isNullable": false,
+          "columnDefault": "1",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 3,
+          "numericScale": 0
+        },
+        {
+          "columnName": "total_rooms",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "total_beds",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "dorm_beds_occupied",
+          "dataType": "int",
+          "isNullable": false,
+          "columnDefault": "0",
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": 10,
+          "numericScale": 0
+        },
+        {
+          "columnName": "dorm_created_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        },
+        {
+          "columnName": "dorm_updated_at",
+          "dataType": "datetime",
+          "isNullable": false,
+          "columnDefault": null,
+          "columnKey": "",
+          "extra": "",
+          "columnComment": "",
+          "characterMaximumLength": null,
+          "numericPrecision": null,
+          "numericScale": null
+        }
+      ]
+    }
+  ],
+  "indexes": [
+    {
+      "tableName": "announcements",
+      "indexName": "idx_announcements_expires",
+      "columnName": "expires_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "announcements",
+      "indexName": "idx_announcements_published",
+      "columnName": "published_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "announcements",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "assignment_batches",
+      "indexName": "dorm_id",
+      "columnName": "dorm_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "assignment_batches",
+      "indexName": "idx_assignment_batches_created_at",
+      "columnName": "created_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "assignment_batches",
+      "indexName": "idx_assignment_batches_status",
+      "columnName": "status",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "assignment_batches",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "contracts",
+      "indexName": "idx_contracts_dates",
+      "columnName": "start_date",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "contracts",
+      "indexName": "idx_contracts_dates",
+      "columnName": "end_date",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "contracts",
+      "indexName": "idx_contracts_room",
+      "columnName": "room_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "contracts",
+      "indexName": "idx_contracts_status",
+      "columnName": "status",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "contracts",
+      "indexName": "idx_contracts_status_start",
+      "columnName": "status",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "contracts",
+      "indexName": "idx_contracts_status_start",
+      "columnName": "start_date",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "contracts",
+      "indexName": "idx_contracts_student",
+      "columnName": "student_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "contracts",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "decisions",
+      "indexName": "idx_decisions_created_at",
+      "columnName": "created_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "decisions",
+      "indexName": "idx_decisions_proposal_id",
+      "columnName": "proposal_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "decisions",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "decisions",
+      "indexName": "proposal_id",
+      "columnName": "proposal_id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "dorms",
+      "indexName": "idx_dorms_active",
+      "columnName": "active",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "dorms",
+      "indexName": "idx_dorms_updated_at",
+      "columnName": "updated_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "dorms",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "dorms",
+      "indexName": "UKdrti4k13i9vx06i2g7km9xpp5",
+      "columnName": "name",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "dorms",
+      "indexName": "UKn46k0jguwq8cwjyxak5cijhwf",
+      "columnName": "dorm_code",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "event_signups",
+      "indexName": "idx_event_signups_event_id",
+      "columnName": "event_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "event_signups",
+      "indexName": "idx_event_signups_student_id",
+      "columnName": "student_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "event_signups",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "event_signups",
+      "indexName": "uk_event_signups_event_student",
+      "columnName": "event_id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "event_signups",
+      "indexName": "uk_event_signups_event_student",
+      "columnName": "student_id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "events",
+      "indexName": "idx_events_created_by",
+      "columnName": "created_by",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "events",
+      "indexName": "idx_events_start_at",
+      "columnName": "start_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "events",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "flyway_schema_history",
+      "indexName": "flyway_schema_history_s_idx",
+      "columnName": "success",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "flyway_schema_history",
+      "indexName": "PRIMARY",
+      "columnName": "installed_rank",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "forum_categories",
+      "indexName": "name",
+      "columnName": "name",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "forum_categories",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "forum_posts",
+      "indexName": "author_id",
+      "columnName": "author_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "forum_posts",
+      "indexName": "idx_forum_posts_thread_created",
+      "columnName": "thread_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "forum_posts",
+      "indexName": "idx_forum_posts_thread_created",
+      "columnName": "created_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "forum_posts",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "forum_threads",
+      "indexName": "author_id",
+      "columnName": "author_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "forum_threads",
+      "indexName": "idx_forum_threads_category_updated",
+      "columnName": "category_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "forum_threads",
+      "indexName": "idx_forum_threads_category_updated",
+      "columnName": "updated_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "forum_threads",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "housing_requests",
+      "indexName": "idx_housing_requests_status",
+      "columnName": "status",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "housing_requests",
+      "indexName": "idx_housing_requests_status_dorm_pref1",
+      "columnName": "status",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "housing_requests",
+      "indexName": "idx_housing_requests_status_dorm_pref1",
+      "columnName": "dorm_pref1",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "housing_requests",
+      "indexName": "idx_housing_requests_student",
+      "columnName": "student_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "housing_requests",
+      "indexName": "idx_hr_priority",
+      "columnName": "status",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "housing_requests",
+      "indexName": "idx_hr_priority",
+      "columnName": "dorm_pref1",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "housing_requests",
+      "indexName": "idx_hr_priority",
+      "columnName": "medical_priority",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 3
+    },
+    {
+      "tableName": "housing_requests",
+      "indexName": "idx_hr_priority",
+      "columnName": "continuity",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 4
+    },
+    {
+      "tableName": "housing_requests",
+      "indexName": "idx_hr_priority",
+      "columnName": "backlogs",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 5
+    },
+    {
+      "tableName": "housing_requests",
+      "indexName": "idx_hr_priority",
+      "columnName": "created_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 6
+    },
+    {
+      "tableName": "housing_requests",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "issues",
+      "indexName": "FKct7pqlpt0ltqvy6a8mo36jhbp",
+      "columnName": "room_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "issues",
+      "indexName": "FKk6y4w2thufjijfu9ixo7njd9b",
+      "columnName": "reporter_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "issues",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "payments",
+      "indexName": "idx_payments_contract",
+      "columnName": "contract_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "payments",
+      "indexName": "idx_payments_due_date",
+      "columnName": "due_date",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "payments",
+      "indexName": "idx_payments_month",
+      "columnName": "month",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "payments",
+      "indexName": "idx_payments_status",
+      "columnName": "status",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "payments",
+      "indexName": "idx_payments_status_due",
+      "columnName": "status",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "payments",
+      "indexName": "idx_payments_status_due",
+      "columnName": "due_date",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "payments",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "posts",
+      "indexName": "FK6xvn0811tkyo3nfjk2xvqx6ns",
+      "columnName": "author_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "posts",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "preference_profiles",
+      "indexName": "idx_preference_profiles_student",
+      "columnName": "student_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "preference_profiles",
+      "indexName": "PRIMARY",
+      "columnName": "student_id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "pricing_policy",
+      "indexName": "idx_pricing_policy_funding_type",
+      "columnName": "funding_type",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "pricing_policy",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "proposals",
+      "indexName": "housing_request_id",
+      "columnName": "housing_request_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "proposals",
+      "indexName": "idx_proposals_batch_id",
+      "columnName": "batch_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "proposals",
+      "indexName": "idx_proposals_score",
+      "columnName": "score",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "proposals",
+      "indexName": "idx_proposals_status",
+      "columnName": "status",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "proposals",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "proposals",
+      "indexName": "room_id",
+      "columnName": "room_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "refresh_tokens",
+      "indexName": "idx_expires_at",
+      "columnName": "expiresAt",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "refresh_tokens",
+      "indexName": "idx_token_revoked",
+      "columnName": "token",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "refresh_tokens",
+      "indexName": "idx_token_revoked",
+      "columnName": "revoked",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "refresh_tokens",
+      "indexName": "idx_user_email",
+      "columnName": "userEmail",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "refresh_tokens",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "refresh_tokens",
+      "indexName": "token",
+      "columnName": "token",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "reservations",
+      "indexName": "FKb5g9io5h54iwl2inkno50ppln",
+      "columnName": "user_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "reservations",
+      "indexName": "FKljt6q1tp205b0h26eiegc5mx6",
+      "columnName": "room_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "reservations",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "room_assignments",
+      "indexName": "idx_room_assignments_dates",
+      "columnName": "from_date",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "room_assignments",
+      "indexName": "idx_room_assignments_dates",
+      "columnName": "to_date",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "room_assignments",
+      "indexName": "idx_room_assignments_room",
+      "columnName": "room_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "room_assignments",
+      "indexName": "idx_room_assignments_student",
+      "columnName": "student_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "room_assignments",
+      "indexName": "idx_room_assignments_student_from",
+      "columnName": "student_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "room_assignments",
+      "indexName": "idx_room_assignments_student_from",
+      "columnName": "from_date",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "room_assignments",
+      "indexName": "idx_room_assignments_version",
+      "columnName": "version",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "room_assignments",
+      "indexName": "idx_student_active_room",
+      "columnName": "student_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "room_assignments",
+      "indexName": "idx_student_active_room",
+      "columnName": "from_date",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "room_assignments",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "idx_rooms_active",
+      "columnName": "active",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "idx_rooms_dorm_gender",
+      "columnName": "dorm_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "idx_rooms_dorm_gender",
+      "columnName": "gender_policy",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "idx_rooms_dorm_id",
+      "columnName": "dorm_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "idx_rooms_floor",
+      "columnName": "floor",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "idx_rooms_gender_policy",
+      "columnName": "gender_policy",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "idx_rooms_monthly_rent",
+      "columnName": "monthly_rent",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "idx_rooms_type",
+      "columnName": "type",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "uk_rooms_dorm_number",
+      "columnName": "dorm_id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "uk_rooms_dorm_number",
+      "columnName": "number",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "uq_room_dorm_number",
+      "columnName": "dorm_id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "uq_room_dorm_number",
+      "columnName": "number",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "uq_room_per_dorm",
+      "columnName": "dorm_id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "rooms",
+      "indexName": "uq_room_per_dorm",
+      "columnName": "number",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "ticket_attachments",
+      "indexName": "idx_ticket_attachments_ticket_id",
+      "columnName": "ticket_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "ticket_attachments",
+      "indexName": "idx_ticket_attachments_uploaded_at",
+      "columnName": "uploaded_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "ticket_attachments",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "ticket_comments",
+      "indexName": "idx_ticket_comments_author_id",
+      "columnName": "author_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "ticket_comments",
+      "indexName": "idx_ticket_comments_created_at",
+      "columnName": "created_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "ticket_comments",
+      "indexName": "idx_ticket_comments_ticket_id",
+      "columnName": "ticket_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "ticket_comments",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "tickets",
+      "indexName": "idx_tickets_category",
+      "columnName": "category",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "tickets",
+      "indexName": "idx_tickets_created_at",
+      "columnName": "created_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "tickets",
+      "indexName": "idx_tickets_dorm_id",
+      "columnName": "dorm_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "tickets",
+      "indexName": "idx_tickets_priority",
+      "columnName": "priority",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "tickets",
+      "indexName": "idx_tickets_room_id",
+      "columnName": "room_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "tickets",
+      "indexName": "idx_tickets_status",
+      "columnName": "status",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "tickets",
+      "indexName": "idx_tickets_status_created_at",
+      "columnName": "status",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "tickets",
+      "indexName": "idx_tickets_status_created_at",
+      "columnName": "created_at",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 2
+    },
+    {
+      "tableName": "tickets",
+      "indexName": "idx_tickets_student_id",
+      "columnName": "student_id",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "tickets",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "users",
+      "indexName": "idx_users_fcm_token",
+      "columnName": "fcm_token",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "users",
+      "indexName": "idx_users_gender",
+      "columnName": "gender",
+      "nonUnique": true,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "users",
+      "indexName": "PRIMARY",
+      "columnName": "id",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "users",
+      "indexName": "UK6dotkott2kjsp8vw4d0m25fb7",
+      "columnName": "email",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    },
+    {
+      "tableName": "users",
+      "indexName": "uq_users_email",
+      "columnName": "email",
+      "nonUnique": false,
+      "indexType": "BTREE",
+      "seqInIndex": 1
+    }
+  ],
+  "foreignKeys": [
+    {
+      "tableName": "assignment_batches",
+      "columnName": "dorm_id",
+      "constraintName": "assignment_batches_ibfk_1",
+      "referencedTableName": "dorms",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "contracts",
+      "columnName": "student_id",
+      "constraintName": "contracts_ibfk_1",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "contracts",
+      "columnName": "room_id",
+      "constraintName": "contracts_ibfk_2",
+      "referencedTableName": "rooms",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "decisions",
+      "columnName": "proposal_id",
+      "constraintName": "decisions_ibfk_1",
+      "referencedTableName": "proposals",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "event_signups",
+      "columnName": "event_id",
+      "constraintName": "event_signups_ibfk_1",
+      "referencedTableName": "events",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "event_signups",
+      "columnName": "student_id",
+      "constraintName": "event_signups_ibfk_2",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "events",
+      "columnName": "created_by",
+      "constraintName": "events_ibfk_1",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "forum_posts",
+      "columnName": "thread_id",
+      "constraintName": "forum_posts_ibfk_1",
+      "referencedTableName": "forum_threads",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "forum_posts",
+      "columnName": "author_id",
+      "constraintName": "forum_posts_ibfk_2",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "forum_threads",
+      "columnName": "category_id",
+      "constraintName": "forum_threads_ibfk_1",
+      "referencedTableName": "forum_categories",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "forum_threads",
+      "columnName": "author_id",
+      "constraintName": "forum_threads_ibfk_2",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "housing_requests",
+      "columnName": "student_id",
+      "constraintName": "housing_requests_ibfk_1",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "issues",
+      "columnName": "room_id",
+      "constraintName": "FKct7pqlpt0ltqvy6a8mo36jhbp",
+      "referencedTableName": "rooms",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "issues",
+      "columnName": "reporter_id",
+      "constraintName": "FKk6y4w2thufjijfu9ixo7njd9b",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "payments",
+      "columnName": "contract_id",
+      "constraintName": "payments_ibfk_1",
+      "referencedTableName": "contracts",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "posts",
+      "columnName": "author_id",
+      "constraintName": "FK6xvn0811tkyo3nfjk2xvqx6ns",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "preference_profiles",
+      "columnName": "student_id",
+      "constraintName": "preference_profiles_ibfk_1",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "proposals",
+      "columnName": "batch_id",
+      "constraintName": "proposals_ibfk_1",
+      "referencedTableName": "assignment_batches",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "proposals",
+      "columnName": "housing_request_id",
+      "constraintName": "proposals_ibfk_2",
+      "referencedTableName": "housing_requests",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "proposals",
+      "columnName": "room_id",
+      "constraintName": "proposals_ibfk_3",
+      "referencedTableName": "rooms",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "reservations",
+      "columnName": "user_id",
+      "constraintName": "FKb5g9io5h54iwl2inkno50ppln",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "reservations",
+      "columnName": "room_id",
+      "constraintName": "FKljt6q1tp205b0h26eiegc5mx6",
+      "referencedTableName": "rooms",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "room_assignments",
+      "columnName": "student_id",
+      "constraintName": "room_assignments_ibfk_1",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "room_assignments",
+      "columnName": "room_id",
+      "constraintName": "room_assignments_ibfk_2",
+      "referencedTableName": "rooms",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "rooms",
+      "columnName": "dorm_id",
+      "constraintName": "fk_rooms_dorm",
+      "referencedTableName": "dorms",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "ticket_attachments",
+      "columnName": "ticket_id",
+      "constraintName": "fk_ticket_attachments_ticket",
+      "referencedTableName": "tickets",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "ticket_comments",
+      "columnName": "author_id",
+      "constraintName": "fk_ticket_comments_author",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "ticket_comments",
+      "columnName": "ticket_id",
+      "constraintName": "fk_ticket_comments_ticket",
+      "referencedTableName": "tickets",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "tickets",
+      "columnName": "dorm_id",
+      "constraintName": "fk_tickets_dorm",
+      "referencedTableName": "dorms",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "tickets",
+      "columnName": "room_id",
+      "constraintName": "fk_tickets_room",
+      "referencedTableName": "rooms",
+      "referencedColumnName": "id"
+    },
+    {
+      "tableName": "tickets",
+      "columnName": "student_id",
+      "constraintName": "fk_tickets_student",
+      "referencedTableName": "users",
+      "referencedColumnName": "id"
+    }
+  ],
+  "tableCounts": {
+    "rooms": 757,
+    "tickets": 9,
+    "payments": 0,
+    "refresh_tokens": 47,
+    "ticket_comments": 5,
+    "forum_categories": 3,
+    "contracts": 5,
+    "issues": 0,
+    "posts": 0,
+    "event_signups": 14,
+    "dorms": 5,
+    "ticket_attachments": 1,
+    "v_rooms": 757,
+    "decisions": 0,
+    "forum_threads": 6,
+    "preference_profiles": 2501,
+    "events": 5,
+    "room_assignments": 0,
+    "housing_requests": 1876,
+    "pricing_policy": 2,
+    "forum_posts": 12,
+    "assignment_batches": 0,
+    "users": 2502,
+    "reservations": 0,
+    "v_dorms_agg": 4,
+    "flyway_schema_history": 42,
+    "proposals": 0,
+    "announcements": 3
+  }
+}

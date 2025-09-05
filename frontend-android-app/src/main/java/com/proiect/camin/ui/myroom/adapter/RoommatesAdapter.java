@@ -35,7 +35,14 @@ public class RoommatesAdapter extends ListAdapter<RoomAssignmentDetailsDto.Roomm
             return oldItem.getStudentName().equals(newItem.getStudentName()) &&
                    oldItem.getStudentEmail().equals(newItem.getStudentEmail()) &&
                    oldItem.getAssignedFrom().equals(newItem.getAssignedFrom()) &&
-                   oldItem.isCurrentUser() == newItem.isCurrentUser();
+                   oldItem.isCurrentUser() == newItem.isCurrentUser() &&
+                   equals(oldItem.getFaculty(), newItem.getFaculty()) &&
+                   equals(oldItem.getStudyLevel(), newItem.getStudyLevel()) &&
+                   equals(oldItem.getYear(), newItem.getYear());
+        }
+        
+        private boolean equals(Object a, Object b) {
+            return (a == b) || (a != null && a.equals(b));
         }
     };
     
@@ -63,6 +70,24 @@ public class RoommatesAdapter extends ListAdapter<RoomAssignmentDetailsDto.Roomm
         public void bind(RoomAssignmentDetailsDto.RoommateDto roommate) {
             binding.textStudentName.setText(roommate.getStudentName());
             binding.textStudentEmail.setText(roommate.getStudentEmail());
+            
+            // Display faculty, study level, and year
+            StringBuilder studentInfo = new StringBuilder();
+            if (roommate.getFaculty() != null && !roommate.getFaculty().isEmpty()) {
+                studentInfo.append(roommate.getFaculty());
+            }
+            if (roommate.getStudyLevel() != null && roommate.getYear() != null) {
+                if (studentInfo.length() > 0) studentInfo.append(" • ");
+                studentInfo.append(roommate.getStudyLevel()).append(roommate.getYear());
+            }
+            
+            if (studentInfo.length() > 0) {
+                binding.textStudentInfo.setText(studentInfo.toString());
+                binding.textStudentInfo.setVisibility(android.view.View.VISIBLE);
+            } else {
+                binding.textStudentInfo.setVisibility(android.view.View.GONE);
+            }
+            
             binding.textAssignedFrom.setText("Cazat din: " + roommate.getAssignedFrom().format(DATE_FORMATTER));
             
             if (roommate.isCurrentUser()) {

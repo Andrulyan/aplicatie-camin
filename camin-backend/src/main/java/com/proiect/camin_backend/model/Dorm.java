@@ -25,8 +25,21 @@ public class Dorm {
     @Column(name = "dorm_code", nullable = false, unique = true, length = 10)
     private DormCode dormCode;
 
-    @Column(name = "address", length = 255)
-    private String address;
+    @Builder.Default
+    @Column(name = "address", length = 255, columnDefinition = "VARCHAR(255) DEFAULT 'Splaiul Independentei 290, Regie, Sector 6, Bucuresti'")
+    private String address = "Splaiul Independentei 290, Regie, Sector 6, Bucuresti";
+
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude") 
+    private Double longitude;
+
+    @Column(name = "rooms_count")
+    private Integer roomsCount;
+
+    @Column(name = "plan_link", length = 500)
+    private String planLink;
 
     @Builder.Default
     @Column(name = "has_shared_kitchen", nullable = false, columnDefinition = "TINYINT(1) DEFAULT 0")

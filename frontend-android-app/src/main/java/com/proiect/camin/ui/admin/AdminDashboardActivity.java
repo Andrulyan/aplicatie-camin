@@ -14,6 +14,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.proiect.camin.R;
 import com.proiect.camin.databinding.ActivityAdminDashboardBinding;
@@ -29,6 +30,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
     
     private ActivityAdminDashboardBinding binding;
     private AdminService adminService;
+    private AdminDashboardViewModel viewModel;
     private KpiCardsAdapter kpiAdapter;
     private LatestItemsPagerAdapter pagerAdapter;
     
@@ -39,11 +41,15 @@ public class AdminDashboardActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         
         adminService = new AdminService(this);
+        viewModel = new ViewModelProvider(this).get(AdminDashboardViewModel.class);
         
         setupToolbar();
         setupViews();
         setupSwipeRefresh();
-        loadDashboardData();
+        setupObservers();
+        
+        // Load data via ViewModel
+        viewModel.loadDashboardData();
     }
     
     private void setupToolbar() {
@@ -76,40 +82,37 @@ public class AdminDashboardActivity extends AppCompatActivity {
                 }).attach();
         
         // Setup quick action buttons
-        binding.btnImportCsv.setOnClickListener(v -> showFeatureNotImplemented("Import CSV"));
-        binding.btnCreateEvent.setOnClickListener(v -> showFeatureNotImplemented("Creeaza Eveniment"));
-        binding.btnRunAi.setOnClickListener(v -> showFeatureNotImplemented("Rulare AI"));
+        binding.btnImportCsv.setOnClickListener(v -> startImportCsv());
+        binding.btnCreateEvent.setOnClickListener(v -> startCreateEvent());
+        binding.btnRunAi.setOnClickListener(v -> startAiAssignment());
     }
     
     private void setupSwipeRefresh() {
-        binding.swipeRefreshLayout.setOnRefreshListener(this::loadDashboardData);
+        binding.swipeRefreshLayout.setOnRefreshListener(() -> viewModel.refresh());
         binding.swipeRefreshLayout.setColorSchemeResources(
                 R.color.primary_color,
                 R.color.secondary_color
         );
     }
     
-    private void loadDashboardData() {
-        Log.d(TAG, "Loading dashboard data");
-        showLoading(true);
+    private void setupObservers() {
+        // Observe loading state
+        viewModel.getIsLoading().observe(this, isLoading -> {
+            showLoading(isLoading != null && isLoading);
+        });
         
-        adminService.getDashboard(new AdminService.AdminCallback<AdminDashboardDto>() {
-            @Override
-            public void onSuccess(AdminDashboardDto dashboard) {
-                Log.d(TAG, "Dashboard data loaded successfully");
-                runOnUiThread(() -> {
-                    showLoading(false);
-                    updateUI(dashboard);
-                });
+        // Observe error messages
+        viewModel.getErrorMessage().observe(this, error -> {
+            if (error != null && !error.isEmpty()) {
+                showError(error);
+                viewModel.clearError();
             }
-            
-            @Override
-            public void onError(String error) {
-                Log.e(TAG, "Error loading dashboard data: " + error);
-                runOnUiThread(() -> {
-                    showLoading(false);
-                    showError(error);
-                });
+        });
+        
+        // Observe dashboard data for KPI cards
+        viewModel.getDashboardData().observe(this, dashboard -> {
+            if (dashboard != null) {
+                updateUI(dashboard);
             }
         });
     }
@@ -119,8 +122,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
         List<KpiCardsAdapter.KpiCard> kpiCards = createKpiCards(dashboard);
         kpiAdapter.updateData(kpiCards);
         
-        // Update latest items
-        pagerAdapter.updateData(dashboard.getLatest());
+        // Note: Latest items are now handled by ViewModel observers in fragments
         
         // Show content
         binding.contentLayout.setVisibility(View.VISIBLE);
@@ -224,9 +226,22 @@ public class AdminDashboardActivity extends AppCompatActivity {
         binding.tvError.setVisibility(View.VISIBLE);
     }
     
-    private void showFeatureNotImplemented(String featureName) {
-        Toast.makeText(this, featureName + " va fi implementata in curand", Toast.LENGTH_SHORT).show();
-        // TODO: Implement these features in future iterations
+    private void startImportCsv() {
+        Log.d(TAG, "Starting ImportCsvActivity");
+        Intent intent = new Intent(this, ImportCsvActivity.class);
+        startActivity(intent);
+    }
+    
+    private void startCreateEvent() {
+        Log.d(TAG, "Starting CreateEventActivity");
+        Intent intent = new Intent(this, CreateEventActivity.class);
+        startActivity(intent);
+    }
+    
+    private void startAiAssignment() {
+        Log.d(TAG, "Starting AiAssignmentActivity");
+        Intent intent = new Intent(this, AiAssignmentActivity.class);
+        startActivity(intent);
     }
     
     @Override
@@ -243,34 +258,25 @@ public class AdminDashboardActivity extends AppCompatActivity {
     
     // ViewPager adapter for latest items tabs
     private static class LatestItemsPagerAdapter extends FragmentStateAdapter {
-        private AdminDashboardDto.LatestItems latestItems;
         
         public LatestItemsPagerAdapter(FragmentActivity activity) {
             super(activity);
         }
         
-        public void updateData(AdminDashboardDto.LatestItems latestItems) {
-            this.latestItems = latestItems;
-            notifyDataSetChanged();
-        }
-        
         @Override
         public Fragment createFragment(int position) {
-            if (latestItems == null) {
-                return LatestItemsFragment.newInstance(new ArrayList<>(), position);
-            }
-            
+            // Each fragment will get data directly from shared ViewModel
             switch (position) {
                 case 0:
-                    return LatestItemsFragment.newInstance(latestItems.getRequests(), LatestItemsAdapter.REQUEST_TYPE);
+                    return LatestItemsFragment.newInstance(LatestItemsAdapter.REQUEST_TYPE);
                 case 1:
-                    return LatestItemsFragment.newInstance(latestItems.getTickets(), LatestItemsAdapter.TICKET_TYPE);
+                    return LatestItemsFragment.newInstance(LatestItemsAdapter.TICKET_TYPE);
                 case 2:
-                    return LatestItemsFragment.newInstance(latestItems.getOverduePayments(), LatestItemsAdapter.PAYMENT_TYPE);
+                    return LatestItemsFragment.newInstance(LatestItemsAdapter.PAYMENT_TYPE);
                 case 3:
-                    return LatestItemsFragment.newInstance(latestItems.getUpcomingEvents(), LatestItemsAdapter.EVENT_TYPE);
+                    return LatestItemsFragment.newInstance(LatestItemsAdapter.EVENT_TYPE);
                 default:
-                    return LatestItemsFragment.newInstance(new ArrayList<>(), position);
+                    return LatestItemsFragment.newInstance(LatestItemsAdapter.REQUEST_TYPE);
             }
         }
         

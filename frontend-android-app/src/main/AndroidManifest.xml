@@ -45,12 +45,12 @@
             android:name=".ui.dashboard.DashboardActivity"
             android:exported="true"
             android:theme="@style/Theme.CampusConnect">
-            <!-- Deep link intent filters -->
-            <intent-filter android:autoVerify="true">
+            <!-- Deep link intent filters for internal navigation -->
+            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="camin" />
+                <data android:scheme="camin" android:host="app" />
             </intent-filter>
         </activity>
             
@@ -70,7 +70,17 @@
             android:theme="@style/Theme.CampusConnect" />
             
         <activity
-            android:name=".ui.admin.CsvImportActivity"
+            android:name=".ui.admin.ImportCsvActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.admin.CreateEventActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.admin.AiAssignmentActivity"
             android:exported="false"
             android:theme="@style/Theme.CampusConnect" />
             
@@ -146,6 +156,11 @@
             
         <activity
             android:name=".ui.housingrequest.HousingRequestActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.recommendations.RoommateRecommendationsActivity"
             android:exported="false"
             android:theme="@style/Theme.CampusConnect" />
             

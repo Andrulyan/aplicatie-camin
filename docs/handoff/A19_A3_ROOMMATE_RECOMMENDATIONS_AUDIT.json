@@ -1,0 +1,134 @@
+{
+  "audit_id": "A19_A3_ROOMMATE_RECOMMENDATIONS_AUDIT",
+  "timestamp": "2025-01-28T00:30:00Z",
+  "based_on_request": "Apply A3 fixes from A18_PACKETUL1_STUDENT_FLOW_AUDIT.json with enhancements",
+  "scope": "A3 — Roommate Recommendations Implementation & Enhancement",
+  "summary": "A3 has PARTIAL status - basic roommate recommendations exist but missing dorm intersection logic, strict filtering, and enhanced Android UI",
+
+  "current_implementation_status": {
+    "backend": "PARTIAL - Basic compatibility scoring implemented, missing dorm intersection logic",
+    "android": "PARTIAL - Basic display in RecommendationsFragment, missing dedicated screen and confirmation",
+    "overall_status": "PARTIAL - Core algorithm works but needs filtering enhancements and UX improvements"
+  },
+
+  "implementation_gaps": {
+    "backend_critical": [
+      {
+        "issue": "Missing dorm intersection logic",
+        "current": "UserRepository.findPotentialRoommates() filters by single dormId parameter",
+        "required": "Get student's housing request dormPref1/2/3, find candidates with intersecting preferences, mark 'dorm preferences don't coincide' when no overlap",
+        "location": "RecommendationService.recommendRoommates() + UserRepository query"
+      },
+      {
+        "issue": "Gender parameter type mismatch potential",
+        "current": "String gender parameter in controller/service",
+        "required": "Ensure strict same-gender filtering with proper Gender enum conversion",
+        "location": "AiRecommendationController.recommendRoommates() line 54"
+      }
+    ],
+    "android_critical": [
+      {
+        "issue": "Missing dedicated recommendations screen",
+        "current": "Basic display in RecommendationsFragment with dialog",
+        "required": "Dedicated 'Student Recommendations' screen with score bar (0-100%), dorm overlap hints, card layout",
+        "location": "Need new Activity/Fragment for roommate recommendations"
+      },
+      {
+        "issue": "Missing roommate confirmation functionality",
+        "current": "Only displays compatibility details",
+        "required": "'Confirm Roommate' button with backend endpoint for selection",
+        "location": "Need new endpoint + Android UI for roommate confirmation"
+      },
+      {
+        "issue": "Android API parameter mismatch",
+        "current": "FeedApi.getRoommateRecommendations() only passes studentId, limit",
+        "required": "Backend expects gender, dormId parameters but Android doesn't provide them",
+        "location": "frontend-android-app/src/main/java/com/proiect/camin/network/FeedApi.java:71"
+      }
+    ]
+  },
+
+  "enhancement_requirements": {
+    "dorm_intersection_logic": {
+      "step1": "Get student's HousingRequest using HousingRequestRepository.findByStudentId()",
+      "step2": "Extract student's dormPref1, dormPref2, dormPref3 (non-null values)",
+      "step3": "Create enhanced query to find candidates with ANY intersection with student's dorm prefs",
+      "step4": "If no intersection found, show all top candidates but mark 'dorm preferences don't coincide'",
+      "step5": "Add dorm intersection bonus to compatibility scoring"
+    },
+    "strict_filtering": {
+      "same_gender": "Ensure Gender enum conversion in query, no mixed genders",
+      "limit_5": "Apply limit=5 with order by score DESC",
+      "weighted_reasons": "Include 2-3 most impactful weighted differences (already implemented)"
+    },
+    "android_enhancements": {
+      "dedicated_screen": "RoommateRecommendationsActivity with RecyclerView of recommendation cards",
+      "score_display": "Progress bar or visual indicator showing 0-100% compatibility",
+      "dorm_overlap_hint": "Clear indication when dorm preferences match/don't match",
+      "confirm_button": "'Confirm Roommate' button on each card",
+      "reasons_display": "Show top 2-3 weighted compatibility reasons clearly"
+    }
+  },
+
+  "current_working_components": {
+    "backend": [
+      "calculateRoommateCompatibility() - weighted L2 distance algorithm functional",
+      "Weighted reasons calculation - cleanlinessWeightedImpact, quietHoursWeightedImpact etc. working",
+      "PreferenceProfile integration - fetches profiles correctly",
+      "Basic filtering by gender and dormId"
+    ],
+    "android": [
+      "RecommendationsFragment loads and displays roommate recommendations",
+      "showRoommateCompatibilityDialog() shows detailed weighted impact",
+      "RecommendationsAdapter displays score and type badges",
+      "Basic error handling and loading states"
+    ]
+  },
+
+  "files_requiring_changes": [
+    "camin-backend/src/main/java/com/proiect/camin_backend/service/RecommendationService.java",
+    "camin-backend/src/main/java/com/proiect/camin_backend/repository/UserRepository.java", 
+    "camin-backend/src/main/java/com/proiect/camin_backend/controller/AiRecommendationController.java",
+    "frontend-android-app/src/main/java/com/proiect/camin/network/FeedApi.java",
+    "frontend-android-app/src/main/res/layout/activity_roommate_recommendations.xml (new)",
+    "frontend-android-app/src/main/java/com/proiect/camin/ui/recommendations/RoommateRecommendationsActivity.java (new)"
+  ],
+
+  "test_plan": [
+    "Backend: curl -X GET /api/v1/ai/recommendations/roommates?studentId=1&limit=5 # Should return 5 results with dorm intersection logic",
+    "Backend: Verify students with no dorm intersection get marked appropriately",
+    "Android: Launch new RoommateRecommendationsActivity, verify score bars and dorm hints",
+    "Android: Test 'Confirm Roommate' button functionality",
+    "Build test: mvn -q -DskipTests package && ./gradlew assembleDebug"
+  ],
+
+  "ready_commands": [
+    "cd camin-backend && mvn -q -DskipTests package",
+    "cd frontend-android-app && ./gradlew assembleDebug",
+    "curl -X GET http://localhost:8080/api/v1/ai/recommendations/roommates?studentId=1&limit=5"
+  ],
+
+  "acceptance_criteria": {
+    "backend": [
+      "✅ Strict same-gender filtering applied",
+      "✅ Dorm intersection logic: candidates with overlapping dorm preferences prioritized", 
+      "✅ When no dorm overlap: show top 5 but mark 'dorm preferences don't coincide'",
+      "✅ Limit to 5 results ordered by compatibility score (0-1 range)",
+      "✅ Include 2-3 weighted reasons in response"
+    ],
+    "android": [
+      "✅ Dedicated 'Student Recommendations' screen with card layout",
+      "✅ Score bar showing 0-100% compatibility for each recommendation", 
+      "✅ Dorm overlap hints clearly displayed",
+      "✅ 'Confirm Roommate' button functional on each card",
+      "✅ Top weighted reasons displayed clearly"
+    ],
+    "integration": [
+      "✅ Android API properly passes required parameters to backend",
+      "✅ Build & test successful",
+      "✅ End-to-end flow: student sees recommendations → confirms roommate"
+    ]
+  },
+
+  "context_for_future_chats": "A19 audit complete - A3 roommate recommendations roadmap ready. Current implementation has basic compatibility scoring but needs dorm intersection logic, strict filtering, and enhanced Android UX. Waiting for 'OK APPLY A3' confirmation to proceed with implementation."
+}

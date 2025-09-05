@@ -58,4 +58,7 @@ public class HousingRequest {
 
     @Column(name = "medical_priority", nullable = false)
     private Boolean medicalPriority = false;
+    
+    @Column(name = "choose_own_roommate", nullable = false)
+    private Boolean chooseOwnRoommate = false;
 }

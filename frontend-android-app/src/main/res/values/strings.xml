@@ -132,6 +132,7 @@
     <string name="theme_dark_mode">Mod întunecat</string>
     
     <!-- Common UI Text -->
+    <string name="welcome_text_dynamic">Bine ai venit, %s!</string>
     <string name="welcome_text">Bine ai venit!</string>
     <string name="loading_text">Loading...</string>
     <string name="administration_text">Administrare</string>
@@ -139,6 +140,27 @@
     <string name="student_text">Student</string>
     <string name="management_text">Gestionare</string>
     <string name="system_administration_title">Sistem Administrare Camine</string>
+    
+    <!-- Roommate Recommendations -->
+    <string name="roommate_recommendations">Recomandari Studenti</string>
+    <string name="no_roommate_recommendations">Nu sunt disponibile recomandari de colegi de camera</string>
+    <string name="dorm_preferences">Preferinte camin</string>
+    <string name="compatibility_factors">Factori de compatibilitate</string>
+    <string name="view_details">Vezi detalii</string>
+    <string name="confirm_roommate">Confirma colegul</string>
+    <string name="roommate_confirmed">Coleg de camera confirmat!</string>
+    <string name="confirm_roommate_selection">Confirmi alegerea acestui coleg de camera?</string>
+    <string name="confirm_selection">Confirma alegerea</string>
+    
+    <!-- Housing Request Strings -->
+    <string name="choose_roommate_question">Doresti sa iti alegi singur colegul de camera?</string>
+    <string name="choose_roommate_question_male">Doresti sa iti alegi singur colegul de camera?</string>
+    <string name="choose_roommate_question_female">Doresti sa iti alegi singur colega de camera?</string>
+    <string name="yes">Da</string>
+    <string name="no">Nu</string>
+    <string name="housing_deadline_passed">Editarile s-au inchis la %s</string>
+    <string name="recommendations_card_title">Recomandari studenti</string>
+    <string name="housing_request_readonly_banner">Cererea nu mai poate fi modificata dupa trecerea termenului</string>
     
     <!-- Accessibility Labels -->
     <string name="accessibility_toolbar">Bară de navigație</string>

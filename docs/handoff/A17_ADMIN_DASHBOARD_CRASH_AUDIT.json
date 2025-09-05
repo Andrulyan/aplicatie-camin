@@ -1,0 +1,138 @@
+{
+  "audit_id": "A17_ADMIN_DASHBOARD_CRASH", 
+  "type": "CRASH_REPRODUCTION_AUDIT",
+  "timestamp": "2025-01-10T15:10:00Z",
+  "summary": "Reproduced and analyzed AdminDashboardDto$LatestRequestItem crash. Identified exact cause and missing back buttons in admin screens.",
+  "crash_analysis": {
+    "root_cause": "Non-Serializable objects passed through Bundle arguments",
+    "exact_location": {
+      "file": "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/fragments/LatestItemsFragment.java",
+      "line": 30,
+      "problematic_code": "args.putSerializable(ARG_ITEMS, (Serializable) items);"
+    },
+    "crash_trigger_locations": [
+      {
+        "file": "AdminDashboardActivity.java",
+        "lines": [278, 280, 282, 284],
+        "code": "LatestItemsFragment.newInstance(latestItems.getRequests(), ...)"
+      }
+    ],
+    "non_serializable_objects": [
+      "AdminDashboardDto.LatestRequestItem",
+      "AdminDashboardDto.LatestTicketItem", 
+      "AdminDashboardDto.LatestPaymentItem",
+      "AdminDashboardDto.LatestEventItem"
+    ],
+    "affected_files": [
+      "frontend-android-app/src/main/java/com/proiect/camin/model/dto/AdminDashboardDto.java",
+      "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/AdminDashboardActivity.java",
+      "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/fragments/LatestItemsFragment.java"
+    ],
+    "expected_stacktrace": "java.lang.RuntimeException: Unable to create fragment\nCaused by: java.lang.RuntimeException: Parcel: unable to marshal value\nCaused by: java.io.NotSerializableException: com.proiect.camin.model.dto.AdminDashboardDto$LatestRequestItem"
+  },
+  "admin_screens_back_button_audit": {
+    "screens_with_proper_back": [
+      {
+        "activity": "AdminDashboardActivity", 
+        "file": "ui/admin/AdminDashboardActivity.java",
+        "status": "✅ CORRECT",
+        "implementation": "onSupportNavigateUp() implemented"
+      },
+      {
+        "activity": "CsvImportActivity",
+        "file": "ui/admin/CsvImportActivity.java", 
+        "status": "✅ CORRECT",
+        "implementation": "onSupportNavigateUp() implemented"
+      }
+    ],
+    "screens_missing_back_button": [
+      {
+        "activity": "CreateEventActivity",
+        "file": "ui/admin/CreateEventActivity.java",
+        "status": "❌ MISSING",
+        "issue": "setDisplayHomeAsUpEnabled(true) but no onSupportNavigateUp()",
+        "fix_needed": "Add onSupportNavigateUp() method"
+      },
+      {
+        "activity": "ImportCsvActivity", 
+        "file": "ui/admin/ImportCsvActivity.java",
+        "status": "❌ MISSING",
+        "issue": "setDisplayHomeAsUpEnabled(true) but no onSupportNavigateUp()",
+        "fix_needed": "Add onSupportNavigateUp() method"
+      },
+      {
+        "activity": "AiAssignmentActivity",
+        "file": "ui/admin/AiAssignmentActivity.java", 
+        "status": "❌ MISSING",
+        "issue": "setDisplayHomeAsUpEnabled(true) but no onSupportNavigateUp()",
+        "fix_needed": "Add onSupportNavigateUp() method"
+      },
+      {
+        "activity": "StudentManagementActivity",
+        "file": "ui/admin/StudentManagementActivity.java",
+        "status": "❌ INCONSISTENT", 
+        "issue": "Uses onOptionsItemSelected instead of onSupportNavigateUp()",
+        "fix_needed": "Replace with onSupportNavigateUp() for consistency"
+      },
+      {
+        "activity": "RoomManagementActivity",
+        "file": "ui/admin/RoomManagementActivity.java",
+        "status": "❌ INCONSISTENT",
+        "issue": "Uses onOptionsItemSelected instead of onSupportNavigateUp()", 
+        "fix_needed": "Replace with onSupportNavigateUp() for consistency"
+      },
+      {
+        "activity": "DormManagementActivity",
+        "file": "ui/admin/DormManagementActivity.java",
+        "status": "❌ INCONSISTENT",
+        "issue": "Uses onOptionsItemSelected instead of onSupportNavigateUp()",
+        "fix_needed": "Replace with onSupportNavigateUp() for consistency"
+      }
+    ]
+  },
+  "fixes_required": [
+    {
+      "priority": "HIGH",
+      "type": "CRASH_FIX",
+      "description": "Make LatestXXXItem classes Serializable",
+      "files_to_modify": [
+        "frontend-android-app/src/main/java/com/proiect/camin/model/dto/AdminDashboardDto.java"
+      ],
+      "fix_details": "Add 'implements Serializable' to all nested LatestXXXItem classes (LatestRequestItem, LatestTicketItem, LatestPaymentItem, LatestEventItem)"
+    },
+    {
+      "priority": "MEDIUM", 
+      "type": "UX_FIX",
+      "description": "Add missing back button navigation",
+      "files_to_modify": [
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/CreateEventActivity.java",
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/ImportCsvActivity.java", 
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/AiAssignmentActivity.java"
+      ],
+      "fix_details": "Add onSupportNavigateUp() method that calls onBackPressed() and returns true"
+    },
+    {
+      "priority": "LOW",
+      "type": "CONSISTENCY_FIX", 
+      "description": "Standardize back button implementation",
+      "files_to_modify": [
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/StudentManagementActivity.java",
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/RoomManagementActivity.java",
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/DormManagementActivity.java"
+      ],
+      "fix_details": "Replace onOptionsItemSelected home handling with onSupportNavigateUp() for consistency"
+    }
+  ],
+  "code_snippets": {
+    "serializable_fix_example": "public static class LatestRequestItem implements Serializable {\n    private static final long serialVersionUID = 1L;\n    // existing fields...\n}",
+    "back_button_fix_example": "@Override\npublic boolean onSupportNavigateUp() {\n    onBackPressed();\n    return true;\n}"
+  },
+  "testing_steps": [
+    "1. Navigate to Admin Dashboard",
+    "2. Wait for dashboard data to load", 
+    "3. Try to switch between tabs (Cereri, Tichete, Plati Restante, Evenimente)",
+    "4. Crash should occur when FragmentStateAdapter tries to create fragments",
+    "5. After fix: tabs should work properly without crashes"
+  ],
+  "context_for_future_chats": "This audit identified the exact cause of AdminDashboard crashes and catalogued all admin screens with navigation issues. Use this as reference when applying fixes or investigating similar Serializable/Bundle issues in other parts of the app."
+}

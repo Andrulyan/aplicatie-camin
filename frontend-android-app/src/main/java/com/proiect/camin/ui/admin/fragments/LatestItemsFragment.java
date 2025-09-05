@@ -7,27 +7,27 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.proiect.camin.R;
+import com.proiect.camin.ui.admin.AdminDashboardViewModel;
 import com.proiect.camin.ui.admin.LatestItemsAdapter;
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 public class LatestItemsFragment extends Fragment {
-    private static final String ARG_ITEMS = "items";
     private static final String ARG_TYPE = "type";
     
-    private List<?> items;
     private int itemType;
     private RecyclerView recyclerView;
     private LatestItemsAdapter adapter;
+    private View emptyView;
+    private AdminDashboardViewModel viewModel;
     
-    public static LatestItemsFragment newInstance(List<?> items, int itemType) {
+    public static LatestItemsFragment newInstance(int itemType) {
         LatestItemsFragment fragment = new LatestItemsFragment();
         Bundle args = new Bundle();
-        args.putSerializable(ARG_ITEMS, (Serializable) items);
         args.putInt(ARG_TYPE, itemType);
         fragment.setArguments(args);
         return fragment;
@@ -37,13 +37,11 @@ public class LatestItemsFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
-            items = (List<?>) getArguments().getSerializable(ARG_ITEMS);
             itemType = getArguments().getInt(ARG_TYPE);
         }
         
-        if (items == null) {
-            items = new ArrayList<>();
-        }
+        // Get shared ViewModel from parent Activity
+        viewModel = new ViewModelProvider(requireActivity()).get(AdminDashboardViewModel.class);
     }
     
     @Nullable
@@ -57,37 +55,57 @@ public class LatestItemsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         
         recyclerView = view.findViewById(R.id.recyclerView);
+        emptyView = view.findViewById(R.id.emptyView);
+        
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         
-        adapter = new LatestItemsAdapter(getContext(), items, itemType);
+        // Initialize adapter with empty list
+        adapter = new LatestItemsAdapter(getContext(), new ArrayList<>(), itemType);
         recyclerView.setAdapter(adapter);
         
-        // Show empty state if no items
-        View emptyView = view.findViewById(R.id.emptyView);
-        if (items.isEmpty()) {
-            recyclerView.setVisibility(View.GONE);
-            emptyView.setVisibility(View.VISIBLE);
-        } else {
-            recyclerView.setVisibility(View.VISIBLE);
-            emptyView.setVisibility(View.GONE);
+        // Observe the appropriate LiveData based on fragment type
+        observeData();
+        
+        // Initially show empty state until data loads
+        updateEmptyState(new ArrayList<>());
+    }
+    
+    private void observeData() {
+        switch (itemType) {
+            case LatestItemsAdapter.REQUEST_TYPE:
+                viewModel.getLatestRequests().observe(getViewLifecycleOwner(), this::updateData);
+                break;
+            case LatestItemsAdapter.TICKET_TYPE:
+                viewModel.getLatestTickets().observe(getViewLifecycleOwner(), this::updateData);
+                break;
+            case LatestItemsAdapter.PAYMENT_TYPE:
+                viewModel.getLatestPayments().observe(getViewLifecycleOwner(), this::updateData);
+                break;
+            case LatestItemsAdapter.EVENT_TYPE:
+                viewModel.getLatestEvents().observe(getViewLifecycleOwner(), this::updateData);
+                break;
+            default:
+                // Default to empty list for unknown types
+                updateData(new ArrayList<>());
+                break;
         }
     }
     
-    public void updateData(List<?> newItems) {
-        this.items = newItems != null ? newItems : new ArrayList<>();
-        if (adapter != null) {
-            adapter.updateData(this.items);
-            
-            // Update empty state
-            if (getView() != null) {
-                View emptyView = getView().findViewById(R.id.emptyView);
-                if (this.items.isEmpty()) {
-                    recyclerView.setVisibility(View.GONE);
-                    emptyView.setVisibility(View.VISIBLE);
-                } else {
-                    recyclerView.setVisibility(View.VISIBLE);
-                    emptyView.setVisibility(View.GONE);
-                }
+    private void updateData(List<?> newItems) {
+        if (adapter != null && newItems != null) {
+            adapter.updateData(newItems);
+            updateEmptyState(newItems);
+        }
+    }
+    
+    private void updateEmptyState(List<?> items) {
+        if (recyclerView != null && emptyView != null) {
+            if (items == null || items.isEmpty()) {
+                recyclerView.setVisibility(View.GONE);
+                emptyView.setVisibility(View.VISIBLE);
+            } else {
+                recyclerView.setVisibility(View.VISIBLE);
+                emptyView.setVisibility(View.GONE);
             }
         }
     }

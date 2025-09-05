@@ -16,7 +16,9 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/students")
@@ -33,6 +35,8 @@ public class StudentController {
     private final PaymentService paymentService;
     private final ExportService exportService;
     private final RoomAssignmentService roomAssignmentService;
+    private final RoommateChoiceService roommateChoiceService;
+    private final RoommateGroupChoiceService roommateGroupChoiceService;
     
     @GetMapping("/{id}/preferences")
     @Operation(summary = "Get student preferences")
@@ -48,6 +52,70 @@ public class StudentController {
             @RequestBody @Valid PreferenceProfileDto dto) {
         PreferenceProfileDto updated = preferenceProfileService.updateByStudentId(id, dto);
         return ResponseEntity.ok(updated);
+    }
+    
+    @GetMapping("/{id}/preferences/validate")
+    @Operation(summary = "Validate and analyze student preferences weight logic")
+    public ResponseEntity<Map<String, Object>> validatePreferences(@PathVariable Long id) {
+        PreferenceProfileDto preferences = preferenceProfileService.getByStudentId(id);
+        
+        Map<String, Object> analysis = new HashMap<>();
+        analysis.put("studentId", id);
+        analysis.put("hasValidWeightLogic", preferences.hasValidWeightLogic());
+        
+        // Analyze each preference pattern
+        String[] preferenceTypes = {"cleanliness", "quietHours", "smoker", "acUsage", "sociability", "bedtime"};
+        Map<String, Map<String, Object>> patterns = new HashMap<>();
+        
+        for (String prefType : preferenceTypes) {
+            Map<String, Object> pattern = new HashMap<>();
+            pattern.put("isHighImportance", preferences.isHighImportanceWeight(prefType));
+            pattern.put("isNaturalPattern", preferences.isNaturalWeightPattern(prefType));
+            pattern.put("preferenceValue", getPreferenceValueForAnalysis(preferences, prefType));
+            pattern.put("weightValue", getWeightValueForAnalysis(preferences, prefType));
+            patterns.put(prefType, pattern);
+        }
+        
+        analysis.put("patterns", patterns);
+        
+        // UI interpretation hints
+        Map<String, String> uiHints = new HashMap<>();
+        for (String prefType : preferenceTypes) {
+            if (preferences.isHighImportanceWeight(prefType)) {
+                uiHints.put(prefType, "Checkbox was CHECKED (high importance)");
+            } else if (preferences.isNaturalWeightPattern(prefType)) {
+                uiHints.put(prefType, "Checkbox was UNCHECKED (natural weight)");
+            } else {
+                uiHints.put(prefType, "Manual weight adjustment or legacy data");
+            }
+        }
+        analysis.put("uiInterpretation", uiHints);
+        
+        return ResponseEntity.ok(analysis);
+    }
+    
+    private Object getPreferenceValueForAnalysis(PreferenceProfileDto dto, String prefType) {
+        switch (prefType) {
+            case "cleanliness": return dto.getCleanliness();
+            case "quietHours": return dto.getQuietHours();
+            case "smoker": return dto.getSmoker();
+            case "acUsage": return dto.getAcUsage();
+            case "sociability": return dto.getSociability();
+            case "bedtime": return dto.getBedtime();
+            default: return null;
+        }
+    }
+    
+    private Object getWeightValueForAnalysis(PreferenceProfileDto dto, String prefType) {
+        switch (prefType) {
+            case "cleanliness": return dto.getWCleanliness();
+            case "quietHours": return dto.getWQuietHours();
+            case "smoker": return dto.getWSmoker();
+            case "acUsage": return dto.getWAcUsage();
+            case "sociability": return dto.getWSociability();
+            case "bedtime": return dto.getWBedtime();
+            default: return null;
+        }
     }
     
     @PostMapping("/{id}/housing-requests")
@@ -160,5 +228,23 @@ public class StudentController {
         }
         
         log.info("Exported {} payments for student {} as {}", payments.size(), id, format.toUpperCase());
+    }
+    
+    @PostMapping("/{id}/roommate-choice")
+    @Operation(summary = "Confirm roommate choice and attempt room assignment")
+    public ResponseEntity<Map<String, Object>> confirmRoommateChoice(
+            @PathVariable Long id,
+            @RequestBody @Valid RoommateChoiceRequest request) {
+        Map<String, Object> result = roommateChoiceService.confirmRoommateChoice(id, request.getPeerId());
+        return ResponseEntity.ok(result);
+    }
+    
+    @PostMapping("/{id}/roommate-choice-group")
+    @Operation(summary = "Confirm roommate group choice (4 students) and attempt QUAD room assignment")
+    public ResponseEntity<Map<String, Object>> confirmRoommateGroupChoice(
+            @PathVariable Long id,
+            @RequestBody @Valid RoommateGroupChoiceRequest request) {
+        Map<String, Object> result = roommateGroupChoiceService.confirmRoommateGroupChoice(id, request.getPeerIds());
+        return ResponseEntity.ok(result);
     }
 }

@@ -56,6 +56,16 @@
                     tools:text="ana.popescu@student.upb.ro" />
 
                 <TextView
+                    android:id="@+id/textStudentInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textSize="12sp"
+                    android:textColor="@color/on_surface_variant"
+                    android:textStyle="italic"
+                    tools:text="ACS • L3" />
+
+                <TextView
                     android:id="@+id/textAssignedFrom"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

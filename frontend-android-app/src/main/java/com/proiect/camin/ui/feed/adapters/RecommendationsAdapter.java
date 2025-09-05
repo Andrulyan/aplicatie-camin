@@ -12,6 +12,7 @@ import com.proiect.camin.model.dto.RecommendationDto;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class RecommendationsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     
@@ -93,14 +94,66 @@ public class RecommendationsAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 itemHolder.tvType.setVisibility(View.GONE);
             }
 
-            // Display reasons summary
+            // Display reasons summary with focus on weighted impacts for roommates
             StringBuilder reasonsText = new StringBuilder();
-            for (String key : recommendation.getReasons().keySet()) {
-                if (!"type".equals(key)) {
-                    Object value = recommendation.getReasons().get(key);
-                    if (value != null) {
-                        reasonsText.append(key).append(": ").append(value).append(" ");
+            boolean isRoommate = "roommate".equals(type != null ? type.toString() : "");
+            
+            if (isRoommate) {
+                // For roommates, show most impactful weighted differences
+                Double cleanImpact = getDoubleValue(recommendation.getReasons().get("cleanlinessWeightedImpact"));
+                Double quietImpact = getDoubleValue(recommendation.getReasons().get("quietHoursWeightedImpact"));
+                Double socialImpact = getDoubleValue(recommendation.getReasons().get("sociabilityWeightedImpact"));
+                Boolean smokerMatch = (Boolean) recommendation.getReasons().get("smokerMatch");
+                Double smokerPenalty = getDoubleValue(recommendation.getReasons().get("smokerWeightedPenalty"));
+                
+                if (cleanImpact != null && cleanImpact > 5.0) {
+                    reasonsText.append("Curatenie: impact ").append(String.format("%.1f", cleanImpact)).append(" ");
+                }
+                if (quietImpact != null && quietImpact > 5.0) {
+                    reasonsText.append("Liniste: impact ").append(String.format("%.1f", quietImpact)).append(" ");
+                }
+                if (socialImpact != null && socialImpact > 5.0) {
+                    reasonsText.append("Sociabil: impact ").append(String.format("%.1f", socialImpact)).append(" ");
+                }
+                if (smokerMatch != null) {
+                    reasonsText.append(smokerMatch ? "Fumator: compatibil " : "Fumator: incompatibil ");
+                    if (smokerPenalty != null) {
+                        reasonsText.append("(penalizare ").append(String.format("%.1f", smokerPenalty)).append(") ");
                     }
+                }
+            } else {
+                // For events/forums, show weighted preference information
+                Object fromPreferences = recommendation.getReasons().get("fromPreferences");
+                if (fromPreferences instanceof Map) {
+                    Map<String, Object> prefs = (Map<String, Object>) fromPreferences;
+                    
+                    Double socialWeighted = getDoubleValue(prefs.get("socialWeightedScore"));
+                    Double quietWeighted = getDoubleValue(prefs.get("quietWeightedScore"));
+                    Double cleanWeighted = getDoubleValue(prefs.get("cleanWeightedScore"));
+                    Double bedtimeWeighted = getDoubleValue(prefs.get("bedtimeWeightedScore"));
+                    
+                    if (socialWeighted != null && socialWeighted > 1.2) {
+                        reasonsText.append("Social: ").append(String.format("%.1f", socialWeighted)).append(" ");
+                    }
+                    if (quietWeighted != null && quietWeighted > 1.2) {
+                        reasonsText.append("Studiu: ").append(String.format("%.1f", quietWeighted)).append(" ");
+                    }
+                    if (cleanWeighted != null && cleanWeighted > 1.0) {
+                        reasonsText.append("Organizat: ").append(String.format("%.1f", cleanWeighted)).append(" ");
+                    }
+                    if (bedtimeWeighted != null && bedtimeWeighted > 0.8) {
+                        reasonsText.append("Program: ").append(String.format("%.1f", bedtimeWeighted)).append(" ");
+                    }
+                }
+                
+                // Show other key info
+                Object popularity = recommendation.getReasons().get("popularity");
+                Object recency = recommendation.getReasons().get("recency");
+                if (popularity != null) {
+                    reasonsText.append("Popular: ").append(String.format("%.1f", getDoubleValue(popularity))).append(" ");
+                }
+                if (recency != null) {
+                    reasonsText.append("Recent: ").append(String.format("%.1f", getDoubleValue(recency))).append(" ");
                 }
             }
             
@@ -159,6 +212,20 @@ public class RecommendationsAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             tvScore = itemView.findViewById(R.id.tvScore);
             tvType = itemView.findViewById(R.id.tvType);
             tvReasons = itemView.findViewById(R.id.tvReasons);
+        }
+    }
+
+    /**
+     * Helper method to safely convert Object to Double
+     */
+    private Double getDoubleValue(Object value) {
+        if (value == null) return null;
+        if (value instanceof Double) return (Double) value;
+        if (value instanceof Number) return ((Number) value).doubleValue();
+        try {
+            return Double.parseDouble(value.toString());
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 }

@@ -1,0 +1,112 @@
+{
+  "audit_id": "A19_A10_STUDENTS_CRUD_AUDIT",
+  "timestamp": "2025-01-27T20:15:00Z",
+  "scope": "A10 — Admin Students CRUD Implementation Analysis",
+  "summary": "A10 has PARTIAL status - backend CRUD complete but missing validation, preferences integration, and Android UX improvements needed",
+  
+  "gap_analysis": {
+    "backend_status": "PARTIAL - Core CRUD implemented, validation and integration missing",
+    "android_status": "PARTIAL - UI functional but lacks dynamic validation and proper error handling",
+    "overall_status": "PARTIAL - Requires 8 fixes for full compliance"
+  },
+  
+  "implementation_gaps": {
+    "backend_critical": [
+      {
+        "issue": "Default password hardcoded as 'password123' instead of 'Start123!'",
+        "location": "AdminUserService.createUser() line 84",
+        "current": "user.setPasswordHash(encoder.encode(\"password123\"));",
+        "required": "user.setPasswordHash(encoder.encode(\"Start123!\"));"
+      },
+      {
+        "issue": "Missing study level→year validation (L=1-4, M=1-2, D=1-4)",
+        "location": "UserUpdateRequest.java + AdminUserService",
+        "current": "No Bean Validation annotations or service validation",
+        "required": "Add @ValidStudyLevelYear custom validator + service checks"
+      },
+      {
+        "issue": "No auto-insert preferences after student creation", 
+        "location": "AdminUserService.createUser() line 74-89",
+        "current": "Only creates User entity",
+        "required": "Call PreferencesService to insert default preferences (all values=5, w=5)"
+      },
+      {
+        "issue": "No cascade delete preferences when deleting student",
+        "location": "AdminUserService.deleteUser() line 121-125", 
+        "current": "users.delete(user); // Only deletes user",
+        "required": "Delete preferences first, then user"
+      }
+    ],
+    "backend_medium": [
+      {
+        "issue": "exemption/exemptionPct fields missing from UserListItemDto",
+        "location": "AdminUserService.map() line 127-142",
+        "current": "Mapping excludes exemption fields", 
+        "required": "Add .exemption(u.getExemption()).exemptionPct(u.getExemptionPct())"
+      }
+    ],
+    "android_critical": [
+      {
+        "issue": "Static year dropdown - not filtered by study level",
+        "location": "AddEditStudentDialog.java line ~90-100",
+        "current": "String[] years = {\"1\", \"2\", \"3\", \"4\", \"5\", \"6\"};",
+        "required": "Dynamic filtering: L=1-4, M=1-2, D=1-4 based on spinnerStudyLevel selection"
+      },
+      {
+        "issue": "Generic error messages in AdminService callbacks",
+        "location": "AdminService.createStudent() line 90-113",
+        "current": "\"Failed to create student: \" + response.code()",
+        "required": "Parse response body for specific validation errors from backend"
+      }
+    ],
+    "android_medium": [
+      {
+        "issue": "Missing success toast with password info after creation",
+        "location": "StudentManagementActivity.showAddStudentDialog() line 184-202", 
+        "current": "\"Student adaugat cu succes\"",
+        "required": "\"Cont creat, parola initiala: Start123! (trebuie schimbata la prima autentificare)\""
+      }
+    ]
+  },
+  
+  "reusable_components": {
+    "preferences_logic": {
+      "service": "AdminImportPreferencesService.java line 65-80",
+      "method": "PreferenceProfile.builder() with default values 5",
+      "repository": "PreferenceProfileRepository.save()"
+    },
+    "password_reset": {
+      "service": "AdminUserService.resetPassword() line 55-66", 
+      "template": "Generate password + mustChangePassword=true pattern"
+    },
+    "validation_examples": {
+      "bean_validation": "AnnouncementCreateRequest.java @NotBlank, @Size annotations",
+      "service_validation": "AuthService.validateEmailDomain() pattern"
+    }
+  },
+  
+  "files_requiring_changes": [
+    "camin-backend/src/main/java/com/proiect/camin_backend/service/AdminUserService.java",
+    "camin-backend/src/main/java/com/proiect/camin_backend/dto/UserUpdateRequest.java", 
+    "camin-backend/src/main/java/com/proiect/camin_backend/dto/UserListItemDto.java",
+    "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/dialog/AddEditStudentDialog.java",
+    "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/StudentManagementActivity.java",
+    "frontend-android-app/src/main/java/com/proiect/camin/services/AdminService.java"
+  ],
+  
+  "test_plan": [
+    "curl -X POST /api/v1/admin/users -d '{\"fullName\":\"Test Student\",\"email\":\"test@stud.acs.upb.ro\",\"studyLevel\":\"L\",\"year\":5}' # Should return 400 validation error",
+    "curl -X POST /api/v1/admin/users -d '{\"fullName\":\"Valid Student\",\"email\":\"valid@stud.acs.upb.ro\",\"studyLevel\":\"L\",\"year\":3}' # Should succeed + check preferences created",
+    "Android emulator: Admin → Students → Add → select 'Licența' → verify years dropdown shows only 1-4",
+    "Android emulator: Admin → Students → Add invalid student → verify specific error message display",
+    "Android emulator: Admin → Students → Add valid student → verify success toast with password info"
+  ],
+  
+  "ready_commands": [
+    "cd camin-backend && mvn -q -DskipTests package",
+    "cd frontend-android-app && ./gradlew assembleDebug", 
+    "curl -X GET http://localhost:8080/api/v1/admin/users/students?page=0&size=5"
+  ],
+  
+  "context_for_future_chats": "A10 audit complete - implementation roadmap ready for immediate application. All components identified and reusable logic documented. Awaiting 'OK APPLY A10' confirmation."
+}

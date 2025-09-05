@@ -81,15 +81,26 @@ public class PreferencesActivity extends AppCompatActivity {
         binding.switchSmoker.setChecked(preferences.getSmoker() != null ? preferences.getSmoker() : false);
         binding.sliderAcUsage.setValue(preferences.getAcUsage() != null ? preferences.getAcUsage() : 5);
         binding.sliderSociability.setValue(preferences.getSociability() != null ? preferences.getSociability() : 5);
-        binding.sliderBedtime.setValue(preferences.getBedtime() != null ? preferences.getBedtime() : 5);
+        setBedtimeRadioFromValue(preferences.getBedtime() != null ? preferences.getBedtime() : 5);
         
-        // Set weight values (with default 5 if null)
-        binding.sliderWCleanliness.setValue(preferences.getWCleanliness() != null ? preferences.getWCleanliness() : 5);
-        binding.sliderWQuietHours.setValue(preferences.getWQuietHours() != null ? preferences.getWQuietHours() : 5);
-        binding.sliderWSmoker.setValue(preferences.getWSmoker() != null ? preferences.getWSmoker() : 5);
-        binding.sliderWAcUsage.setValue(preferences.getWAcUsage() != null ? preferences.getWAcUsage() : 5);
-        binding.sliderWSociability.setValue(preferences.getWSociability() != null ? preferences.getWSociability() : 5);
-        binding.sliderWBedtime.setValue(preferences.getWBedtime() != null ? preferences.getWBedtime() : 5);
+        // Set importance checkboxes based on weights (>7 = important)
+        int cleanlinessWeight = preferences.getWCleanliness() != null ? preferences.getWCleanliness() : 5;
+        binding.cbCleanlinessImportant.setChecked(cleanlinessWeight > 7);
+        
+        int quietHoursWeight = preferences.getWQuietHours() != null ? preferences.getWQuietHours() : 5;
+        binding.cbQuietHoursImportant.setChecked(quietHoursWeight > 7);
+        
+        int smokerWeight = preferences.getWSmoker() != null ? preferences.getWSmoker() : 5;
+        binding.cbSmokerImportant.setChecked(smokerWeight > 7);
+        
+        int acUsageWeight = preferences.getWAcUsage() != null ? preferences.getWAcUsage() : 5;
+        binding.cbAcUsageImportant.setChecked(acUsageWeight > 7);
+        
+        int sociabilityWeight = preferences.getWSociability() != null ? preferences.getWSociability() : 5;
+        binding.cbSociabilityImportant.setChecked(sociabilityWeight > 7);
+        
+        int bedtimeWeight = preferences.getWBedtime() != null ? preferences.getWBedtime() : 5;
+        binding.cbBedtimeImportant.setChecked(bedtimeWeight > 7);
     }
     
     private void savePreferences() {
@@ -137,15 +148,16 @@ public class PreferencesActivity extends AppCompatActivity {
         preferences.setSmoker(binding.switchSmoker.isChecked());
         preferences.setAcUsage((int) binding.sliderAcUsage.getValue());
         preferences.setSociability((int) binding.sliderSociability.getValue());
-        preferences.setBedtime((int) binding.sliderBedtime.getValue());
+        preferences.setBedtime(getBedtimeValueFromRadio());
         
-        // Get weight values
-        preferences.setWCleanliness((int) binding.sliderWCleanliness.getValue());
-        preferences.setWQuietHours((int) binding.sliderWQuietHours.getValue());
-        preferences.setWSmoker((int) binding.sliderWSmoker.getValue());
-        preferences.setWAcUsage((int) binding.sliderWAcUsage.getValue());
-        preferences.setWSociability((int) binding.sliderWSociability.getValue());
-        preferences.setWBedtime((int) binding.sliderWBedtime.getValue());
+        // Smart weight logic based on checkboxes for all preferences
+        // If checkbox is checked → high importance (9), else use preference value
+        preferences.setWCleanliness(binding.cbCleanlinessImportant.isChecked() ? 9 : preferences.getCleanliness());
+        preferences.setWQuietHours(binding.cbQuietHoursImportant.isChecked() ? 9 : preferences.getQuietHours());
+        preferences.setWSmoker(binding.cbSmokerImportant.isChecked() ? 9 : 5); // For smoker, use 5 as neutral weight
+        preferences.setWAcUsage(binding.cbAcUsageImportant.isChecked() ? 9 : preferences.getAcUsage());
+        preferences.setWSociability(binding.cbSociabilityImportant.isChecked() ? 9 : preferences.getSociability());
+        preferences.setWBedtime(binding.cbBedtimeImportant.isChecked() ? 9 : preferences.getBedtime());
         
         return preferences;
     }
@@ -165,6 +177,42 @@ public class PreferencesActivity extends AppCompatActivity {
                 .show();
     }
     
+    /**
+     * Maps radio button selection to bedtime value (1-10 scale)
+     */
+    private int getBedtimeValueFromRadio() {
+        int checkedRadioButtonId = binding.rgBedtime.getCheckedRadioButtonId();
+        
+        if (checkedRadioButtonId == R.id.rbBedtimeEarly) {
+            return 2; // Devreme (21-22)
+        } else if (checkedRadioButtonId == R.id.rbBedtimeNormal) {
+            return 5; // Normal (22:30-23:30)
+        } else if (checkedRadioButtonId == R.id.rbBedtimeLate) {
+            return 8; // Târziu (00-01)
+        } else if (checkedRadioButtonId == R.id.rbBedtimeVeryLate) {
+            return 10; // Foarte târziu (01+)
+        } else {
+            return 5; // Default to normal
+        }
+    }
+    
+    /**
+     * Maps bedtime value (1-10 scale) to radio button selection
+     */
+    private void setBedtimeRadioFromValue(int bedtimeValue) {
+        int radioId;
+        if (bedtimeValue <= 3) {
+            radioId = R.id.rbBedtimeEarly; // 1-3 → Early
+        } else if (bedtimeValue <= 6) {
+            radioId = R.id.rbBedtimeNormal; // 4-6 → Normal
+        } else if (bedtimeValue <= 9) {
+            radioId = R.id.rbBedtimeLate; // 7-9 → Late
+        } else {
+            radioId = R.id.rbBedtimeVeryLate; // 10 → Very Late
+        }
+        binding.rgBedtime.check(radioId);
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();

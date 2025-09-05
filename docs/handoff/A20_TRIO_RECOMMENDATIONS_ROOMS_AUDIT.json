@@ -1,0 +1,226 @@
+{
+  "audit_id": "A20_TRIO_RECOMMENDATIONS_ROOMS_AUDIT",
+  "type": "COMPREHENSIVE_TRIO_RECOMMENDATIONS_ROOMS_AUDIT",
+  "timestamp": "2025-01-28T02:45:00Z",
+  "summary": "Comprehensive audit for OBJECTIV 1 (Trio Recommendations) and OBJECTIV 2 (Rooms Audit/Seed) to eliminate hardcoded data influence and add roommate trio functionality",
+  "objectives": {
+    "OBJECTIV_1": {
+      "description": "Recomandări triouri (grupuri de 3 colegi pentru cameră de 4, tu fiind al 4-lea)",
+      "status": "MISSING",
+      "components": {
+        "backend_trio_endpoint": {
+          "status": "MISSING",
+          "found": [
+            {
+              "item": "existing roommate endpoint",
+              "location": "camin-backend/src/main/java/com/proiect/camin_backend/controller/AiRecommendationController.java:50-61",
+              "description": "GET /api/v1/ai/recommendations/roommates exists for pairs (limit=5)"
+            },
+            {
+              "item": "RecommendationService.recommendRoommates",
+              "location": "camin-backend/src/main/java/com/proiect/camin_backend/service/RecommendationService.java:117-145",
+              "description": "Pair compatibility logic with same-gender filtering, dorm intersection, weighted scoring"
+            }
+          ],
+          "missing": [
+            {
+              "item": "groupSize parameter support",
+              "description": "No groupSize=3 parameter in GET /api/v1/ai/recommendations/roommates endpoint",
+              "fix_needed": "Add groupSize parameter, extend endpoint to handle groupSize=3"
+            },
+            {
+              "item": "recommendRoommateTrios method",
+              "description": "No RecommendationService.recommendRoommateTrios() method for trio generation",
+              "fix_needed": "Implement trio algorithm: pool same-gender candidates, calculate group scores (A-B, A-C, B-C average), dorm intersection logic for all 4 members"
+            }
+          ]
+        },
+        "android_trio_ui": {
+          "status": "MISSING",
+          "found": [
+            {
+              "item": "dedicated roommate screen",
+              "location": "frontend-android-app/src/main/java/com/proiect/camin/ui/recommendations/RoommateRecommendationsActivity.java",
+              "description": "Complete roommate recommendations screen with compatibility details and confirm buttons"
+            },
+            {
+              "item": "roommate adapter",
+              "location": "frontend-android-app/src/main/java/com/proiect/camin/ui/recommendations/RoommateRecommendationsAdapter.java",
+              "description": "Adapter for displaying pair recommendations with score bars"
+            }
+          ],
+          "missing": [
+            {
+              "item": "room size toggle",
+              "description": "No 'Cameră de 2' / 'Cameră de 4' toggle in UI",
+              "fix_needed": "Add Material 3 toggle switch to select between pair (2) and trio (3+user=4) recommendations"
+            },
+            {
+              "item": "trio display logic",
+              "description": "No UI for displaying 3-person groups with 3 avatars and group compatibility",
+              "fix_needed": "Extend adapter to show trio cards with 3 avatars, group score, dormOverlap badge, aggregated reasons"
+            },
+            {
+              "item": "confirmation workflow",
+              "description": "Current confirmation is for pairs only, no trio confirmation workflow",
+              "fix_needed": "Add 'În pasul următor vei confirma echipa' message for trios instead of direct confirmation"
+            }
+          ]
+        }
+      }
+    },
+    "OBJECTIV_2": {
+      "description": "AUDIT ROOMS (seed & DB) to eliminate hardcoded data influence",
+      "status": "PARTIAL",
+      "components": {
+        "rooms_audit_endpoint": {
+          "status": "MISSING",
+          "found": [
+            {
+              "item": "AdminRoomController CRUD",
+              "location": "camin-backend/src/main/java/com/proiect/camin_backend/controller/AdminRoomController.java",
+              "description": "Complete admin room management with create/update/delete/occupy/free operations"
+            }
+          ],
+          "missing": [
+            {
+              "item": "admin rooms audit endpoint",
+              "description": "No GET /api/v1/admin/rooms/audit endpoint for systematic room data analysis",
+              "fix_needed": "Add audit endpoint returning: total rooms per dorm, capacity distribution (2 vs 4), unnamed rooms count, invalid gender_policy count, occupancy inconsistencies"
+            }
+          ]
+        },
+        "rooms_data_integrity": {
+          "status": "FOUND_ISSUES",
+          "found": [
+            {
+              "item": "systematic room generation",
+              "location": "camin-backend/src/main/resources/db/migration/V12__seed_rooms_from_blueprints.sql",
+              "description": "Rooms generated via blueprint system with proper number formatting (LPAD 3 digits)"
+            },
+            {
+              "item": "capacity distribution",
+              "location": "camin-backend/src/main/resources/db/migration/V12__seed_rooms_from_blueprints.sql:12-53",
+              "description": "P22/P16: capacity 2 (454 rooms), P3/P5/P6: capacity 4 (287 rooms)"
+            }
+          ],
+          "missing": [
+            {
+              "item": "room names",
+              "description": "Room.name field is NULL for all generated rooms - only numbers exist",
+              "fix_needed": "Add room naming logic: fallback display '(fără nume) – {Dorm} – cap:{2/4} – {occupied}/{capacity}'"
+            },
+            {
+              "item": "gender policy defaults",
+              "description": "gender_policy not set in V12 migration - may be NULL/invalid",
+              "fix_needed": "Audit shows rooms without proper M/F gender_policy assignment"
+            },
+            {
+              "item": "occupancy consistency",
+              "description": "No validation between bedsOccupied field and actual room_assignments",
+              "fix_needed": "Audit endpoint should detect rooms marked occupied without occupants and vice versa"
+            }
+          ]
+        },
+        "android_admin_rooms": {
+          "status": "PARTIAL",
+          "found": [
+            {
+              "item": "existing admin UI",
+              "location": "frontend-android-app/src/main/java/com/proiect/camin/ui/admin/RoomManagementActivity.java",
+              "description": "Admin room management screen exists"
+            }
+          ],
+          "missing": [
+            {
+              "item": "name field handling",
+              "description": "No handling for rooms without names in admin UI list",
+              "fix_needed": "Display fallback for unnamed rooms, add name field editor"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "gap_matrix": [
+    {
+      "module": "Backend Trio Recommendations",
+      "endpoint": "/api/v1/ai/recommendations/roommates?groupSize=3",
+      "android_screen": "RoommateRecommendationsActivity toggle",
+      "status": "MISSING",
+      "evidence": "No groupSize parameter, no recommendRoommateTrios method, no Android toggle",
+      "fix_plan": "1. Add groupSize param to endpoint, 2. Implement trio algorithm, 3. Add Android toggle UI"
+    },
+    {
+      "module": "Rooms Audit Backend", 
+      "endpoint": "/api/v1/admin/rooms/audit",
+      "android_screen": "AdminRoomManagementActivity", 
+      "status": "MISSING",
+      "evidence": "No audit endpoint exists, room names NULL, gender_policy inconsistencies",
+      "fix_plan": "1. Create audit endpoint, 2. Add room integrity checks, 3. Add fallback name display"
+    },
+    {
+      "module": "Room Data Consistency",
+      "endpoint": "Database integrity",
+      "android_screen": "Room listings",
+      "status": "PARTIAL", 
+      "evidence": "Systematic generation OK, but missing names/gender_policy/occupancy validation",
+      "fix_plan": "1. Add name fallback logic, 2. Fix gender_policy defaults, 3. Add occupancy validation"
+    }
+  ],
+  "test_plan": [
+    {
+      "test_name": "Backend Trio Recommendations",
+      "commands": [
+        "curl -H 'Authorization: Bearer $TOKEN' 'http://localhost:8080/api/v1/ai/recommendations/roommates?studentId=1&groupSize=3&limit=5'",
+        "# Should return array of trio objects: [{members:[id1,id2,id3], score:0.85, dormOverlap:true, reasons:[...]}]"
+      ]
+    },
+    {
+      "test_name": "Rooms Audit Endpoint", 
+      "commands": [
+        "curl -H 'Authorization: Bearer $ADMIN_TOKEN' 'http://localhost:8080/api/v1/admin/rooms/audit'",
+        "# Should return: {totalRooms, dormDistribution, capacityDistribution, unnamedRooms, invalidGenderPolicy, occupancyInconsistencies}"
+      ]
+    },
+    {
+      "test_name": "Android Trio Toggle",
+      "commands": [
+        "# Open RoommateRecommendationsActivity",
+        "# Verify toggle 'Cameră de 2' / 'Cameră de 4' visible",
+        "# Select 'Cameră de 4' → shows trio cards with 3 avatars",
+        "# Verify 'În pasul următor vei confirma echipa' message"
+      ]
+    }
+  ],
+  "ready_commands": [
+    "# Backend compilation and run",
+    "cd camin-backend && mvn -q -DskipTests package",
+    "cd camin-backend && mvn spring-boot:run",
+    "# Android compilation", 
+    "cd frontend-android-app && ./gradlew assembleDebug"
+  ],
+  "implementation_priority": {
+    "high": [
+      "Backend trio endpoint groupSize=3 parameter",
+      "RecommendationService.recommendRoommateTrios() method", 
+      "Rooms audit endpoint /api/v1/admin/rooms/audit"
+    ],
+    "medium": [
+      "Android toggle UI for room size selection",
+      "Trio cards display with 3 avatars",
+      "Room name fallback display logic"
+    ],
+    "low": [
+      "Gender policy migration fix",
+      "Occupancy consistency validation",
+      "Auto-naming suggestions"
+    ]
+  },
+  "acceptance_criteria": {
+    "trio_recommendations": "GET /api/v1/ai/recommendations/roommates?groupSize=3 returns up to 5 trio objects with members array, score 0-1, dormOverlap boolean, reasons array. Same-gender filtering strict, dorm intersection logic for all 4 members.",
+    "rooms_audit": "GET /api/v1/admin/rooms/audit returns comprehensive JSON with room counts by dorm/capacity, unnamed rooms count, gender policy issues, occupancy inconsistencies. Admin UI shows fallback names for unnamed rooms.",
+    "android_integration": "RoommateRecommendationsActivity shows 'Cameră de 2'/'Cameră de 4' toggle. Cameră de 4 shows trio cards with 3 avatars, group score, dorm hints. Shows 'În pasul următor vei confirma echipa' instead of direct confirmation."
+  },
+  "next_steps": "Priority implementation: P20 for trio recommendations backend+Android, P21 for rooms audit endpoint+UI integration. Both can be implemented in parallel as they have minimal dependencies."
+}

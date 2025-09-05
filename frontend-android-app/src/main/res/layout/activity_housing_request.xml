@@ -154,22 +154,37 @@
                     android:value="2"
                     android:layout_marginBottom="16dp" />
 
-                <!-- Medical Note -->
-                <com.google.android.material.textfield.TextInputLayout
+                <!-- Choose Own Roommate -->
+                <TextView
+                    android:id="@+id/tvRoommateQuestion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:hint="Nota medicala (optional)"
-                    app:counterEnabled="true"
-                    app:counterMaxLength="255">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etMedicalNote"
-                        android:layout_width="match_parent"
+                    android:text="@string/choose_roommate_question"
+                    android:textAppearance="?attr/textAppearanceSubtitle1"
+                    android:layout_marginBottom="8dp" />
+
+                <RadioGroup
+                    android:id="@+id/rgChooseRoommate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="16dp">
+
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/rbRoommateYes"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:inputType="textMultiLine"
-                        android:maxLines="3"
-                        android:maxLength="255" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:text="@string/yes"
+                        android:layout_marginEnd="24dp" />
+
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/rbRoommateNo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/no"
+                        android:checked="true" />
+
+                </RadioGroup>
 
                 <!-- Submit Button -->
                 <com.google.android.material.button.MaterialButton

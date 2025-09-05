@@ -10,6 +10,10 @@ public class DormDto {
     private String name;
     private String dormCode;
     private String address;
+    private Double latitude;
+    private Double longitude;
+    private Integer roomsCount;
+    private String planLink;
     private Boolean hasSharedKitchen;
     private Boolean active;
     private Integer totalRooms;

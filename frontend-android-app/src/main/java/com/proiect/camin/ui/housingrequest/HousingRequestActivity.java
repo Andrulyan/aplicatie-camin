@@ -12,8 +12,10 @@ import com.proiect.camin.data.TokenStore;
 import com.proiect.camin.databinding.ActivityHousingRequestBinding;
 import com.proiect.camin.model.dto.HousingRequestDto;
 import com.proiect.camin.model.dto.HousingRequestCreateDto;
+import com.proiect.camin.model.dto.HousingDeadlineDto;
 import com.proiect.camin.network.RetrofitProvider;
 import com.proiect.camin.network.StudentApi;
+import com.proiect.camin.network.AdminApi;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -25,11 +27,14 @@ public class HousingRequestActivity extends AppCompatActivity {
     
     private ActivityHousingRequestBinding binding;
     private StudentApi studentApi;
+    private AdminApi adminApi;
     private TokenStore tokenStore;
     private HousingRequestAdapter adapter;
     
     private HousingRequestDto currentRequest;
     private boolean isEditMode = false;
+    private boolean isDeadlinePassed = false;
+    private String userGender = null;
     
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,11 +44,12 @@ public class HousingRequestActivity extends AppCompatActivity {
         
         tokenStore = TokenStore.getInstance(this);
         studentApi = RetrofitProvider.get(this).create(StudentApi.class);
+        adminApi = RetrofitProvider.get(this).create(AdminApi.class);
         
         setupToolbar();
         setupRecyclerView();
         setupButtons();
-        loadHousingRequests();
+        checkDeadlineAndLoadData();
     }
     
     private void setupToolbar() {
@@ -165,7 +171,7 @@ public class HousingRequestActivity extends AppCompatActivity {
             binding.etDormPref2.setText(currentRequest.getDormPref2());
             binding.etDormPref3.setText(currentRequest.getDormPref3());
             binding.sliderRoomSize.setValue(currentRequest.getRoomSizePref() != null ? currentRequest.getRoomSizePref() : 2);
-            binding.etMedicalNote.setText(currentRequest.getMedicalNote());
+            // Medical note removed from UI in P18 implementation
         }
     }
     
@@ -242,19 +248,60 @@ public class HousingRequestActivity extends AppCompatActivity {
         });
     }
     
+    private void checkDeadlineAndLoadData() {
+        // First check the housing deadline
+        adminApi.getHousingDeadline().enqueue(new Callback<HousingDeadlineDto>() {
+            @Override
+            public void onResponse(Call<HousingDeadlineDto> call, Response<HousingDeadlineDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    isDeadlinePassed = response.body().isPassed();
+                    updateUIBasedOnDeadline();
+                }
+                loadHousingRequests();
+                setupRoommateQuestion();
+            }
+            
+            @Override
+            public void onFailure(Call<HousingDeadlineDto> call, Throwable t) {
+                Log.w(TAG, "Failed to get housing deadline, allowing editing", t);
+                isDeadlinePassed = false;
+                loadHousingRequests();
+                setupRoommateQuestion();
+            }
+        });
+    }
+    
+    private void updateUIBasedOnDeadline() {
+        if (isDeadlinePassed) {
+            // Show read-only banner and disable form
+            binding.cardRequestForm.setVisibility(View.GONE);
+            // TODO: Add deadline banner
+        }
+    }
+    
+    private void setupRoommateQuestion() {
+        // Get user gender from token store and set appropriate question text
+        Long userId = tokenStore.getUserId();
+        if (userId != null) {
+            // For now, use generic text. Could be enhanced to fetch user details
+            binding.tvRoommateQuestion.setText(R.string.choose_roommate_question);
+        }
+    }
+    
     private HousingRequestCreateDto createRequestFromForm() {
         String dormPref1 = binding.etDormPref1.getText().toString().trim();
         String dormPref2 = binding.etDormPref2.getText().toString().trim();
         String dormPref3 = binding.etDormPref3.getText().toString().trim();
         Integer roomSize = (int) binding.sliderRoomSize.getValue();
-        String medicalNote = binding.etMedicalNote.getText().toString().trim();
+        Boolean chooseOwnRoommate = binding.rbRoommateYes.isChecked();
         
         return new HousingRequestCreateDto(
                 TextUtils.isEmpty(dormPref1) ? null : dormPref1,
                 TextUtils.isEmpty(dormPref2) ? null : dormPref2,
                 TextUtils.isEmpty(dormPref3) ? null : dormPref3,
                 roomSize,
-                TextUtils.isEmpty(medicalNote) ? null : medicalNote
+                null, // medicalNote removed
+                chooseOwnRoommate
         );
     }
     
@@ -272,6 +319,30 @@ public class HousingRequestActivity extends AppCompatActivity {
         Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT)
                 .setBackgroundTint(getColor(R.color.success_color))
                 .show();
+    }
+    
+    private void showRecommendationsHint() {
+        // Show a hint that recommendations are available
+        Snackbar.make(binding.getRoot(), "Poti vedea recomandari de studenti in Home!", Snackbar.LENGTH_LONG)
+                .setAction("OK", v -> {})
+                .show();
+    }
+    
+    private void populateForm(HousingRequestDto request) {
+        binding.etDormPref1.setText(request.getDormPref1());
+        binding.etDormPref2.setText(request.getDormPref2());
+        binding.etDormPref3.setText(request.getDormPref3());
+        
+        if (request.getRoomSizePref() != null) {
+            binding.sliderRoomSize.setValue(request.getRoomSizePref());
+        }
+        
+        // Set roommate choice
+        if (Boolean.TRUE.equals(request.getChooseOwnRoommate())) {
+            binding.rbRoommateYes.setChecked(true);
+        } else {
+            binding.rbRoommateNo.setChecked(true);
+        }
     }
     
     @Override

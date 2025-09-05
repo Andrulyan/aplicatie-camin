@@ -1,3 +1,387 @@
+You are a senior full-stack pair-programmer for the project “CampusConnect ACS”.
+Goal: Audit → Fix → Test all flows below, with atomic patches and explicit diffs. 
+Ask for CONFIRM at the end of each step before applying code changes.
+
+Invariant rules (apply to all steps):
+- No hardcoding. Use DB and services; Flyway for schema changes; DTOs + validation.
+- Gender policy: never mix M/F in the same room.
+- “Recomandări studenți” tile appears ONLY if chooseOwnRoommate=DA, the student has no active room assignment, and is still before the edit deadline; disappears after assignment.
+- Preferences remain editable after deadline (for forum/events recommendations), but the HOUSING REQUEST becomes read-only after deadline.
+- Use existing modules noted in TASKLOG (mods 01–16). Keep consistency with RecommendationService weighted logic (mod16).
+- Prefer ViewModel/LiveData over passing big lists in Fragment Bundles.
+- All student/admin “Home” greet with full name: “Bine ai venit, {Nume Complet}”.
+- Rename “Director Studenti” → “Căutare studenți”.
+
+Repo assumptions (adjust if needed): 
+- Backend: `camin-backend/` (Maven + Flyway).
+- Android: `frontend-android-app/` (Gradle, Material 3).
+
+Build/test helpers to run when asked:
+- Backend: `mvn -q -DskipTests=false package`
+- Android: `./gradlew -q assembleDebug`
+- Optional scripts in repo: final_smoke_tests.ps1, quick_smoke_test.sh, Postman collection.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 0 — Project scan & safety
+A0 (AUDIT):
+1) Detect project structure, Java packages, Android modules, Gradle/Maven versions.
+2) Parse TASKLOG.md to align with already-done modules.
+3) Verify existence of the following endpoints/classes and note exact file paths:
+   - Student: Preferences, Housing Requests (GET/POST/PUT), Recommendations (roommates/events/threads), Current Room, Tickets.
+   - Admin: Dashboard, Users CRUD, Rooms CRUD, Dorms CRUD, Import CSV, Events CRUD, AI batches (create/list/proposals/commit).
+4) Open Android screens: Home/Dashboard (student & admin), Housing Request screen, MyRoom, Feed (announcements/events/forum/reco), Tickets, “Director Studenti”, Admin sub-screens.
+
+OUTPUT: Tree summary + FOUND/MISSING.
+
+CONFIRM to continue with fixes.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 1 — Fix ADMIN dashboard crash + add toolbar back buttons
+A1 (AUDIT):
+- Reproduce crash. Locate where `AdminDashboardDto$LatestRequestItem` is passed through Bundle and is not Parcelable.
+- List all admin sub-screens lacking a visible back button.
+
+B1 (BUILD):
+- Fix: remove passing lists through Bundle; re-fetch via ViewModel/Repository in onCreate(), or implement Parcelable on needed items (prefer re-fetch).
+- Add toolbar back navigation to: Gestionare Studenți, Gestionare Camere, Gestionare Cămine, Import CSV, Create Event, AI Repartizare.
+- Add null/empty guards for admin quick actions view states.
+
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 2 — Housing Request flow (chooseOwnRoommate + deadline + errors)
+A2 (AUDIT):
+- Entity/DTO HousingRequest: verify boolean `chooseOwnRoommate` (or equivalent). 
+- Check Android Housing Request screen: presence of “Nota medicala (optional)” and submit handler; log the failing POST (toast “nu s-a putut trimite cererea”) and list backend errors.
+- Check if a deadline exists anywhere (Settings/Config table or env). 
+
+B2 (BUILD):
+Backend
+- If missing: add `chooseOwnRoommate` to HousingRequest + Flyway migration (index if needed).
+- New Admin endpoints:
+  * GET/PUT `/api/v1/admin/housing-deadline` → ISO datetime stored in a Settings table (create if missing).
+- New Student endpoint:
+  * POST `/api/v1/students/{id}/roommate-choice` { peerId } → validates same gender, not already assigned; if a suitable room exists in common preferred dorms (priority 1→3), assign both; else put pair on waitlist (with explanatory status).
+- Update Student GET `/students/{id}/housing-requests` to include `chooseOwnRoommate` and `isEditable` (computed from deadline).
+- Uniform error handling for submit failures (ControllerAdvice).
+
+Android
+- Remove “Nota medicala (optional)” field from Housing Request UI.
+- Add the question: “Dorești să îți alegi singur {colegul/colega} de cameră?” with DA/NU (label resolves from Profile.gender).
+- On successful POST: auto-refresh Home and show a new card “Recomandări studenți” only if `chooseOwnRoommate=DA`, user unassigned, before deadline.
+- If deadline passed: make Request screen read-only with banner “Editările s-au închis la {datetime}”.
+
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 3 — Roommate recommendations: 5 suggestions, same gender, dorm-aware, weighted reasons
+A3 (AUDIT):
+- Inspect RecommendationService.recommendRoommates(): confirm same-gender filter and weighted reasons (mod16).
+- Verify dorm preference awareness (intersection of the two users’ top dorm choices). If missing, note where to inject.
+
+B3 (BUILD):
+- Filter candidates by same gender (strict).
+- Prefer candidates sharing at least one dorm from each student’s (P1→P3) preferences; if none, still return top 5 but mark “preferințe cămin nu coincid”.
+- Limit to 5; sort by score desc; include 2–3 weighted reasons (e.g., Liniște 6.0, Curățenie 5.5, Fumător: compatibil).
+- Android “Recomandări studenți” screen: list cards with score bar (0–100%), reasons, dorm overlap hint, button “Confirmă colegul” → POST roommate-choice.
+
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 4 — MyRoom details & sync both students
+A4 (AUDIT):
+- Check backend DTO for `current-room`: has dorm, room number, bathroomType (hol/intern), and roommates with faculty/level/year?
+- Check Android MyRoom UI.
+
+B4 (BUILD):
+- Extend backend DTO with: bathroomType, dorm address, roommates [{fullName, faculty, level, year}].
+- Android MyRoom: display all fields; after roommate-choice success, navigate to MyRoom and refresh.
+
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 5 — Forum: create threads/posts, click name → profile, DMs MVP
+A5 (AUDIT):
+- Confirm CRUD for categories (general/events/support), threads, posts.
+- Check if author name is tappable and whether a profile screen exists.
+- Detect any existing DM module.
+
+B5 (BUILD):
+Backend
+- Add lightweight DMs: Conversation(id, members[2]), Message(id, conversationId, senderId, text, createdAt).
+- Endpoints: POST /dm/start, GET /dm/{id}/messages, POST /dm/{id}/messages. Basic RBAC (two members only).
+
+Android
+- Forum: author name → ProfileActivity (GET /students/{id}/profile).
+- Add ChatActivity (RecyclerView + input) to handle DMs (start or open).
+
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 6 — Split Feed & Sesizări; attachments (camera/gallery)
+A6 (AUDIT):
+- Check current FAB in Feed for tickets; verify ticket attachments API & storage path.
+
+B6 (BUILD):
+- Remove FAB from Feed; add a top-level “Sesizări” tile in Home.
+- ReportIssueActivity: category, title, description, add photo (gallery or camera), upload multipart; store to backend `storage/attachments`.
+
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 7 — Events: initial states off, propose → admin approve, live refresh, score explanation
+A7 (AUDIT):
+- Ensure Interested/Going default = false.
+- Look for “event suggestion” by students and “admin approve” endpoints; real-time update method.
+
+B7 (BUILD):
+- Student: POST /events/suggestions (title, when, where, desc).
+- Admin: approve via POST /admin/events/{id}/approve (validates start<end and start>now).
+- Android: on Events, both toggles start off; add “Propune eveniment”.
+- Add polling every 30s (or WS if available).
+- Recommendation scores: show brief text under score (“∈[0,1], similaritate ponderată; >0.7 foarte bun”).
+
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 8 — “Căutare studenți” + profile + DM shortcut
+A8 (AUDIT):
+- Confirm rename “Director Studenti”→“Căutare studenți”.
+- Verify fields shown (faculty, year, dorm, room) and existence of “Trimite mesaj”.
+
+B8 (BUILD):
+- Search by name/email; open Profile; “Mesaj privat” → ChatActivity (DMs from STEP 5).
+
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 9 — Admin: Students CRUD (defaults + preferences), levels/years
+A9 (AUDIT):
+- Reproduce failure when creating a new student. 
+- Verify if special category (orphan/parent_professor) appears for edit.
+- Confirm year options against level (Licență 1–4, Master 1–2, Doctorat 1–4).
+
+B9 (BUILD):
+- On create: set password="Start123!" and mustChangePassword=true.
+- Also insert default preferences row (values=5, weights=5).
+- On delete student: delete corresponding preferences row.
+- Enforce level→year validation backend + dynamic UI select.
+
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 10 — Admin: Rooms UX (capacity rules, occupants, search & filters)
+A10 (AUDIT):
+- Confirm room fields and current editor behaviors.
+- Check if capacity is constrained by dorm (P16/P22=2, P3/P5/P6=4).
+- Verify display of occupants and search.
+
+B10 (BUILD):
+- When dorm is selected: limit capacity choices accordingly.
+- Show occupants (names, tap → profile).
+- Add search: by student name/email → show his room; by room id; filters: Occupied/Partial/Vacant.
+- Enforce gender policy at room level.
+
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 11 — Admin: Dorms enrichment (address, coords, room count, plan link)
+A11 (AUDIT):
+- Check current fields of dorm model and cascade behavior on delete.
+
+B11 (BUILD):
+- Add fields: address (default Splaiul Independenței 290, Regie, S6, București), lat, lon, roomsCount, planLink.
+- Safer delete: prevent delete if occupants exist (message), or implement migration batch to evacuate (choose safe option).
+- UI to edit/view these fields, open planLink.
+
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 12 — Admin quick actions: Import CSV, Create Event, AI batch
+A12 (AUDIT):
+- Enter Import CSV: capture crashes/timeouts both Android and backend logs.
+- Create Event: confirm validation; confirm that default times are ≥ now.
+- AI Batch: current UI asks for dorm+gender; compare with desired (dorm-only or all dorms). “Batchuri existente” meaning and actions.
+
+B12 (BUILD):
+- Import CSV: robust error handling, progress UI, larger timeouts, clear success/fail toasts.
+- Create Event: validate time windows, pre-fill with next whole hour; honor timezone.
+- AI Batch: selector “Toate caminele” sau “Un camin”. Generate proposals for all SUBMITTED requests without personalized roommate; enforce gender policy; commit creates Contracts+Payments; status explanation (Draft/Proposed/Committed).
+- Fix any NPEs when opening these screens.
+
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 13 — Real-time MVP
+B13 (BUILD):
+- Polling 30–45s on: Events list, MyRoom (until assigned), Admin KPI dashboard.
+- Show “Ultima actualizare: HH:mm:ss” where relevant.
+Run build/tests. Show diff.  
+ASK CONFIRM to apply.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 14 — Final cosmetics & copy
+B14 (BUILD):
+- Home greetings with full name (student/admin).
+- Rename in UI: “Director Studenti”→“Căutare studenți”.
+- Clarify recommendation score labels and error toasts across app.
+
+Run full build/tests; export a brief CHANGELOG with files touched.
+
+────────────────────────────────────────────────────────────────────────────
+
+DELIVERABLES PER STEP
+- Short summary (what changed, why).
+- Diffs (backend + Android).
+- How to test (exact endpoints/flows).
+- Any DB migrations (Flyway Vxx).
+- Rollback notes.
+
+If any test fails, STOP and show logs; ask before retrying.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #0
 SHORT HEADER
 - Use Project Rules — Unified (read handoff if present).

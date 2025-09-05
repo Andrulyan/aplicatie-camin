@@ -101,6 +101,15 @@ public class MyRoomActivity extends AppCompatActivity {
     private void updateRoomInfo(RoomAssignmentDetailsDto roomDetails) {
         binding.textRoomNumber.setText("Camera " + roomDetails.getRoomNumber());
         binding.textDormName.setText(roomDetails.getDormName());
+        
+        // Display dorm address if available
+        if (roomDetails.getDormAddress() != null && !roomDetails.getDormAddress().isEmpty()) {
+            binding.textDormAddress.setText(roomDetails.getDormAddress());
+            binding.textDormAddress.setVisibility(View.VISIBLE);
+        } else {
+            binding.textDormAddress.setVisibility(View.GONE);
+        }
+        
         binding.textRoomType.setText(getRoomTypeText(roomDetails.getRoomType()));
         binding.textFloor.setText("Etajul " + roomDetails.getFloor());
         binding.textCapacity.setText(roomDetails.getBedsOccupied() + "/" + roomDetails.getCapacity() + " locuri ocupate");
@@ -108,6 +117,14 @@ public class MyRoomActivity extends AppCompatActivity {
         // Room features
         binding.chipBathroom.setVisibility(roomDetails.getHasBathroom() ? View.VISIBLE : View.GONE);
         binding.chipKitchen.setVisibility(roomDetails.getHasKitchen() ? View.VISIBLE : View.GONE);
+        
+        // Bathroom type
+        if (roomDetails.getBathroomType() != null) {
+            binding.chipBathroomType.setText(getBathroomTypeText(roomDetails.getBathroomType()));
+            binding.chipBathroomType.setVisibility(View.VISIBLE);
+        } else {
+            binding.chipBathroomType.setVisibility(View.GONE);
+        }
         
         // Assignment period
         String period = "Din " + roomDetails.getFromDate().toString();
@@ -129,6 +146,16 @@ public class MyRoomActivity extends AppCompatActivity {
             case "TRIPLE": return "Camera triplă";
             case "QUAD": return "Camera cvadruplă";
             default: return roomType;
+        }
+    }
+    
+    private String getBathroomTypeText(String bathroomType) {
+        switch (bathroomType) {
+            case "PRIVATE": return "Baie proprie";
+            case "SHARED_FLOOR": return "Baie comună etaj";
+            case "SHARED_WING": return "Baie comună sectie";
+            case "NONE": return "Fără baie";
+            default: return bathroomType;
         }
     }
     

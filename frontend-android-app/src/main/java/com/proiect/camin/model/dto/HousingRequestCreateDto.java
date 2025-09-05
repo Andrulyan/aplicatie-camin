@@ -6,18 +6,20 @@ public class HousingRequestCreateDto {
     private String dormPref3;
     private Integer roomSizePref;
     private String medicalNote;
+    private Boolean chooseOwnRoommate;
 
     // Default constructor
     public HousingRequestCreateDto() {}
 
     // Constructor with all fields
     public HousingRequestCreateDto(String dormPref1, String dormPref2, String dormPref3, 
-                                  Integer roomSizePref, String medicalNote) {
+                                  Integer roomSizePref, String medicalNote, Boolean chooseOwnRoommate) {
         this.dormPref1 = dormPref1;
         this.dormPref2 = dormPref2;
         this.dormPref3 = dormPref3;
         this.roomSizePref = roomSizePref;
         this.medicalNote = medicalNote;
+        this.chooseOwnRoommate = chooseOwnRoommate;
     }
 
     // Getters and Setters
@@ -35,6 +37,9 @@ public class HousingRequestCreateDto {
     
     public String getMedicalNote() { return medicalNote; }
     public void setMedicalNote(String medicalNote) { this.medicalNote = medicalNote; }
+    
+    public Boolean getChooseOwnRoommate() { return chooseOwnRoommate; }
+    public void setChooseOwnRoommate(Boolean chooseOwnRoommate) { this.chooseOwnRoommate = chooseOwnRoommate; }
 
     // Validation helper
     public boolean isValid() {

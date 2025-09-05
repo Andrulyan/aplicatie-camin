@@ -22,6 +22,7 @@ public class RoomAssignmentDetailsDto {
     private Integer bedsOccupied;
     private Boolean hasBathroom;
     private Boolean hasKitchen;
+    private String bathroomType; // PRIVATE, SHARED_FLOOR, SHARED_WING, NONE
     private BigDecimal monthlyRent;
     private String genderPolicy;
     
@@ -76,6 +77,9 @@ public class RoomAssignmentDetailsDto {
     public Boolean getHasKitchen() { return hasKitchen; }
     public void setHasKitchen(Boolean hasKitchen) { this.hasKitchen = hasKitchen; }
     
+    public String getBathroomType() { return bathroomType; }
+    public void setBathroomType(String bathroomType) { this.bathroomType = bathroomType; }
+    
     public BigDecimal getMonthlyRent() { return monthlyRent; }
     public void setMonthlyRent(BigDecimal monthlyRent) { this.monthlyRent = monthlyRent; }
     
@@ -104,6 +108,9 @@ public class RoomAssignmentDetailsDto {
         private Long studentId;
         private String studentName;
         private String studentEmail;
+        private String faculty;
+        private String studyLevel; // L/M/D
+        private Integer year;      // year of study
         private LocalDate assignedFrom;
         private boolean isCurrentUser;
         
@@ -118,6 +125,15 @@ public class RoomAssignmentDetailsDto {
         
         public String getStudentEmail() { return studentEmail; }
         public void setStudentEmail(String studentEmail) { this.studentEmail = studentEmail; }
+        
+        public String getFaculty() { return faculty; }
+        public void setFaculty(String faculty) { this.faculty = faculty; }
+        
+        public String getStudyLevel() { return studyLevel; }
+        public void setStudyLevel(String studyLevel) { this.studyLevel = studyLevel; }
+        
+        public Integer getYear() { return year; }
+        public void setYear(Integer year) { this.year = year; }
         
         public LocalDate getAssignedFrom() { return assignedFrom; }
         public void setAssignedFrom(LocalDate assignedFrom) { this.assignedFrom = assignedFrom; }

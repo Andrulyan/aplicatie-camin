@@ -17,17 +17,20 @@ public class RecommendationService {
     private final EventSignupRepository eventSignupRepository;
     private final UserRepository userRepository;
     private final PreferenceProfileRepository preferenceProfileRepository;
+    private final HousingRequestRepository housingRequestRepository;
 
     public RecommendationService(EventRepository eventRepository,
                                 ForumThreadRepository forumThreadRepository,
                                 EventSignupRepository eventSignupRepository,
                                 UserRepository userRepository,
-                                PreferenceProfileRepository preferenceProfileRepository) {
+                                PreferenceProfileRepository preferenceProfileRepository,
+                                HousingRequestRepository housingRequestRepository) {
         this.eventRepository = eventRepository;
         this.forumThreadRepository = forumThreadRepository;
         this.eventSignupRepository = eventSignupRepository;
         this.userRepository = userRepository;
         this.preferenceProfileRepository = preferenceProfileRepository;
+        this.housingRequestRepository = housingRequestRepository;
     }
 
     /**
@@ -50,6 +53,7 @@ public class RecommendationService {
             double score = calculateEventScore(event, userVector, studentId);
             
             Map<String, Object> reasons = new HashMap<>();
+            reasons.put("type", "event");
             reasons.put("overlapTags", getOverlapTags(event.getTags(), userVector));
             reasons.put("fromPreferences", getPreferenceReasons(student));
             reasons.put("popularity", getEventPopularity(event));
@@ -86,6 +90,7 @@ public class RecommendationService {
             double score = calculateThreadScore(thread, userVector);
             
             Map<String, Object> reasons = new HashMap<>();
+            reasons.put("type", "thread");
             reasons.put("overlapTags", getOverlapTags(thread.getTags(), userVector));
             reasons.put("fromPreferences", getPreferenceReasons(student));
             reasons.put("popularity", 0.0); // Pentru thread-uri nu avem likes momentan
@@ -107,6 +112,7 @@ public class RecommendationService {
 
     /**
      * Recomandari colegi de camera pe baza compatibilitatii preference_profiles
+     * Cu logica de intersectie dorm preferences si filtru strict same-gender
      */
     public List<RecommendationDto> recommendRoommates(Long studentId, String gender, Long dormId, int limit) {
         User student = userRepository.findById(studentId)
@@ -115,73 +121,451 @@ public class RecommendationService {
         PreferenceProfile studentProfile = preferenceProfileRepository.findById(studentId)
                 .orElseThrow(() -> new RuntimeException("Student preference profile not found"));
 
-        // Gasesc potentiali colegi de camera
-        List<User> candidates = userRepository.findPotentialRoommates(studentId, gender, dormId);
+        // Get student's housing request to extract dorm preferences
+        List<HousingRequest> studentRequests = housingRequestRepository.findByStudentId(studentId);
+        HousingRequest studentRequest = studentRequests.stream()
+                .filter(hr -> hr.getStatus() == HousingRequestStatus.SUBMITTED || hr.getStatus() == HousingRequestStatus.PROPOSED)
+                .findFirst()
+                .orElse(null);
 
+        List<String> studentDormPrefs = new ArrayList<>();
+        if (studentRequest != null) {
+            if (studentRequest.getDormPref1() != null) studentDormPrefs.add(studentRequest.getDormPref1());
+            if (studentRequest.getDormPref2() != null) studentDormPrefs.add(studentRequest.getDormPref2());
+            if (studentRequest.getDormPref3() != null) studentDormPrefs.add(studentRequest.getDormPref3());
+        }
+
+        // Ensure strict same-gender filtering - pass Gender enum directly
+        Gender studentGender = student.getGender(); // Use enum directly from student
+        
+        // Find candidates with dorm intersection or all candidates if no intersection - STRICT same gender
+        List<User> allCandidates = userRepository.findPotentialRoommates(studentId, studentGender, null);
+        
+        // DEBUG: Log gender filtering
+        System.out.println("DEBUG: Student ID " + studentId + " has gender: " + studentGender);
+        System.out.println("DEBUG: Found " + allCandidates.size() + " candidates");
+        for (User candidate : allCandidates) {
+            System.out.println("DEBUG: Candidate " + candidate.getId() + " (" + candidate.getFullName() + ") has gender: " + candidate.getGender());
+        }
+        
         List<RecommendationDto> recommendations = new ArrayList<>();
+        List<RecommendationDto> noIntersectionCandidates = new ArrayList<>();
 
-        for (User candidate : candidates) {
+        for (User candidate : allCandidates) {
             PreferenceProfile candidateProfile = preferenceProfileRepository.findById(candidate.getId())
                     .orElse(null);
             
             if (candidateProfile == null) continue;
 
+            // Check if candidate has housing request and dorm intersection
+            List<HousingRequest> candidateRequests = housingRequestRepository.findByStudentId(candidate.getId());
+            HousingRequest candidateRequest = candidateRequests.stream()
+                    .filter(hr -> hr.getStatus() == HousingRequestStatus.SUBMITTED || hr.getStatus() == HousingRequestStatus.PROPOSED)
+                    .findFirst()
+                    .orElse(null);
+
+            List<String> candidateDormPrefs = new ArrayList<>();
+            if (candidateRequest != null) {
+                if (candidateRequest.getDormPref1() != null) candidateDormPrefs.add(candidateRequest.getDormPref1());
+                if (candidateRequest.getDormPref2() != null) candidateDormPrefs.add(candidateRequest.getDormPref2());
+                if (candidateRequest.getDormPref3() != null) candidateDormPrefs.add(candidateRequest.getDormPref3());
+            }
+
+            // Check dorm intersection
+            List<String> dormIntersection = studentDormPrefs.stream()
+                    .filter(candidateDormPrefs::contains)
+                    .collect(Collectors.toList());
+
             double compatibility = calculateRoommateCompatibility(studentProfile, candidateProfile);
             
-            Map<String, Object> reasons = new HashMap<>();
-            reasons.put("compatibilityScore", compatibility);
-            reasons.put("cleanlinessDiff", Math.abs(studentProfile.getCleanliness() - candidateProfile.getCleanliness()));
-            reasons.put("quietHoursDiff", Math.abs(studentProfile.getQuietHours() - candidateProfile.getQuietHours()));
-            reasons.put("sociabilityDiff", Math.abs(studentProfile.getSociability() - candidateProfile.getSociability()));
-            reasons.put("smokerMatch", studentProfile.getSmoker().equals(candidateProfile.getSmoker()));
+            // Add dorm intersection bonus to compatibility
+            if (!dormIntersection.isEmpty()) {
+                double dormBonus = 0.1 * dormIntersection.size(); // Bonus for each matching preference
+                compatibility = Math.min(1.0, compatibility + dormBonus);
+            }
+            
+            Map<String, Object> reasons = buildRoommateReasons(studentProfile, candidateProfile, dormIntersection, 
+                                                             studentDormPrefs, candidateDormPrefs);
 
-            recommendations.add(RecommendationDto.builder()
+            RecommendationDto recommendation = RecommendationDto.builder()
                     .itemId(candidate.getId())
                     .title(candidate.getFullName())
                     .score(compatibility)
                     .reasons(reasons)
-                    .build());
+                    .build();
+
+            if (!dormIntersection.isEmpty()) {
+                recommendations.add(recommendation);
+            } else {
+                noIntersectionCandidates.add(recommendation);
+            }
         }
 
-        return recommendations.stream()
-                .sorted((a, b) -> Double.compare(b.getScore(), a.getScore()))
-                .limit(limit)
+        // Sort by compatibility score
+        recommendations.sort((a, b) -> Double.compare(b.getScore(), a.getScore()));
+        noIntersectionCandidates.sort((a, b) -> Double.compare(b.getScore(), a.getScore()));
+
+        // If we have candidates with dorm intersection, use them first, otherwise use top candidates
+        List<RecommendationDto> finalRecommendations = new ArrayList<>(recommendations);
+        if (finalRecommendations.size() < limit) {
+            int remaining = limit - finalRecommendations.size();
+            finalRecommendations.addAll(noIntersectionCandidates.stream()
+                    .limit(remaining)
+                    .collect(Collectors.toList()));
+        }
+
+        // Limit to maximum 5 results and apply final limit
+        return finalRecommendations.stream()
+                .limit(Math.min(5, limit))
                 .collect(Collectors.toList());
     }
 
     /**
-     * Genereaza vectorul utilizatorului pe baza preferintelor
+     * Build comprehensive reasons for roommate recommendations including dorm intersection info
+     */
+    private Map<String, Object> buildRoommateReasons(PreferenceProfile studentProfile, PreferenceProfile candidateProfile,
+                                                   List<String> dormIntersection, List<String> studentDormPrefs, 
+                                                   List<String> candidateDormPrefs) {
+        Map<String, Object> reasons = new HashMap<>();
+        reasons.put("type", "roommate");
+        
+        // Compatibility score
+        double compatibility = calculateRoommateCompatibility(studentProfile, candidateProfile);
+        reasons.put("compatibilityScore", compatibility);
+        
+        // Dorm intersection information
+        reasons.put("dormIntersection", dormIntersection);
+        reasons.put("studentDormPrefs", studentDormPrefs);
+        reasons.put("candidateDormPrefs", candidateDormPrefs);
+        reasons.put("dormPreferencesCoincide", !dormIntersection.isEmpty());
+        if (dormIntersection.isEmpty()) {
+            reasons.put("dormMessage", "Preferințele de cămin nu coincid");
+        } else {
+            reasons.put("dormMessage", "Căminuri comune preferate: " + String.join(", ", dormIntersection));
+        }
+        
+        // Calculate weighted differences for accurate display - top 2-3 most impactful
+        Map<String, Double> impacts = new HashMap<>();
+        
+        double cleanDiff = Math.abs(studentProfile.getCleanliness() - candidateProfile.getCleanliness());
+        double cleanWeight = (studentProfile.getWCleanliness() + candidateProfile.getWCleanliness()) / 2.0;
+        double cleanImpact = cleanWeight * cleanDiff;
+        impacts.put("cleanliness", cleanImpact);
+        reasons.put("cleanlinessDiff", cleanDiff);
+        reasons.put("cleanlinessWeight", cleanWeight);
+        reasons.put("cleanlinessWeightedImpact", cleanImpact);
+        
+        double quietDiff = Math.abs(studentProfile.getQuietHours() - candidateProfile.getQuietHours());
+        double quietWeight = (studentProfile.getWQuietHours() + candidateProfile.getWQuietHours()) / 2.0;
+        double quietImpact = quietWeight * quietDiff;
+        impacts.put("quietHours", quietImpact);
+        reasons.put("quietHoursDiff", quietDiff);
+        reasons.put("quietHoursWeight", quietWeight);
+        reasons.put("quietHoursWeightedImpact", quietImpact);
+        
+        double socialDiff = Math.abs(studentProfile.getSociability() - candidateProfile.getSociability());
+        double socialWeight = (studentProfile.getWSociability() + candidateProfile.getWSociability()) / 2.0;
+        double socialImpact = socialWeight * socialDiff;
+        impacts.put("sociability", socialImpact);
+        reasons.put("sociabilityDiff", socialDiff);
+        reasons.put("sociabilityWeight", socialWeight);
+        reasons.put("sociabilityWeightedImpact", socialImpact);
+        
+        double bedDiff = Math.abs(studentProfile.getBedtime() - candidateProfile.getBedtime());
+        double bedWeight = (studentProfile.getWBedtime() + candidateProfile.getWBedtime()) / 2.0;
+        double bedImpact = bedWeight * bedDiff;
+        impacts.put("bedtime", bedImpact);
+        reasons.put("bedtimeDiff", bedDiff);
+        reasons.put("bedtimeWeight", bedWeight);
+        reasons.put("bedtimeWeightedImpact", bedImpact);
+        
+        double acDiff = Math.abs(studentProfile.getAcUsage() - candidateProfile.getAcUsage());
+        double acWeight = (studentProfile.getWAcUsage() + candidateProfile.getWAcUsage()) / 2.0;
+        double acImpact = acWeight * acDiff;
+        impacts.put("acUsage", acImpact);
+        reasons.put("acUsageDiff", acDiff);
+        reasons.put("acUsageWeight", acWeight);
+        reasons.put("acUsageWeightedImpact", acImpact);
+        
+        boolean smokerMatch = studentProfile.getSmoker().equals(candidateProfile.getSmoker());
+        double smokerWeight = (studentProfile.getWSmoker() + candidateProfile.getWSmoker()) / 2.0;
+        reasons.put("smokerMatch", smokerMatch);
+        reasons.put("smokerWeight", smokerWeight);
+        if (!smokerMatch) {
+            double smokerPenalty = smokerWeight * 25.0;
+            impacts.put("smoker", smokerPenalty);
+            reasons.put("smokerWeightedPenalty", smokerPenalty);
+        }
+        
+        // Add top 2-3 most impactful reasons for display
+        List<String> topReasons = impacts.entrySet().stream()
+                .sorted(Map.Entry.<String, Double>comparingByValue().reversed())
+                .limit(3)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
+        reasons.put("topWeightedReasons", topReasons);
+        
+        return reasons;
+    }
+
+    /**
+     * Recomandari triouri de colegi de camera (3 persoane pentru camera de 4)
+     * Cu logica de intersectie dorm preferences si filtru strict same-gender
+     */
+    public List<RecommendationDto> recommendRoommateTrios(Long studentId, int limit) {
+        User student = userRepository.findById(studentId)
+                .orElseThrow(() -> new RuntimeException("Student not found"));
+
+        PreferenceProfile studentProfile = preferenceProfileRepository.findById(studentId)
+                .orElseThrow(() -> new RuntimeException("Student preference profile not found"));
+
+        // Get student's housing request to extract dorm preferences
+        List<HousingRequest> studentRequests = housingRequestRepository.findByStudentId(studentId);
+        HousingRequest studentRequest = studentRequests.stream()
+                .filter(hr -> hr.getStatus() == HousingRequestStatus.SUBMITTED || hr.getStatus() == HousingRequestStatus.PROPOSED)
+                .findFirst()
+                .orElse(null);
+
+        List<String> studentDormPrefs = new ArrayList<>();
+        if (studentRequest != null) {
+            if (studentRequest.getDormPref1() != null) studentDormPrefs.add(studentRequest.getDormPref1());
+            if (studentRequest.getDormPref2() != null) studentDormPrefs.add(studentRequest.getDormPref2());
+            if (studentRequest.getDormPref3() != null) studentDormPrefs.add(studentRequest.getDormPref3());
+        }
+
+        // Ensure strict same-gender filtering - pass Gender enum directly  
+        Gender studentGender = student.getGender();
+        
+        // Find candidates - same as pairs but need at least 3 candidates for trios - STRICT same gender
+        List<User> allCandidates = userRepository.findPotentialRoommates(studentId, studentGender, null);
+        
+        List<RecommendationDto> trioRecommendations = new ArrayList<>();
+        Set<String> usedPersonIds = new HashSet<>(); // Prevent person duplication between trios
+        
+        // Generate all possible trios from candidates
+        for (int i = 0; i < allCandidates.size() - 2 && trioRecommendations.size() < limit; i++) {
+            User candidate1 = allCandidates.get(i);
+            if (usedPersonIds.contains(candidate1.getId().toString())) continue;
+            
+            for (int j = i + 1; j < allCandidates.size() - 1 && trioRecommendations.size() < limit; j++) {
+                User candidate2 = allCandidates.get(j);
+                if (usedPersonIds.contains(candidate2.getId().toString())) continue;
+                
+                for (int k = j + 1; k < allCandidates.size() && trioRecommendations.size() < limit; k++) {
+                    User candidate3 = allCandidates.get(k);
+                    if (usedPersonIds.contains(candidate3.getId().toString())) continue;
+                    
+                    // Calculate trio compatibility score
+                    double trioScore = calculateTrioCompatibility(student, candidate1, candidate2, candidate3);
+                    
+                    // Check dorm intersection for all 4 members
+                    boolean dormOverlap = checkTrioDormOverlap(studentDormPrefs, candidate1, candidate2, candidate3);
+                    
+                    // Aggregate reasons from top compatibility factors
+                    Map<String, Object> trioReasons = aggregateTrioReasons(student, candidate1, candidate2, candidate3);
+                    trioReasons.put("dormOverlap", dormOverlap);
+                    if (dormOverlap) {
+                        trioReasons.put("dormMessage", "Căminuri în comun disponibile");
+                    } else {
+                        trioReasons.put("dormMessage", "Căminuri diferite");
+                    }
+                    
+                    // Build trio member list
+                    List<Long> members = Arrays.asList(candidate1.getId(), candidate2.getId(), candidate3.getId());
+                    String title = candidate1.getFullName() + ", " + candidate2.getFullName() + ", " + candidate3.getFullName();
+                    
+                    RecommendationDto trioRec = RecommendationDto.builder()
+                            .itemId(0L) // Not applicable for trios
+                            .title(title)
+                            .score(trioScore)
+                            .reasons(trioReasons)
+                            .build();
+                            
+                    // Add members list to reasons for UI processing
+                    trioReasons.put("members", members);
+                    trioRecommendations.add(trioRec);
+                    
+                    // Mark these persons as used to prevent duplication
+                    usedPersonIds.add(candidate1.getId().toString());
+                    usedPersonIds.add(candidate2.getId().toString());
+                    usedPersonIds.add(candidate3.getId().toString());
+                }
+            }
+        }
+        
+        // Sort by score descending and limit results
+        return trioRecommendations.stream()
+                .sorted((a, b) -> Double.compare(b.getScore(), a.getScore()))
+                .limit(limit)
+                .collect(Collectors.toList());
+    }
+    
+    private double calculateTrioCompatibility(User student, User candidate1, User candidate2, User candidate3) {
+        PreferenceProfile studentProfile = preferenceProfileRepository.findById(student.getId()).orElse(null);
+        PreferenceProfile profile1 = preferenceProfileRepository.findById(candidate1.getId()).orElse(null);
+        PreferenceProfile profile2 = preferenceProfileRepository.findById(candidate2.getId()).orElse(null);
+        PreferenceProfile profile3 = preferenceProfileRepository.findById(candidate3.getId()).orElse(null);
+        
+        if (studentProfile == null || profile1 == null || profile2 == null || profile3 == null) {
+            return 0.0;
+        }
+        
+        // Calculate pairwise compatibility scores and average them
+        double score12 = calculateRoommateCompatibility(studentProfile, profile1);
+        double score13 = calculateRoommateCompatibility(studentProfile, profile2);  
+        double score14 = calculateRoommateCompatibility(studentProfile, profile3);
+        double score23 = calculateRoommateCompatibility(profile1, profile2);
+        double score24 = calculateRoommateCompatibility(profile1, profile3);
+        double score34 = calculateRoommateCompatibility(profile2, profile3);
+        
+        // Average all pairwise scores (student-A, student-B, student-C, A-B, A-C, B-C)
+        return (score12 + score13 + score14 + score23 + score24 + score34) / 6.0;
+    }
+    
+    private boolean checkTrioDormOverlap(List<String> studentDormPrefs, User candidate1, User candidate2, User candidate3) {
+        if (studentDormPrefs.isEmpty()) return false;
+        
+        // Get dorm preferences for all trio members
+        List<List<String>> allDormPrefs = new ArrayList<>();
+        allDormPrefs.add(studentDormPrefs);
+        allDormPrefs.add(getDormPreferencesForUser(candidate1.getId()));
+        allDormPrefs.add(getDormPreferencesForUser(candidate2.getId()));
+        allDormPrefs.add(getDormPreferencesForUser(candidate3.getId()));
+        
+        // Find intersection of all preferences
+        Set<String> intersection = new HashSet<>(studentDormPrefs);
+        for (List<String> prefs : allDormPrefs) {
+            intersection.retainAll(prefs);
+        }
+        
+        return !intersection.isEmpty();
+    }
+    
+    private List<String> getDormPreferencesForUser(Long userId) {
+        List<HousingRequest> requests = housingRequestRepository.findByStudentId(userId);
+        HousingRequest request = requests.stream()
+                .filter(hr -> hr.getStatus() == HousingRequestStatus.SUBMITTED || hr.getStatus() == HousingRequestStatus.PROPOSED)
+                .findFirst()
+                .orElse(null);
+                
+        List<String> dormPrefs = new ArrayList<>();
+        if (request != null) {
+            if (request.getDormPref1() != null) dormPrefs.add(request.getDormPref1());
+            if (request.getDormPref2() != null) dormPrefs.add(request.getDormPref2());
+            if (request.getDormPref3() != null) dormPrefs.add(request.getDormPref3());
+        }
+        return dormPrefs;
+    }
+    
+    private Map<String, Object> aggregateTrioReasons(User student, User candidate1, User candidate2, User candidate3) {
+        // Get profile information for simplified reasoning
+        PreferenceProfile studentProfile = preferenceProfileRepository.findById(student.getId()).orElse(null);
+        PreferenceProfile profile1 = preferenceProfileRepository.findById(candidate1.getId()).orElse(null);
+        PreferenceProfile profile2 = preferenceProfileRepository.findById(candidate2.getId()).orElse(null);
+        PreferenceProfile profile3 = preferenceProfileRepository.findById(candidate3.getId()).orElse(null);
+        
+        Map<String, Object> trioReasons = new HashMap<>();
+        trioReasons.put("type", "trio");
+        
+        if (studentProfile != null && profile1 != null && profile2 != null && profile3 != null) {
+            // Calculate average compatibility factors for the trio
+            double avgCleanDiff = (Math.abs(studentProfile.getCleanliness() - profile1.getCleanliness()) +
+                                  Math.abs(studentProfile.getCleanliness() - profile2.getCleanliness()) +
+                                  Math.abs(studentProfile.getCleanliness() - profile3.getCleanliness())) / 3.0;
+            
+            double avgSocialDiff = (Math.abs(studentProfile.getSociability() - profile1.getSociability()) +
+                                   Math.abs(studentProfile.getSociability() - profile2.getSociability()) +
+                                   Math.abs(studentProfile.getSociability() - profile3.getSociability())) / 3.0;
+            
+            double avgQuietDiff = (Math.abs(studentProfile.getQuietHours() - profile1.getQuietHours()) +
+                                  Math.abs(studentProfile.getQuietHours() - profile2.getQuietHours()) +
+                                  Math.abs(studentProfile.getQuietHours() - profile3.getQuietHours())) / 3.0;
+            
+            // Create simplified reasons based on lowest differences
+            List<String> topReasons = new ArrayList<>();
+            if (avgCleanDiff <= 2.0) topReasons.add("Curățenie");
+            if (avgSocialDiff <= 2.0) topReasons.add("Sociabilitate");
+            if (avgQuietDiff <= 2.0) topReasons.add("Liniște");
+            
+            if (topReasons.isEmpty()) {
+                topReasons.add("Compatibilitate generală");
+            }
+            
+            trioReasons.put("topWeightedReasons", topReasons.stream().limit(3).collect(Collectors.toList()));
+            trioReasons.put("avgCleanDiff", avgCleanDiff);
+            trioReasons.put("avgSocialDiff", avgSocialDiff);
+            trioReasons.put("avgQuietDiff", avgQuietDiff);
+        } else {
+            trioReasons.put("topWeightedReasons", Arrays.asList("Compatibilitate generală"));
+        }
+        
+        return trioReasons;
+    }
+
+    /**
+     * Genereaza vectorul utilizatorului pe baza preferintelor cu weights
      */
     private Map<String, Double> generateUserVector(User student) {
         Map<String, Double> vector = new HashMap<>();
         
-        // Mapez preferintele la tag-uri
+        // Mapez preferintele la tag-uri folosind si weights (cu multiplicatori mai mici decat roommate)
         PreferenceProfile profile = preferenceProfileRepository.findById(student.getId()).orElse(null);
         
         if (profile != null) {
-            // Sociability înaltă → tags sociale
-            if (profile.getSociability() > 6) {
-                vector.put("social", 1.0);
-                vector.put("voluntariat", 0.8);
-                vector.put("gaming", 0.6);
+            // Sociability cu weight influence pentru recomandari evenimente/forum
+            double socialScore = (profile.getSociability() / 10.0) * (profile.getWSociability() / 10.0) * 3.0;
+            if (socialScore > 1.2) { // Dynamic threshold based on weighted score
+                double intensity = Math.min(1.0, socialScore / 2.0);
+                vector.put("social", intensity);
+                vector.put("voluntariat", intensity * 0.8);
+                vector.put("gaming", intensity * 0.6);
             }
             
-            // Quiet hours înalte → tags de studiu/citit
-            if (profile.getQuietHours() > 6) {
-                vector.put("study", 1.0);
-                vector.put("citit", 0.9);
-                vector.put("hackathon", 0.7);
+            // Quiet hours cu weight influence pentru tags de studiu/citit
+            double quietScore = (profile.getQuietHours() / 10.0) * (profile.getWQuietHours() / 10.0) * 3.0;
+            if (quietScore > 1.2) { // Dynamic threshold
+                double intensity = Math.min(1.0, quietScore / 2.0);
+                vector.put("study", intensity);
+                vector.put("citit", intensity * 0.9);
+                vector.put("hackathon", intensity * 0.7);
             }
             
-            // Non-smoker → sport
-            if (!profile.getSmoker()) {
-                vector.put("sport", 0.8);
-                vector.put("fitness", 0.7);
+            // AC Usage cu weight influence pentru evenimente outdoor/indoor
+            double acScore = (profile.getAcUsage() / 10.0) * (profile.getWAcUsage() / 10.0) * 2.0;
+            if (acScore > 1.0) {
+                vector.put("outdoor", (10 - profile.getAcUsage()) / 10.0 * 0.6); // Reverse logic: low AC = outdoor preference
+            } else if (profile.getAcUsage() > 7) {
+                vector.put("indoor", acScore * 0.5);
             }
             
-            // Defaults pentru diversitate
-            vector.put("general", 0.3);
-            vector.put("muzica", 0.4);
+            // Cleanliness cu weight influence pentru evenimente organizate
+            double cleanScore = (profile.getCleanliness() / 10.0) * (profile.getWCleanliness() / 10.0) * 2.5;
+            if (cleanScore > 1.0) {
+                vector.put("formal", cleanScore * 0.4);
+                vector.put("workshop", cleanScore * 0.5);
+            }
+            
+            // Smoker cu weight influence pentru sport/lifestyle
+            double smokerWeight = profile.getWSmoker() / 10.0;
+            if (!profile.getSmoker() && smokerWeight > 0.6) {
+                vector.put("sport", 0.8 * smokerWeight);
+                vector.put("fitness", 0.7 * smokerWeight);
+                vector.put("wellness", 0.5 * smokerWeight);
+            }
+            
+            // Bedtime cu weight influence pentru evenimente diurne/nocturne
+            double bedtimeScore = (profile.getBedtime() / 10.0) * (profile.getWBedtime() / 10.0) * 2.0;
+            if (profile.getBedtime() <= 4 && bedtimeScore > 0.8) { // Early birds (bedtime 1-4)
+                vector.put("morning", bedtimeScore * 0.6);
+                vector.put("breakfast", bedtimeScore * 0.4);
+            } else if (profile.getBedtime() >= 7 && bedtimeScore > 0.8) { // Night owls (bedtime 7-10)
+                vector.put("evening", bedtimeScore * 0.6);
+                vector.put("night", bedtimeScore * 0.5);
+            }
+            
+            // Base defaults pentru diversitate (mai mici decat inainte)
+            vector.put("general", 0.2);
+            vector.put("muzica", 0.3);
         }
         
         // Adaug și din istoric participări la evenimente
@@ -341,9 +725,28 @@ public class RecommendationService {
         PreferenceProfile profile = preferenceProfileRepository.findById(student.getId()).orElse(null);
         
         if (profile != null) {
+            // Include preference values and their weights for transparency
             reasons.put("sociability", profile.getSociability());
+            reasons.put("sociabilityWeight", profile.getWSociability());
+            reasons.put("socialWeightedScore", (profile.getSociability() / 10.0) * (profile.getWSociability() / 10.0) * 3.0);
+            
             reasons.put("quietHours", profile.getQuietHours());
+            reasons.put("quietHoursWeight", profile.getWQuietHours());
+            reasons.put("quietWeightedScore", (profile.getQuietHours() / 10.0) * (profile.getWQuietHours() / 10.0) * 3.0);
+            
             reasons.put("smoker", profile.getSmoker());
+            reasons.put("smokerWeight", profile.getWSmoker());
+            
+            reasons.put("cleanliness", profile.getCleanliness());
+            reasons.put("cleanlinessWeight", profile.getWCleanliness());
+            reasons.put("cleanWeightedScore", (profile.getCleanliness() / 10.0) * (profile.getWCleanliness() / 10.0) * 2.5);
+            
+            reasons.put("acUsage", profile.getAcUsage());
+            reasons.put("acUsageWeight", profile.getWAcUsage());
+            
+            reasons.put("bedtime", profile.getBedtime());
+            reasons.put("bedtimeWeight", profile.getWBedtime());
+            reasons.put("bedtimeWeightedScore", (profile.getBedtime() / 10.0) * (profile.getWBedtime() / 10.0) * 2.0);
         }
         
         return reasons;

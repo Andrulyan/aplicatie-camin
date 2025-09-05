@@ -72,9 +72,12 @@ public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.StudentV
             tvStudentName.setText(student.getFullName());
             tvStudentEmail.setText(student.getEmail());
             
+            // Convert funding type to user-friendly text
+            String fundingTypeDisplay = convertFundingTypeForDisplay(student.getFundingType());
+            
             String details = "Anul " + student.getYear() + " • " + 
                            student.getField() + " • " + student.getStudyLevel() + " • " + 
-                           student.getFundingType();
+                           fundingTypeDisplay;
             tvStudentDetails.setText(details);
             
             // Set click listeners
@@ -95,6 +98,16 @@ public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.StudentV
                     onStudentDeleteListener.onStudentDelete(student);
                 }
             });
+        }
+    }
+    
+    private String convertFundingTypeForDisplay(String fundingType) {
+        if ("BUDGET".equalsIgnoreCase(fundingType) || "buget".equalsIgnoreCase(fundingType)) {
+            return "Buget";
+        } else if ("TAXA".equalsIgnoreCase(fundingType) || "taxa".equalsIgnoreCase(fundingType)) {
+            return "Taxă";
+        } else {
+            return fundingType != null ? fundingType : "N/A";
         }
     }
 }

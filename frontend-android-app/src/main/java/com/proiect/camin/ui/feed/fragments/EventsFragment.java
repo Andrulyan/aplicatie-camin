@@ -1,6 +1,8 @@
 package com.proiect.camin.ui.feed.fragments;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -35,6 +37,19 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
     private int currentPage = 0;
     private boolean isLoading = false;
     private boolean isSignupInProgress = false;
+    
+    // Polling mechanism
+    private Handler pollHandler = new Handler(Looper.getMainLooper());
+    private Runnable pollRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (isAdded() && !isLoading) {
+                Log.d(TAG, "Auto-refreshing events (30s poll)");
+                refreshData();
+            }
+            pollHandler.postDelayed(this, 30000); // 30 seconds
+        }
+    };
 
     @Nullable
     @Override
@@ -50,7 +65,9 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
         feedApi = RetrofitProvider.getFeedApi(requireContext());
         setupRecyclerView();
         setupSwipeRefresh();
+        setupSuggestEventButton();
         loadEvents();
+        startPolling();
     }
 
     private void setupRecyclerView() {
@@ -182,9 +199,31 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
         });
     }
 
+    private void setupSuggestEventButton() {
+        binding.btnSuggestEvent.setOnClickListener(v -> {
+            showSuggestEventDialog();
+        });
+    }
+
+    private void showSuggestEventDialog() {
+        Toast.makeText(getContext(), "Feature coming soon: Suggest Event Dialog", Toast.LENGTH_SHORT).show();
+        // TODO: Implement event suggestion dialog
+    }
+
+    private void startPolling() {
+        pollHandler.postDelayed(pollRunnable, 30000); // Start polling after 30s
+        Log.d(TAG, "Started 30s polling for events");
+    }
+
+    private void stopPolling() {
+        pollHandler.removeCallbacks(pollRunnable);
+        Log.d(TAG, "Stopped events polling");
+    }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        stopPolling(); // Clean up polling when fragment is destroyed
         binding = null;
     }
 }

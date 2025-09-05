@@ -13,6 +13,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.AdapterView;
 import androidx.annotation.NonNull;
 import com.proiect.camin.R;
 import com.proiect.camin.model.Student;
@@ -75,9 +76,9 @@ public class AddEditStudentDialog extends Dialog {
         spinnerStudyLevel.setAdapter(studyLevelAdapter);
         
         // Add listener for study level changes
-        spinnerStudyLevel.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+        spinnerStudyLevel.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
-            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 if (position == 0) { // License
                     spinnerField.setVisibility(View.VISIBLE);
                     etField.setVisibility(View.GONE);
@@ -85,17 +86,17 @@ public class AddEditStudentDialog extends Dialog {
                     spinnerField.setVisibility(View.GONE);
                     etField.setVisibility(View.VISIBLE);
                 }
+                
+                // Update year options dynamically based on study level
+                updateYearSpinner(position);
             }
             
             @Override
-            public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+            public void onNothingSelected(AdapterView<?> parent) {}
         });
         
-        // Setup year spinner
-        String[] years = {"Anul 1", "Anul 2", "Anul 3", "Anul 4", "Anul 5", "Anul 6"};
-        ArrayAdapter<String> yearAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, years);
-        yearAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerYear.setAdapter(yearAdapter);
+        // Setup year spinner (initial setup for Licență)
+        updateYearSpinner(0); // Default to Licența (1-4 years)
         
         // Setup field spinner (for License level)
         String[] fields = {"CTI", "IS"};
@@ -166,9 +167,9 @@ public class AddEditStudentDialog extends Dialog {
             
             // Set funding type spinner
             String fundingType = student.getFundingType();
-            if ("buget".equalsIgnoreCase(fundingType)) {
+            if ("BUDGET".equalsIgnoreCase(fundingType) || "buget".equalsIgnoreCase(fundingType)) {
                 spinnerFundingType.setSelection(0);
-            } else if ("taxa".equalsIgnoreCase(fundingType)) {
+            } else if ("TAXA".equalsIgnoreCase(fundingType) || "taxa".equalsIgnoreCase(fundingType)) {
                 spinnerFundingType.setSelection(1);
             }
         }
@@ -229,8 +230,8 @@ public class AddEditStudentDialog extends Dialog {
         
         String fundingType = "";
         int fundingTypePosition = spinnerFundingType.getSelectedItemPosition();
-        if (fundingTypePosition == 0) fundingType = "buget";
-        else if (fundingTypePosition == 1) fundingType = "taxa";
+        if (fundingTypePosition == 0) fundingType = "BUDGET";
+        else if (fundingTypePosition == 1) fundingType = "TAXA";
         
         // Create or update student
         Student newStudent;
@@ -248,5 +249,30 @@ public class AddEditStudentDialog extends Dialog {
         }
         
         dismiss();
+    }
+    
+    private void updateYearSpinner(int studyLevelPosition) {
+        String[] years;
+        switch (studyLevelPosition) {
+            case 0: // Licență
+                years = new String[]{"Anul 1", "Anul 2", "Anul 3", "Anul 4"};
+                break;
+            case 1: // Master
+                years = new String[]{"Anul 1", "Anul 2"};
+                break;
+            case 2: // Doctorat
+                years = new String[]{"Anul 1", "Anul 2", "Anul 3", "Anul 4"};
+                break;
+            default:
+                years = new String[]{"Anul 1"};
+                break;
+        }
+        
+        ArrayAdapter<String> yearAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, years);
+        yearAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerYear.setAdapter(yearAdapter);
+        
+        // Reset year selection to first option when study level changes
+        spinnerYear.setSelection(0);
     }
 }

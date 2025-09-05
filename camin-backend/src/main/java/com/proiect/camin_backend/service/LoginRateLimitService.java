@@ -15,8 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class LoginRateLimitService {
 
     // Rate limiting constants
-    private static final int MAX_LOGIN_ATTEMPTS_PER_IP = 5;
-    private static final int RATE_LIMIT_WINDOW_MINUTES = 15;
+    private static final int MAX_LOGIN_ATTEMPTS_PER_IP = 25;
+    private static final int RATE_LIMIT_WINDOW_MINUTES = 1;
     
     // In-memory cache for login attempts per IP
     // In production, consider using Redis for distributed deployments

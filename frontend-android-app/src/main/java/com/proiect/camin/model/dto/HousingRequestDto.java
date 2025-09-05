@@ -17,6 +17,7 @@ public class HousingRequestDto {
     private Integer backlogs;
     private Boolean continuity;
     private Boolean medicalPriority;
+    private Boolean chooseOwnRoommate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -65,6 +66,9 @@ public class HousingRequestDto {
     
     public Boolean getMedicalPriority() { return medicalPriority; }
     public void setMedicalPriority(Boolean medicalPriority) { this.medicalPriority = medicalPriority; }
+    
+    public Boolean getChooseOwnRoommate() { return chooseOwnRoommate; }
+    public void setChooseOwnRoommate(Boolean chooseOwnRoommate) { this.chooseOwnRoommate = chooseOwnRoommate; }
     
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

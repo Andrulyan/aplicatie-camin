@@ -8,9 +8,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/admin/users")
@@ -35,12 +37,12 @@ public class AdminUserController {
     }
 
     @PostMapping
-    public UserListItemDto createUser(@RequestBody UserUpdateRequest request) {
+    public UserListItemDto createUser(@Valid @RequestBody UserUpdateRequest request) {
         return service.createUser(request);
     }
 
     @PutMapping("/{id}")
-    public UserListItemDto updateUser(@PathVariable Long id, @RequestBody UserUpdateRequest request) {
+    public UserListItemDto updateUser(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest request) {
         return service.updateUser(id, request);
     }
 
@@ -88,5 +90,12 @@ public class AdminUserController {
         response.getOutputStream().write(new byte[]{(byte)0xEF,(byte)0xBB,(byte)0xBF});
 
         service.exportCsv(response.getOutputStream(), search, role, studyLevel, fundingType);
+    }
+    
+    // BULK GENDER FIX based on Romanian names
+    @PostMapping("/fix-gender")
+    public Map<String, Object> fixGenders(@RequestParam(defaultValue = "false") boolean dryRun,
+                                         @RequestParam(defaultValue = "100") int limit) {
+        return service.fixUserGenders(dryRun, limit);
     }
 }

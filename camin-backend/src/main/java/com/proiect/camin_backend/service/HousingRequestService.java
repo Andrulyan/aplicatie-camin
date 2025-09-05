@@ -75,6 +75,7 @@ public class HousingRequestService {
                 .dormPref3(dto.getDormPref3())
                 .roomSizePref(dto.getRoomSizePref())
                 .medicalNote(dto.getMedicalNote())
+                .chooseOwnRoommate(dto.getChooseOwnRoommate() != null ? dto.getChooseOwnRoommate() : false)
                 .status(HousingRequestStatus.SUBMITTED)
                 .snapshotPreferencesJson(preferencesJson)
                 .backlogs(0)
@@ -131,6 +132,7 @@ public class HousingRequestService {
         request.setDormPref3(dto.getDormPref3());
         request.setRoomSizePref(dto.getRoomSizePref());
         request.setMedicalNote(dto.getMedicalNote());
+        request.setChooseOwnRoommate(dto.getChooseOwnRoommate() != null ? dto.getChooseOwnRoommate() : false);
         request.setSnapshotPreferencesJson(preferencesJson);
         // Note: Admin-only fields (backlogs, continuity, medicalPriority) are not updated
         
@@ -155,6 +157,7 @@ public class HousingRequestService {
                 .backlogs(request.getBacklogs())
                 .continuity(request.getContinuity())
                 .medicalPriority(request.getMedicalPriority())
+                .chooseOwnRoommate(request.getChooseOwnRoommate())
                 .createdAt(request.getCreatedAt())
                 .updatedAt(request.getUpdatedAt())
                 .build();

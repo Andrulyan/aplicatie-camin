@@ -38,6 +38,8 @@ public class HousingRequestDto {
     private Boolean continuity;
     private Boolean medicalPriority;
     
+    private Boolean chooseOwnRoommate;
+    
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

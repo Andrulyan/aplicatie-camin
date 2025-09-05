@@ -11,6 +11,8 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.AdapterView;
+import android.view.View;
 import androidx.annotation.NonNull;
 import com.proiect.camin.R;
 import com.proiect.camin.model.Room;
@@ -76,11 +78,8 @@ public class AddEditRoomDialog extends Dialog {
         // Load dorms dynamically from backend
         loadDorms();
         
-        // Setup capacity spinner
-        String[] capacities = {"1 persoana", "2 persoane", "3 persoane", "4 persoane"};
-        ArrayAdapter<String> capacityAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, capacities);
-        capacityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerCapacity.setAdapter(capacityAdapter);
+        // Setup capacity spinner (will be updated dynamically based on dorm selection)
+        updateCapacityOptions(null); // Initial setup
         
         // Setup room type spinner
         String[] roomTypes = {"DOUBLE", "QUAD"};
@@ -166,17 +165,26 @@ public class AddEditRoomDialog extends Dialog {
                 if (room != null) {
                     setSelectedDorm(room.getDormId());
                 }
+                
+                // Setup dorm selection listener to update capacity options
+                spinnerDorm.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                        if (position >= 0 && position < availableDorms.size()) {
+                            Dorm selectedDorm = availableDorms.get(position);
+                            updateCapacityOptions(selectedDorm.getName());
+                        }
+                    }
+                    
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {}
+                });
             }
             
             @Override
             public void onError(String error) {
-                // Fallback to hardcoded dorms if API fails
-                Toast.makeText(context, "Nu s-au putut incarca caminele. Se folosesc valorile implicite.", Toast.LENGTH_SHORT).show();
-                String[] defaultDorms = {"P3", "P5", "P6", "P22", "P16"};
-                ArrayAdapter<String> dormAdapter = new ArrayAdapter<>(context, 
-                    android.R.layout.simple_spinner_item, defaultDorms);
-                dormAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                spinnerDorm.setAdapter(dormAdapter);
+                Toast.makeText(context, "Nu s-au putut incarca caminele: " + error, Toast.LENGTH_LONG).show();
+                // Don't use hardcoded fallback - better to show error and let user retry
             }
         });
     }
@@ -186,9 +194,40 @@ public class AddEditRoomDialog extends Dialog {
             for (int i = 0; i < availableDorms.size(); i++) {
                 if (availableDorms.get(i).getId().equals(dormId)) {
                     spinnerDorm.setSelection(i);
+                    // Update capacity options based on selected dorm
+                    updateCapacityOptions(availableDorms.get(i).getName());
                     break;
                 }
             }
+        }
+    }
+    
+    private void updateCapacityOptions(String dormName) {
+        String[] capacities;
+        
+        if (dormName != null) {
+            // P16/P22 → capacitate permit doar 2
+            // P3/P5/P6 → capacitate permit doar 4
+            if (dormName.equals("P16") || dormName.equals("P22")) {
+                capacities = new String[]{"1 persoana", "2 persoane"};
+            } else if (dormName.equals("P3") || dormName.equals("P5") || dormName.equals("P6")) {
+                capacities = new String[]{"1 persoana", "2 persoane", "3 persoane", "4 persoane"};
+            } else {
+                // Default for other dorms - allow up to 4
+                capacities = new String[]{"1 persoana", "2 persoane", "3 persoane", "4 persoane"};
+            }
+        } else {
+            // Initial setup - default options
+            capacities = new String[]{"1 persoana", "2 persoane", "3 persoane", "4 persoane"};
+        }
+        
+        ArrayAdapter<String> capacityAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, capacities);
+        capacityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerCapacity.setAdapter(capacityAdapter);
+        
+        // Reset selection to first option when options change (only for new rooms)
+        if (room == null) { 
+            spinnerCapacity.setSelection(0);
         }
     }
     
@@ -227,6 +266,13 @@ public class AddEditRoomDialog extends Dialog {
         String roomType = spinnerRoomType.getSelectedItem().toString();
         String genderPolicy = spinnerGenderPolicy.getSelectedItem().toString();
         boolean isOccupied = spinnerStatus.getSelectedItemPosition() == 1;
+        
+        // Validate capacity based on dorm rules
+        String dormName = selectedDorm.getName();
+        if ((dormName.equals("P16") || dormName.equals("P22")) && capacity > 2) {
+            Toast.makeText(context, "Caminul " + dormName + " permite maxim 2 persoane pe camera.", Toast.LENGTH_SHORT).show();
+            return;
+        }
         
         // Validate room type matches capacity
         if (("DOUBLE".equals(roomType) && capacity > 2) || 

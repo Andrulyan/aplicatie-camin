@@ -9,6 +9,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -50,6 +51,12 @@ public class DormManagementActivity extends AppCompatActivity {
     }
     
     private void setupToolbar() {
+        // Find and set toolbar
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        if (toolbar != null) {
+            setSupportActionBar(toolbar);
+        }
+        
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle("Gestionare Caminuri");
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -228,11 +235,14 @@ public class DormManagementActivity extends AppCompatActivity {
     }
     
     @Override
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
+    }
+    
+    @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
-            return true;
-        } else if (item.getItemId() == R.id.action_view_stats) {
+        if (item.getItemId() == R.id.action_view_stats) {
             // TODO: Implement dorm statistics view
             Toast.makeText(this, "Statistici camin va fi implementate", Toast.LENGTH_SHORT).show();
             return true;
