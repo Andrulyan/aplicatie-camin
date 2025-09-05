@@ -30,7 +30,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class DirectoryActivity extends AppCompatActivity {
+public class DirectoryActivity extends AppCompatActivity implements DirectoryAdapter.OnStudentClickListener {
     
     private static final String TAG = "DirectoryActivity";
     private static final int PAGE_SIZE = 20;
@@ -67,7 +67,7 @@ public class DirectoryActivity extends AppCompatActivity {
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("Director studenți");
+            getSupportActionBar().setTitle("Căutare studenți");
         }
         binding.toolbar.setNavigationOnClickListener(v -> finish());
     }
@@ -79,6 +79,7 @@ public class DirectoryActivity extends AppCompatActivity {
     
     private void setupRecyclerView() {
         adapter = new DirectoryAdapter(new ArrayList<>());
+        adapter.setOnStudentClickListener(this);
         binding.recyclerViewStudents.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerViewStudents.setAdapter(adapter);
         
@@ -269,6 +270,13 @@ public class DirectoryActivity extends AppCompatActivity {
     
     private void showError(String message) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+    
+    @Override
+    public void onStudentClick(StudentDirectoryDto student) {
+        // Open student profile activity
+        Intent intent = StudentProfileActivity.newIntent(this, student.getId(), student.getFullName());
+        startActivity(intent);
     }
     
     @Override

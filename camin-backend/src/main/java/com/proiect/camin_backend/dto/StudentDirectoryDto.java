@@ -10,9 +10,11 @@ import lombok.*;
 public class StudentDirectoryDto {
     private Long id;
     private String fullName;
-    private String field;
+    private String faculty;  // ACS, etc.
+    private String field;    // CTI, IS, etc.
     private String studyLevel; // L/M/D
     private Integer year;
     private String gender; // M/F
     private String dormName; // Can be null if no active assignment
+    private String roomNumber; // Can be null if no active assignment
 }

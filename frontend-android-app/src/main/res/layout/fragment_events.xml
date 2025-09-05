@@ -53,4 +53,16 @@
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
+    <!-- Last Update Timestamp -->
+    <TextView
+        android:id="@+id/tvLastUpdate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:textSize="12sp"
+        android:textColor="@color/onSurfaceVariant"
+        android:gravity="center"
+        android:text="Ultima actualizare: --:--:--"
+        android:visibility="gone" />
+
 </LinearLayout>

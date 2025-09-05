@@ -367,4 +367,19 @@
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
+    <!-- Last Update Timestamp (positioned at bottom) -->
+    <TextView
+        android:id="@+id/tvLastUpdate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:padding="8dp"
+        android:textSize="12sp"
+        android:textColor="@color/on_surface_variant"
+        android:gravity="center"
+        android:text="Ultima actualizare: --:--:--"
+        android:visibility="gone"
+        android:background="@color/surface_variant"
+        android:alpha="0.8" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

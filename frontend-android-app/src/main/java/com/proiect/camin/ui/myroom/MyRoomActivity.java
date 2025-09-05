@@ -1,9 +1,14 @@
 package com.proiect.camin.ui.myroom;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Toast;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,9 +21,30 @@ import com.proiect.camin.ui.myroom.adapter.RoommatesAdapter;
 
 public class MyRoomActivity extends AppCompatActivity {
     
+    private static final String TAG = "MyRoomActivity";
+    
     private ActivityMyRoomBinding binding;
     private MyRoomViewModel viewModel;
     private RoommatesAdapter adapter;
+    
+    // Polling mechanism (30-45 seconds random interval, only until allocated)
+    private Handler pollHandler = new Handler(Looper.getMainLooper());
+    private boolean hasActiveRoom = false;
+    private Runnable pollRunnable = new Runnable() {
+        @Override
+        public void run() {
+            // Only poll if student is not allocated yet
+            if (!hasActiveRoom) {
+                android.util.Log.d(TAG, "Auto-refreshing MyRoom (30-45s poll until allocated)");
+                viewModel.loadCurrentRoom();
+                // Random interval between 30-45 seconds
+                int randomInterval = 30000 + (int) (Math.random() * 15000); // 30000-45000ms
+                pollHandler.postDelayed(this, randomInterval);
+            } else {
+                android.util.Log.d(TAG, "Student allocated - stopped polling");
+            }
+        }
+    };
     
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,6 +59,7 @@ public class MyRoomActivity extends AppCompatActivity {
         observeViewModel();
         
         viewModel.loadCurrentRoom();
+        startPolling();
     }
     
     private void setupActionBar() {
@@ -78,6 +105,18 @@ public class MyRoomActivity extends AppCompatActivity {
                 adapter.submitList(roomDetails.getRoommates());
                 binding.contentLayout.setVisibility(View.VISIBLE);
                 binding.emptyView.setVisibility(View.GONE);
+                
+                // Student has room assignment - stop polling
+                if (!hasActiveRoom) {
+                    hasActiveRoom = true;
+                    android.util.Log.d(TAG, "Student got allocated - stopping polling");
+                    stopPolling();
+                }
+                
+                updateLastUpdateTimestamp();
+            } else {
+                // No room assignment - ensure polling continues (if not already allocated)
+                hasActiveRoom = false;
             }
         });
         
@@ -91,9 +130,12 @@ public class MyRoomActivity extends AppCompatActivity {
                 if (error.contains("No active room assignment")) {
                     binding.contentLayout.setVisibility(View.GONE);
                     binding.emptyView.setVisibility(View.VISIBLE);
+                    // No room assignment - continue polling
+                    hasActiveRoom = false;
                 } else {
                     Toast.makeText(this, "Eroare: " + error, Toast.LENGTH_LONG).show();
                 }
+                updateLastUpdateTimestamp(); // Update timestamp even on error
             }
         });
     }
@@ -168,9 +210,28 @@ public class MyRoomActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
     
+    private void startPolling() {
+        int initialDelay = 30000 + (int) (Math.random() * 15000); // 30-45s initial delay
+        pollHandler.postDelayed(pollRunnable, initialDelay);
+        android.util.Log.d(TAG, "Started 30-45s polling for MyRoom (until allocated)");
+    }
+
+    private void stopPolling() {
+        pollHandler.removeCallbacks(pollRunnable);
+        android.util.Log.d(TAG, "Stopped MyRoom polling");
+    }
+
+    private void updateLastUpdateTimestamp() {
+        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+        String currentTime = timeFormat.format(new Date());
+        binding.tvLastUpdate.setText("Ultima actualizare: " + currentTime);
+        binding.tvLastUpdate.setVisibility(View.VISIBLE);
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        stopPolling(); // Clean up polling when activity is destroyed
         binding = null;
     }
 }

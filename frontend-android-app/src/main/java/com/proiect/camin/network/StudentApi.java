@@ -6,6 +6,7 @@ import com.proiect.camin.model.dto.PreferenceProfileDto;
 import com.proiect.camin.model.dto.HousingRequestDto;
 import com.proiect.camin.model.dto.HousingRequestCreateDto;
 import com.proiect.camin.model.dto.StudentDirectoryDto;
+import com.proiect.camin.model.dto.StudentProfileDto;
 import com.proiect.camin.model.dto.PageResponse;
 import com.proiect.camin.ui.myroom.RoomAssignmentDetailsDto;
 
@@ -30,6 +31,9 @@ public interface StudentApi {
     
     @GET("api/v1/students/{id}/current-room")
     Call<RoomAssignmentDetailsDto> getCurrentRoom(@Path("id") Long studentId);
+    
+    @GET("api/v1/students/{id}/profile")
+    Call<StudentProfileDto> getStudentProfile(@Path("id") Long studentId);
     
     @GET("api/v1/students/{id}/contracts/export")
     Call<ResponseBody> exportContracts(@Path("id") Long studentId, @Query("format") String format);

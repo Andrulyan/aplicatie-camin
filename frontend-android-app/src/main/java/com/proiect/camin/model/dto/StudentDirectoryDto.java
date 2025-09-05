@@ -14,6 +14,9 @@ public class StudentDirectoryDto {
     @SerializedName("fullName")
     private String fullName;
     
+    @SerializedName("faculty")
+    private String faculty;
+    
     @SerializedName("field")
     private String field;
     
@@ -29,18 +32,23 @@ public class StudentDirectoryDto {
     @SerializedName("dormName")
     private String dormName; // Can be null if no active assignment
     
+    @SerializedName("roomNumber")
+    private String roomNumber; // Can be null if no active assignment
+    
     // Constructors
     public StudentDirectoryDto() {}
     
-    public StudentDirectoryDto(Long id, String fullName, String field, String studyLevel, 
-                              Integer year, String gender, String dormName) {
+    public StudentDirectoryDto(Long id, String fullName, String faculty, String field, String studyLevel, 
+                              Integer year, String gender, String dormName, String roomNumber) {
         this.id = id;
         this.fullName = fullName;
+        this.faculty = faculty;
         this.field = field;
         this.studyLevel = studyLevel;
         this.year = year;
         this.gender = gender;
         this.dormName = dormName;
+        this.roomNumber = roomNumber;
     }
     
     // Getters and Setters
@@ -58,6 +66,14 @@ public class StudentDirectoryDto {
     
     public void setFullName(String fullName) {
         this.fullName = fullName;
+    }
+    
+    public String getFaculty() {
+        return faculty;
+    }
+    
+    public void setFaculty(String faculty) {
+        this.faculty = faculty;
     }
     
     public String getField() {
@@ -100,9 +116,20 @@ public class StudentDirectoryDto {
         this.dormName = dormName;
     }
     
+    public String getRoomNumber() {
+        return roomNumber;
+    }
+    
+    public void setRoomNumber(String roomNumber) {
+        this.roomNumber = roomNumber;
+    }
+    
     // Display methods
     public String getDisplayInfo() {
         StringBuilder sb = new StringBuilder();
+        if (faculty != null && !faculty.isEmpty()) {
+            sb.append(faculty).append(" • ");
+        }
         if (field != null && !field.isEmpty()) {
             sb.append(field).append(" ");
         }
@@ -113,7 +140,14 @@ public class StudentDirectoryDto {
     }
     
     public String getDormDisplayName() {
-        return dormName != null ? dormName : "Nu locuiește în cămin";
+        if (dormName != null) {
+            if (roomNumber != null) {
+                return dormName + " - Camera " + roomNumber;
+            } else {
+                return dormName;
+            }
+        }
+        return "Nu locuiește în cămin";
     }
     
     @Override
@@ -121,11 +155,13 @@ public class StudentDirectoryDto {
         return "StudentDirectoryDto{" +
                 "id=" + id +
                 ", fullName='" + fullName + '\'' +
+                ", faculty='" + faculty + '\'' +
                 ", field='" + field + '\'' +
                 ", studyLevel='" + studyLevel + '\'' +
                 ", year=" + year +
                 ", gender='" + gender + '\'' +
                 ", dormName='" + dormName + '\'' +
+                ", roomNumber='" + roomNumber + '\'' +
                 '}';
     }
 }

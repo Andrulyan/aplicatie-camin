@@ -2,6 +2,7 @@ package com.proiect.camin_backend.controller;
 
 import com.proiect.camin_backend.dto.*;
 import com.proiect.camin_backend.service.*;
+import com.proiect.camin_backend.service.StudentDirectoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,6 +38,7 @@ public class StudentController {
     private final RoomAssignmentService roomAssignmentService;
     private final RoommateChoiceService roommateChoiceService;
     private final RoommateGroupChoiceService roommateGroupChoiceService;
+    private final StudentDirectoryService studentDirectoryService;
     
     @GetMapping("/{id}/preferences")
     @Operation(summary = "Get student preferences")
@@ -149,6 +151,14 @@ public class StudentController {
     public ResponseEntity<RoomAssignmentDetailsDto> getCurrentRoom(@PathVariable Long id) {
         RoomAssignmentDetailsDto roomDetails = roomAssignmentService.getCurrentRoomWithRoommates(id);
         return ResponseEntity.ok(roomDetails);
+    }
+    
+    @GetMapping("/{id}/profile")
+    @Operation(summary = "Get student public profile", 
+               description = "GDPR-safe public profile for student networking")
+    public ResponseEntity<StudentProfileDto> getStudentProfile(@PathVariable Long id) {
+        StudentProfileDto profile = studentDirectoryService.getStudentProfile(id);
+        return ResponseEntity.ok(profile);
     }
     
     // PROMPT 5 - Contracts & Payments endpoints

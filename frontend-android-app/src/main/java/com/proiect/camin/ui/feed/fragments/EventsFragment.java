@@ -24,6 +24,9 @@ import com.proiect.camin.ui.feed.adapters.EventsAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -38,16 +41,18 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
     private boolean isLoading = false;
     private boolean isSignupInProgress = false;
     
-    // Polling mechanism
+    // Polling mechanism (30-45 seconds random interval)
     private Handler pollHandler = new Handler(Looper.getMainLooper());
     private Runnable pollRunnable = new Runnable() {
         @Override
         public void run() {
             if (isAdded() && !isLoading) {
-                Log.d(TAG, "Auto-refreshing events (30s poll)");
+                Log.d(TAG, "Auto-refreshing events (30-45s poll)");
                 refreshData();
             }
-            pollHandler.postDelayed(this, 30000); // 30 seconds
+            // Random interval between 30-45 seconds
+            int randomInterval = 30000 + (int) (Math.random() * 15000); // 30000-45000ms
+            pollHandler.postDelayed(this, randomInterval);
         }
     };
 
@@ -107,9 +112,10 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
                         adapter.addData(pageResponse.getContent());
                     }
                     currentPage++;
+                    updateLastUpdateTimestamp();
                 } else {
                     Log.e(TAG, "Failed to load events: " + response.code());
-                    Toast.makeText(getContext(), "Eroare la incarcarea evenimentelor", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), "❌ Nu se pot încărca evenimentele", Toast.LENGTH_SHORT).show();
                 }
             }
 
@@ -119,7 +125,7 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
                 binding.progressBar.setVisibility(View.GONE);
                 binding.swipeRefresh.setRefreshing(false);
                 Log.e(TAG, "Network error loading events", t);
-                Toast.makeText(getContext(), "Eroare de conexiune", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "🔌 Probleme de conexiune", Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -128,7 +134,7 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
     public void onEventSignup(EventDto event, String status) {
         // Prevent multiple simultaneous requests
         if (isSignupInProgress) {
-            Toast.makeText(getContext(), "Te rog asteapta...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), "⏳ Actualizăm...", Toast.LENGTH_SHORT).show();
             return;
         }
         
@@ -155,12 +161,12 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
                 if (response.isSuccessful()) {
                     // Re-fetch server state to ensure consistency
                     refreshEventFromServer(event.getId());
-                    Toast.makeText(getContext(), "Status actualizat: " + status, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), "✅ " + status + " confirmat!", Toast.LENGTH_SHORT).show();
                 } else {
                     // Rollback optimistic update on failure
                     event.setUserSignupStatus(originalStatus);
                     adapter.notifyDataSetChanged();
-                    Toast.makeText(getContext(), "Eroare la actualizarea statusului", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), "❌ Nu s-a putut actualiza", Toast.LENGTH_SHORT).show();
                 }
             }
 
@@ -174,7 +180,7 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
                 adapter.notifyDataSetChanged();
                 
                 Log.e(TAG, "Error updating event signup", t);
-                Toast.makeText(getContext(), "Eroare de conexiune", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "🔌 Conexiune întreruptă", Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -206,18 +212,26 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
     }
 
     private void showSuggestEventDialog() {
-        Toast.makeText(getContext(), "Feature coming soon: Suggest Event Dialog", Toast.LENGTH_SHORT).show();
+        Toast.makeText(getContext(), "💡 Propune Eveniment - în curând!", Toast.LENGTH_SHORT).show();
         // TODO: Implement event suggestion dialog
     }
 
     private void startPolling() {
-        pollHandler.postDelayed(pollRunnable, 30000); // Start polling after 30s
-        Log.d(TAG, "Started 30s polling for events");
+        int initialDelay = 30000 + (int) (Math.random() * 15000); // 30-45s initial delay
+        pollHandler.postDelayed(pollRunnable, initialDelay);
+        Log.d(TAG, "Started 30-45s polling for events");
     }
 
     private void stopPolling() {
         pollHandler.removeCallbacks(pollRunnable);
         Log.d(TAG, "Stopped events polling");
+    }
+
+    private void updateLastUpdateTimestamp() {
+        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+        String currentTime = timeFormat.format(new Date());
+        binding.tvLastUpdate.setText("Ultima actualizare: " + currentTime);
+        binding.tvLastUpdate.setVisibility(View.VISIBLE);
     }
 
     @Override

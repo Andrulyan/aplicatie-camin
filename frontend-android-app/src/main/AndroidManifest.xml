@@ -165,6 +165,16 @@
             android:theme="@style/Theme.CampusConnect" />
             
         <activity
+            android:name=".ui.directory.DirectoryActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.directory.StudentProfileActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
             android:name=".ui.settings.ThemeSettingsActivity"
             android:exported="false"
             android:theme="@style/Theme.CampusConnect" />
