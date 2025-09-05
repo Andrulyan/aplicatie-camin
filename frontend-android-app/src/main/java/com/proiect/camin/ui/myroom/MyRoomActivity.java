@@ -86,15 +86,15 @@ public class MyRoomActivity extends AppCompatActivity {
         });
         
         binding.btnRequestChange.setOnClickListener(v -> {
-            Toast.makeText(this, "Funcționalitate în dezvoltare", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "🚀 Schimbă camera - în curând!", Toast.LENGTH_SHORT).show();
         });
         
         binding.btnReportIssue.setOnClickListener(v -> {
-            Toast.makeText(this, "Funcționalitate în dezvoltare", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "🛠️ Raportează problemă - în curând!", Toast.LENGTH_SHORT).show();
         });
         
         binding.btnRoomServices.setOnClickListener(v -> {
-            Toast.makeText(this, "Funcționalitate în dezvoltare", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "🏠 Servicii cameră - în curând!", Toast.LENGTH_SHORT).show();
         });
     }
     
@@ -133,7 +133,7 @@ public class MyRoomActivity extends AppCompatActivity {
                     // No room assignment - continue polling
                     hasActiveRoom = false;
                 } else {
-                    Toast.makeText(this, "Eroare: " + error, Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "❌ " + error, Toast.LENGTH_SHORT).show();
                 }
                 updateLastUpdateTimestamp(); // Update timestamp even on error
             }
