@@ -1,6 +1,6 @@
 package com.proiect.camin.model.dto;
 
-import java.time.LocalDateTime;
+import com.google.gson.annotations.SerializedName;
 
 public class HousingRequestDto {
     private Long id;
@@ -13,13 +13,22 @@ public class HousingRequestDto {
     private String dormPref3;
     private Integer roomSizePref;
     private String medicalNote;
+    
+    @SerializedName("status")
     private String status; // Using String instead of enum for simplicity
+    
     private Integer backlogs;
     private Boolean continuity;
     private Boolean medicalPriority;
+    
+    @SerializedName("chooseOwnRoommate")
     private Boolean chooseOwnRoommate;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    
+    @SerializedName("createdAt")
+    private String createdAt;
+    
+    @SerializedName("updatedAt") 
+    private String updatedAt;
 
     // Default constructor
     public HousingRequestDto() {}
@@ -70,11 +79,11 @@ public class HousingRequestDto {
     public Boolean getChooseOwnRoommate() { return chooseOwnRoommate; }
     public void setChooseOwnRoommate(Boolean chooseOwnRoommate) { this.chooseOwnRoommate = chooseOwnRoommate; }
     
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public String getCreatedAt() { return createdAt; }
+    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
     
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+    public String getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(String updatedAt) { this.updatedAt = updatedAt; }
 
     // Helper method for status display
     public String getStatusDisplay() {

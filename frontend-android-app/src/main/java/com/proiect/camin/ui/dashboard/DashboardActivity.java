@@ -81,8 +81,8 @@ public class DashboardActivity extends AppCompatActivity {
         if (!connectivityService.isConnected()) {
             Toast.makeText(this, "📶 Offline - funcționalități limitate", Toast.LENGTH_SHORT).show();
         } else if (!connectivityService.isBackendAvailable()) {
-            Toast.makeText(this, "⚡ Mod local activ", Toast.LENGTH_SHORT).show();
-        }
+                  Toast.makeText(this, "⚡ Mod local activ", Toast.LENGTH_SHORT).show();
+      }
     }
     
     private void startProfileActivity() {

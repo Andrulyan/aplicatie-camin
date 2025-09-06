@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
+import com.proiect.camin.utils.MessageSendingHelper;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -18,6 +19,12 @@ import com.proiect.camin.model.dto.TicketDto;
 import com.proiect.camin.network.FeedApi;
 import com.proiect.camin.network.RetrofitProvider;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -260,7 +267,15 @@ public class TicketDetailActivity extends AppCompatActivity implements Attachmen
                     Toast.makeText(TicketDetailActivity.this, "Comentariu adaugat cu succes", Toast.LENGTH_SHORT).show();
                 } else {
                     Log.e(TAG, "Failed to add comment: " + response.code());
-                    Toast.makeText(TicketDetailActivity.this, "Eroare la adaugarea comentariului", Toast.LENGTH_SHORT).show();
+                    String errorMsg = "HTTP " + response.code();
+                    try {
+                        if (response.errorBody() != null) {
+                            errorMsg = response.errorBody().string();
+                        }
+                    } catch (Exception e) {
+                        Log.w(TAG, "Could not read error body", e);
+                    }
+                    MessageSendingHelper.showSendingError(TicketDetailActivity.this, errorMsg, () -> sendComment());
                 }
             }
 
@@ -268,15 +283,65 @@ public class TicketDetailActivity extends AppCompatActivity implements Attachmen
             public void onFailure(Call<TicketCommentDto> call, Throwable t) {
                 binding.btnSendComment.setEnabled(true);
                 Log.e(TAG, "Network error adding comment", t);
-                Toast.makeText(TicketDetailActivity.this, "Eroare de conexiune", Toast.LENGTH_SHORT).show();
+                MessageSendingHelper.showSendingError(TicketDetailActivity.this, t.getMessage(), () -> sendComment());
             }
         });
     }
 
     @Override
     public void onAttachmentDownload(TicketAttachmentDto attachment) {
-        // TODO: Implement attachment download
-        Toast.makeText(this, "Descarcarea va fi implementata in curand: " + attachment.getFilename(), Toast.LENGTH_SHORT).show();
+        downloadAttachment(attachment);
+    }
+    
+    private void downloadAttachment(TicketAttachmentDto attachment) {
+        Toast.makeText(this, "📥 Descarc " + attachment.getFilename() + "...", Toast.LENGTH_SHORT).show();
+        
+        Call<ResponseBody> call = feedApi.downloadAttachment(ticketId, attachment.getId());
+        call.enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    try {
+                        saveAttachmentToDownloads(response.body(), attachment.getFilename());
+                        Toast.makeText(TicketDetailActivity.this, "✅ " + attachment.getFilename() + " descărcat!", Toast.LENGTH_SHORT).show();
+                    } catch (IOException e) {
+                        Log.e(TAG, "Error saving attachment", e);
+                        Toast.makeText(TicketDetailActivity.this, "❌ Eroare salvare fișier", Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    Log.e(TAG, "Failed to download attachment: " + response.code());
+                    Toast.makeText(TicketDetailActivity.this, "❌ Eroare descărcare fișier", Toast.LENGTH_SHORT).show();
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<ResponseBody> call, Throwable t) {
+                Log.e(TAG, "Network error downloading attachment", t);
+                Toast.makeText(TicketDetailActivity.this, "❌ Eroare de conexiune", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+    
+    private void saveAttachmentToDownloads(ResponseBody responseBody, String filename) throws IOException {
+        File downloadsDir = getExternalFilesDir("Downloads");
+        if (downloadsDir != null && !downloadsDir.exists()) {
+            downloadsDir.mkdirs();
+        }
+        
+        File file = new File(downloadsDir, filename);
+        
+        try (InputStream inputStream = responseBody.byteStream();
+             FileOutputStream outputStream = new FileOutputStream(file)) {
+            
+            byte[] buffer = new byte[4096];
+            int bytesRead;
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, bytesRead);
+            }
+            outputStream.flush();
+        }
+        
+        Log.d(TAG, "Attachment saved to: " + file.getAbsolutePath());
     }
 
     @Override

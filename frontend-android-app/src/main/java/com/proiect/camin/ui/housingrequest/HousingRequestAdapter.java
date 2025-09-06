@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.proiect.camin.R;
 import com.proiect.camin.model.dto.HousingRequestDto;
 
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,7 +71,7 @@ public class HousingRequestAdapter extends RecyclerView.Adapter<HousingRequestAd
                     request.getRoomSizePref() != null ? request.getRoomSizePref() : 0));
             
             if (request.getCreatedAt() != null) {
-                tvDate.setText(request.getCreatedAt().format(DATE_FORMATTER));
+                tvDate.setText(formatDateTime(request.getCreatedAt()));
             } else {
                 tvDate.setText("Data necunoscută");
             }
@@ -96,6 +97,24 @@ public class HousingRequestAdapter extends RecyclerView.Adapter<HousingRequestAd
                     return itemView.getContext().getColor(R.color.error_color);
                 default:
                     return itemView.getContext().getColor(R.color.text_secondary);
+            }
+        }
+        
+        private String formatDateTime(String dateTimeString) {
+            try {
+                if (dateTimeString == null || dateTimeString.trim().isEmpty()) {
+                    return "Data necunoscută";
+                }
+                
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    LocalDateTime dateTime = LocalDateTime.parse(dateTimeString);
+                    return dateTime.format(DATE_FORMATTER);
+                } else {
+                    // Fallback for older Android versions - just show the first part of the string
+                    return dateTimeString.replace("T", " ").substring(0, Math.min(16, dateTimeString.length()));
+                }
+            } catch (Exception e) {
+                return "Data invalidă";
             }
         }
     }

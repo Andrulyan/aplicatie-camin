@@ -243,10 +243,73 @@ public class DormManagementActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.action_view_stats) {
-            // TODO: Implement dorm statistics view
-            Toast.makeText(this, "Statistici camin va fi implementate", Toast.LENGTH_SHORT).show();
+            showDormStatistics();
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+    
+    private void showDormStatistics() {
+        if (dorms.isEmpty()) {
+            Toast.makeText(this, "Nu sunt cămine disponibile pentru statistici", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Calculate statistics
+        int totalDorms = dorms.size();
+        int totalRooms = 0;
+        int totalBeds = 0;
+        int occupiedBeds = 0;
+        
+        for (Dorm dorm : dorms) {
+            if (dorm.getRoomsCount() != null) {
+                totalRooms += dorm.getRoomsCount();
+            }
+            if (dorm.getTotalBeds() != null) {
+                totalBeds += dorm.getTotalBeds();
+            }
+            if (dorm.getBedsOccupied() != null) {
+                occupiedBeds += dorm.getBedsOccupied();
+            }
+        }
+        
+        int availableBeds = totalBeds - occupiedBeds;
+        double occupancyRate = totalBeds > 0 ? (occupiedBeds * 100.0 / totalBeds) : 0.0;
+        
+        // Create statistics message
+        String statsMessage = String.format(
+            "📊 STATISTICI CĂMINE\n\n" +
+            "🏢 Total cămine: %d\n" +
+            "🏠 Total camere: %d\n" +
+            "🛏️ Total paturi: %d\n\n" +
+            "📈 OCUPARE\n" +
+            "✅ Paturi ocupate: %d\n" +
+            "🆓 Paturi libere: %d\n" +
+            "📊 Rata de ocupare: %.1f%%\n\n" +
+            "📋 DETALII CĂMINE:\n",
+            totalDorms, totalRooms, totalBeds, occupiedBeds, availableBeds, occupancyRate
+        );
+        
+        // Add individual dorm details
+        StringBuilder dormDetails = new StringBuilder();
+        for (Dorm dorm : dorms) {
+            int dormBeds = dorm.getTotalBeds() != null ? dorm.getTotalBeds() : 0;
+            int dormOccupied = dorm.getBedsOccupied() != null ? dorm.getBedsOccupied() : 0;
+            double dormRate = dormBeds > 0 ? (dormOccupied * 100.0 / dormBeds) : 0.0;
+            
+            dormDetails.append(String.format("• %s: %d/%d (%.1f%%)\n", 
+                dorm.getName(), dormOccupied, dormBeds, dormRate));
+        }
+        
+        // Show statistics dialog
+        new AlertDialog.Builder(this)
+            .setTitle("Statistici Cămine")
+            .setMessage(statsMessage + dormDetails.toString())
+            .setPositiveButton("Închide", null)
+            .setNeutralButton("Reîmprospătare", (dialog, which) -> {
+                loadDorms(); // Reload data and show stats again
+                showDormStatistics();
+            })
+            .show();
     }
 }

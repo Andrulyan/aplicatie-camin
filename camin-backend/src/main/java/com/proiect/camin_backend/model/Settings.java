@@ -16,7 +16,7 @@ public class Settings {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @Column(name = "setting_key", nullable = false, unique = true)
+    @Column(name = "setting_key", nullable = false, unique = true, length = 255)
     private String settingKey;
     
     @Column(name = "setting_value", columnDefinition = "TEXT")

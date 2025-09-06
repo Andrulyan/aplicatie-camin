@@ -136,11 +136,13 @@
                                 android:textColor="?attr/colorPrimary"
                                 android:layout_marginBottom="12dp" />
 
+                            <!-- First row of buttons -->
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal"
-                                android:weightSum="3">
+                                android:weightSum="2"
+                                android:layout_marginBottom="8dp">
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/btnImportCsv"
@@ -158,9 +160,18 @@
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
-                                    android:layout_marginHorizontal="4dp"
+                                    android:layout_marginStart="8dp"
                                     android:text="Creeaza Eveniment"
                                     app:icon="@drawable/ic_event" />
+
+                            </LinearLayout>
+
+                            <!-- Second row of buttons -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:weightSum="2">
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/btnRunAi"
@@ -168,9 +179,19 @@
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
-                                    android:layout_marginStart="8dp"
+                                    android:layout_marginEnd="8dp"
                                     android:text="Rulare AI"
                                     app:icon="@drawable/ic_auto_awesome" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnHousingDeadline"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:layout_marginStart="8dp"
+                                    android:text="Termen Limita"
+                                    app:icon="@drawable/ic_calendar" />
 
                             </LinearLayout>
 
@@ -178,7 +199,7 @@
 
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Latest Items Section -->
+                    <!-- Management Sections Section -->
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -194,24 +215,30 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Activitate Recenta"
+                                android:text="Sectiuni de Management"
                                 android:textAppearance="?attr/textAppearanceHeadline6"
                                 android:textColor="?attr/colorPrimary"
                                 android:layout_marginBottom="12dp" />
 
-                            <!-- Tab Layout for Latest Items -->
-                            <com.google.android.material.tabs.TabLayout
-                                android:id="@+id/tabLayout"
+                            <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginBottom="16dp"
-                                app:tabMode="fixed" />
+                                android:text="Accesează toate instrumentele de management administrative"
+                                android:textAppearance="?attr/textAppearanceBodyMedium"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:layout_marginBottom="16dp" />
 
-                            <!-- ViewPager for Latest Items -->
-                            <androidx.viewpager2.widget.ViewPager2
-                                android:id="@+id/viewPager"
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnOpenManagement"
                                 android:layout_width="match_parent"
-                                android:layout_height="300dp" />
+                                android:layout_height="56dp"
+                                android:text="Deschide Sectiunile de Management"
+                                android:textSize="16sp"
+                                android:textStyle="bold"
+                                style="@style/Widget.Material3.Button"
+                                app:icon="@drawable/ic_people_24"
+                                app:iconGravity="start"
+                                app:iconSize="24dp" />
 
                         </LinearLayout>
 

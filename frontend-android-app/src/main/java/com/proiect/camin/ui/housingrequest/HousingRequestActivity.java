@@ -254,7 +254,7 @@ public class HousingRequestActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<HousingDeadlineDto> call, Response<HousingDeadlineDto> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    isDeadlinePassed = response.body().isPassed();
+                    isDeadlinePassed = !response.body().isActive();
                     updateUIBasedOnDeadline();
                 }
                 loadHousingRequests();

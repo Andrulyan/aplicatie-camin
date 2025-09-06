@@ -94,7 +94,7 @@ public class PreferenceProfileService {
     }
     
     private PreferenceProfile createDefaultProfile(User student) {
-        return PreferenceProfile.builder()
+        PreferenceProfile profile = PreferenceProfile.builder()
                 .studentId(student.getId())
                 .student(student)
                 .cleanliness(5)
@@ -110,6 +110,9 @@ public class PreferenceProfileService {
                 .wSociability(5)
                 .wBedtime(5)
                 .build();
+        
+        // Save the profile to database to avoid optimistic locking issues
+        return preferenceProfileRepository.save(profile);
     }
     
     private PreferenceProfileDto toDto(PreferenceProfile profile) {

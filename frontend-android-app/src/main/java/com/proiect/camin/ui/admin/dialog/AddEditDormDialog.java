@@ -22,7 +22,12 @@ public class AddEditDormDialog extends Dialog {
     private OnDormSaveListener onDormSaveListener;
     
     private EditText etDormName;
-    // Additional fields handled programmatically to avoid layout changes
+    private EditText etAddress;
+    private EditText etRoomsCount;
+    private EditText etTotalBeds;
+    private EditText etPlanLink;
+    private EditText etLatitude;
+    private EditText etLongitude;
     
     public interface OnDormSaveListener {
         void onDormSave(Dorm dorm);
@@ -48,6 +53,12 @@ public class AddEditDormDialog extends Dialog {
     
     private void setupViews() {
         etDormName = findViewById(R.id.etDormName);
+        etAddress = findViewById(R.id.etAddress);
+        etRoomsCount = findViewById(R.id.etRoomsCount);
+        etTotalBeds = findViewById(R.id.etTotalBeds);
+        etPlanLink = findViewById(R.id.etPlanLink);
+        etLatitude = findViewById(R.id.etLatitude);
+        etLongitude = findViewById(R.id.etLongitude);
         
         // Set dialog title
         TextView tvTitle = findViewById(R.id.tvTitle);
@@ -61,6 +72,30 @@ public class AddEditDormDialog extends Dialog {
     private void populateFields() {
         if (dorm != null) {
             etDormName.setText(dorm.getName());
+            
+            if (dorm.getAddress() != null) {
+                etAddress.setText(dorm.getAddress());
+            }
+            
+            if (dorm.getRoomsCount() != null) {
+                etRoomsCount.setText(String.valueOf(dorm.getRoomsCount()));
+            }
+            
+            if (dorm.getTotalBeds() != null) {
+                etTotalBeds.setText(String.valueOf(dorm.getTotalBeds()));
+            }
+            
+            if (dorm.getPlanLink() != null) {
+                etPlanLink.setText(dorm.getPlanLink());
+            }
+            
+            if (dorm.getLatitude() != null) {
+                etLatitude.setText(String.valueOf(dorm.getLatitude()));
+            }
+            
+            if (dorm.getLongitude() != null) {
+                etLongitude.setText(String.valueOf(dorm.getLongitude()));
+            }
         }
     }
     
@@ -87,34 +122,74 @@ public class AddEditDormDialog extends Dialog {
             return;
         }
         
-        // Create or update dorm with basic info
+        // Create or update dorm with all fields
         Dorm newDorm = new Dorm();
         newDorm.setId(dorm != null ? dorm.getId() : 0L);
         newDorm.setName(dormName);
+        newDorm.setDormCode(dormName.toUpperCase()); // Auto-generate from name
         
-        // Set default values for new fields
-        if (dorm == null) {
-            newDorm.setDormCode(dormName.toUpperCase()); // Default dormCode to name
-            newDorm.setAddress("Splaiul Independentei 290, Regie, Sector 6, Bucuresti");
-            newDorm.setPlanLink("https://drive.google.com/drive/folders/1qAl9k6rsRygE0t6Hg0kctOQZX3LzvLIX");
-            newDorm.setActive(true);
-        } else {
-            // Copy existing fields if updating
-            newDorm.setDormCode(dorm.getDormCode() != null ? dorm.getDormCode() : dormName.toUpperCase());
-            newDorm.setAddress(dorm.getAddress());
-            newDorm.setLatitude(dorm.getLatitude());
-            newDorm.setLongitude(dorm.getLongitude());
-            newDorm.setRoomsCount(dorm.getRoomsCount());
-            newDorm.setPlanLink(dorm.getPlanLink());
+        // Get values from form fields
+        String address = etAddress.getText().toString().trim();
+        String planLink = etPlanLink.getText().toString().trim();
+        String roomsCountStr = etRoomsCount.getText().toString().trim();
+        String totalBedsStr = etTotalBeds.getText().toString().trim();
+        String latitudeStr = etLatitude.getText().toString().trim();
+        String longitudeStr = etLongitude.getText().toString().trim();
+        
+        // Set address (default if empty)
+        newDorm.setAddress(address.isEmpty() ? "Splaiul Independentei 290, Regie, Sector 6, Bucuresti" : address);
+        
+        // Set plan link (default if empty)
+        newDorm.setPlanLink(planLink.isEmpty() ? "https://drive.google.com/drive/folders/1qAl9k6rsRygE0t6Hg0kctOQZX3LzvLIX" : planLink);
+        
+        // Parse and set numeric fields
+        try {
+            if (!roomsCountStr.isEmpty()) {
+                newDorm.setRoomsCount(Integer.parseInt(roomsCountStr));
+                newDorm.setTotalRooms(Integer.parseInt(roomsCountStr)); // Set both for compatibility
+            }
+        } catch (NumberFormatException e) {
+            etRoomsCount.setError("Numărul de camere trebuie să fie un număr valid");
+            return;
+        }
+        
+        try {
+            if (!totalBedsStr.isEmpty()) {
+                newDorm.setTotalBeds(Integer.parseInt(totalBedsStr));
+            }
+        } catch (NumberFormatException e) {
+            etTotalBeds.setError("Totalul de paturi trebuie să fie un număr valid");
+            return;
+        }
+        
+        try {
+            if (!latitudeStr.isEmpty()) {
+                newDorm.setLatitude(Double.parseDouble(latitudeStr));
+            }
+        } catch (NumberFormatException e) {
+            etLatitude.setError("Latitudinea trebuie să fie un număr valid");
+            return;
+        }
+        
+        try {
+            if (!longitudeStr.isEmpty()) {
+                newDorm.setLongitude(Double.parseDouble(longitudeStr));
+            }
+        } catch (NumberFormatException e) {
+            etLongitude.setError("Longitudinea trebuie să fie un număr valid");
+            return;
+        }
+        
+        // Copy remaining fields from existing dorm if updating
+        if (dorm != null) {
             newDorm.setHasSharedKitchen(dorm.getHasSharedKitchen());
-            newDorm.setActive(dorm.getActive());
-            newDorm.setTotalRooms(dorm.getTotalRooms());
-            newDorm.setTotalBeds(dorm.getTotalBeds());
             newDorm.setBedsOccupied(dorm.getBedsOccupied());
             newDorm.setAvailableBeds(dorm.getAvailableBeds());
             newDorm.setCreatedAt(dorm.getCreatedAt());
             newDorm.setUpdatedAt(dorm.getUpdatedAt());
         }
+        
+        newDorm.setActive(true); // Always active for new/edited dorms
         
         if (onDormSaveListener != null) {
             onDormSaveListener.onDormSave(newDorm);

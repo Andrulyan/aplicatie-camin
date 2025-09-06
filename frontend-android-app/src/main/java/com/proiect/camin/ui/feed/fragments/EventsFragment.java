@@ -1,12 +1,17 @@
 package com.proiect.camin.ui.feed.fragments;
 
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -17,13 +22,17 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.proiect.camin.databinding.FragmentEventsBinding;
 import com.proiect.camin.model.dto.EventDto;
 import com.proiect.camin.model.dto.EventSignupReq;
+import com.proiect.camin.model.dto.EventSuggestionRequest;
 import com.proiect.camin.model.dto.PageResponse;
 import com.proiect.camin.network.FeedApi;
 import com.proiect.camin.network.RetrofitProvider;
 import com.proiect.camin.ui.feed.adapters.EventsAdapter;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Map;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -212,8 +221,183 @@ public class EventsFragment extends Fragment implements EventsAdapter.OnEventAct
     }
 
     private void showSuggestEventDialog() {
-        Toast.makeText(getContext(), "💡 Propune Eveniment - în curând!", Toast.LENGTH_SHORT).show();
-        // TODO: Implement event suggestion dialog
+        // Create dialog layout
+        View dialogView = LayoutInflater.from(getContext()).inflate(com.proiect.camin.R.layout.dialog_suggest_event, null);
+        
+        EditText etTitle = dialogView.findViewById(com.proiect.camin.R.id.etTitle);
+        EditText etDescription = dialogView.findViewById(com.proiect.camin.R.id.etDescription);
+        EditText etLocation = dialogView.findViewById(com.proiect.camin.R.id.etLocation);
+        EditText etCapacity = dialogView.findViewById(com.proiect.camin.R.id.etCapacity);
+        EditText etTags = dialogView.findViewById(com.proiect.camin.R.id.etTags);
+        Button btnStartDate = dialogView.findViewById(com.proiect.camin.R.id.btnStartDate);
+        Button btnStartTime = dialogView.findViewById(com.proiect.camin.R.id.btnStartTime);
+        Button btnEndDate = dialogView.findViewById(com.proiect.camin.R.id.btnEndDate);
+        Button btnEndTime = dialogView.findViewById(com.proiect.camin.R.id.btnEndTime);
+        
+        // Calendar instances for date/time selection
+        Calendar startCalendar = Calendar.getInstance();
+        Calendar endCalendar = Calendar.getInstance();
+        endCalendar.add(Calendar.HOUR, 2); // Default 2 hours later
+        
+        // Update button texts with current selection
+        updateDateTimeButtons(btnStartDate, btnStartTime, startCalendar);
+        updateDateTimeButtons(btnEndDate, btnEndTime, endCalendar);
+        
+        // Date/Time picker listeners
+        btnStartDate.setOnClickListener(v -> showDatePicker(startCalendar, () -> {
+            updateDateTimeButtons(btnStartDate, btnStartTime, startCalendar);
+        }));
+        
+        btnStartTime.setOnClickListener(v -> showTimePicker(startCalendar, () -> {
+            updateDateTimeButtons(btnStartDate, btnStartTime, startCalendar);
+        }));
+        
+        btnEndDate.setOnClickListener(v -> showDatePicker(endCalendar, () -> {
+            updateDateTimeButtons(btnEndDate, btnEndTime, endCalendar);
+        }));
+        
+        btnEndTime.setOnClickListener(v -> showTimePicker(endCalendar, () -> {
+            updateDateTimeButtons(btnEndDate, btnEndTime, endCalendar);
+        }));
+        
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle("💡 Propune un eveniment")
+            .setView(dialogView)
+            .setPositiveButton("Trimite propunerea", null) // Set to null initially
+            .setNegativeButton("Anulează", null)
+            .create();
+        
+        dialog.show();
+        
+        // Override positive button to prevent auto-dismiss
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            submitEventSuggestion(dialog, etTitle, etDescription, etLocation, etCapacity, etTags, startCalendar, endCalendar);
+        });
+    }
+    
+    private void updateDateTimeButtons(Button dateBtn, Button timeBtn, Calendar calendar) {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
+        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        
+        dateBtn.setText(dateFormat.format(calendar.getTime()));
+        timeBtn.setText(timeFormat.format(calendar.getTime()));
+    }
+    
+    private void showDatePicker(Calendar calendar, Runnable onDateSelected) {
+        new DatePickerDialog(requireContext(),
+            (view, year, month, dayOfMonth) -> {
+                calendar.set(Calendar.YEAR, year);
+                calendar.set(Calendar.MONTH, month);
+                calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                onDateSelected.run();
+            },
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH)
+        ).show();
+    }
+    
+    private void showTimePicker(Calendar calendar, Runnable onTimeSelected) {
+        new TimePickerDialog(requireContext(),
+            (view, hourOfDay, minute) -> {
+                calendar.set(Calendar.HOUR_OF_DAY, hourOfDay);
+                calendar.set(Calendar.MINUTE, minute);
+                onTimeSelected.run();
+            },
+            calendar.get(Calendar.HOUR_OF_DAY),
+            calendar.get(Calendar.MINUTE),
+            true // 24-hour format
+        ).show();
+    }
+    
+    private void submitEventSuggestion(androidx.appcompat.app.AlertDialog dialog, EditText etTitle, EditText etDescription, 
+                                     EditText etLocation, EditText etCapacity, EditText etTags, 
+                                     Calendar startCalendar, Calendar endCalendar) {
+        
+        String title = etTitle.getText().toString().trim();
+        String description = etDescription.getText().toString().trim();
+        String location = etLocation.getText().toString().trim();
+        String capacityStr = etCapacity.getText().toString().trim();
+        String tagsStr = etTags.getText().toString().trim();
+        
+        // Basic validation
+        if (TextUtils.isEmpty(title)) {
+            etTitle.setError("Titlul este obligatoriu");
+            return;
+        }
+        
+        if (startCalendar.getTimeInMillis() <= System.currentTimeMillis()) {
+            Toast.makeText(getContext(), "❌ Data de început trebuie să fie în viitor", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        if (endCalendar.getTimeInMillis() <= startCalendar.getTimeInMillis()) {
+            Toast.makeText(getContext(), "❌ Data de sfârșit trebuie să fie după începutul evenimentului", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Parse capacity
+        Integer capacity = null;
+        if (!TextUtils.isEmpty(capacityStr)) {
+            try {
+                capacity = Integer.parseInt(capacityStr);
+                if (capacity <= 0) {
+                    etCapacity.setError("Capacitatea trebuie să fie pozitivă");
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                etCapacity.setError("Capacitatea trebuie să fie un număr valid");
+                return;
+            }
+        }
+        
+        // Parse tags
+        List<String> tags = new ArrayList<>();
+        if (!TextUtils.isEmpty(tagsStr)) {
+            String[] tagArray = tagsStr.split(",");
+            for (String tag : tagArray) {
+                String trimmedTag = tag.trim();
+                if (!trimmedTag.isEmpty()) {
+                    tags.add(trimmedTag);
+                }
+            }
+        }
+        
+        // Format dates for API (ISO format)
+        SimpleDateFormat isoFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault());
+        String startAt = isoFormat.format(startCalendar.getTime());
+        String endAt = isoFormat.format(endCalendar.getTime());
+        
+        // Create request object
+        EventSuggestionRequest request = new EventSuggestionRequest(title, description, startAt, endAt, location, capacity, tags);
+        
+        // Show loading state
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setText("Se trimite...");
+        
+        // Submit to API
+        Call<Map<String, Object>> call = feedApi.suggestEvent(request);
+        call.enqueue(new Callback<Map<String, Object>>() {
+            @Override
+            public void onResponse(@NonNull Call<Map<String, Object>> call, @NonNull Response<Map<String, Object>> response) {
+                dialog.dismiss();
+                
+                if (response.isSuccessful()) {
+                    Toast.makeText(getContext(), "✅ Propunerea ta a fost trimisă spre aprobare!", Toast.LENGTH_LONG).show();
+                    Log.i(TAG, "Event suggestion submitted successfully: " + title);
+                } else {
+                    Toast.makeText(getContext(), "❌ Nu s-a putut trimite propunerea. Încearcă din nou.", Toast.LENGTH_SHORT).show();
+                    Log.e(TAG, "Failed to submit event suggestion: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(@NonNull Call<Map<String, Object>> call, @NonNull Throwable t) {
+                dialog.dismiss();
+                Toast.makeText(getContext(), "🔌 Probleme de conexiune. Încearcă din nou.", Toast.LENGTH_SHORT).show();
+                Log.e(TAG, "Network error submitting event suggestion", t);
+            }
+        });
     }
 
     private void startPolling() {

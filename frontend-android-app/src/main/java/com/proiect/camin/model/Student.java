@@ -30,6 +30,12 @@ public class Student {
     @SerializedName("createdAt")
     private String createdAt;
     
+    @SerializedName("exemption")
+    private String exemption;
+    
+    @SerializedName("exemptionPct")
+    private Integer exemptionPct;
+    
     // Default constructor for Gson
     public Student() {}
     
@@ -44,6 +50,24 @@ public class Student {
         this.fundingType = fundingType;
         this.role = role;
         this.createdAt = createdAt;
+        this.exemption = "none"; // Default exemption
+        this.exemptionPct = 0; // Default exemption percentage
+    }
+    
+    public Student(Long id, String email, String fullName, String field, String studyLevel, 
+                   Integer year, String fundingType, String role, String createdAt,
+                   String exemption, Integer exemptionPct) {
+        this.id = id;
+        this.email = email;
+        this.fullName = fullName;
+        this.field = field;
+        this.studyLevel = studyLevel;
+        this.year = year;
+        this.fundingType = fundingType;
+        this.role = role;
+        this.createdAt = createdAt;
+        this.exemption = exemption;
+        this.exemptionPct = exemptionPct;
     }
     
     public Long getId() {
@@ -116,6 +140,22 @@ public class Student {
     
     public void setCreatedAt(String createdAt) {
         this.createdAt = createdAt;
+    }
+    
+    public String getExemption() {
+        return exemption;
+    }
+    
+    public void setExemption(String exemption) {
+        this.exemption = exemption;
+    }
+    
+    public Integer getExemptionPct() {
+        return exemptionPct;
+    }
+    
+    public void setExemptionPct(Integer exemptionPct) {
+        this.exemptionPct = exemptionPct;
     }
     
     @Override

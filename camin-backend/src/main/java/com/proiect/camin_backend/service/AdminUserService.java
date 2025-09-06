@@ -8,6 +8,7 @@ import com.proiect.camin_backend.model.Gender;
 import com.proiect.camin_backend.repository.UserRepository;
 import com.proiect.camin_backend.repository.PreferenceProfileRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AdminUserService {
 
     private final UserRepository users;
@@ -104,7 +106,7 @@ public class AdminUserService {
         User savedUser = users.save(user);
         
         // Auto-insert default preferences (all values = 5, weights = 5)
-        createDefaultPreferences(savedUser.getId());
+        PreferenceProfile createdProfile = createDefaultPreferences(savedUser.getId());
         
         return map(savedUser);
     }
@@ -152,9 +154,14 @@ public class AdminUserService {
         users.delete(user);
     }
 
-    private void createDefaultPreferences(Long studentId) {
+    private PreferenceProfile createDefaultPreferences(Long studentId) {
+        // Get the user entity for the @MapsId relationship
+        User student = users.findById(studentId).orElseThrow(() -> 
+            new RuntimeException("Student not found with id: " + studentId));
+        
         PreferenceProfile profile = PreferenceProfile.builder()
                 .studentId(studentId)
+                .student(student)  // Set the entity for @MapsId
                 .cleanliness(5)
                 .quietHours(5)
                 .smoker(false)
@@ -170,7 +177,7 @@ public class AdminUserService {
                 .updatedAt(LocalDateTime.now())
                 .build();
         
-        preferenceRepo.save(profile);
+        return preferenceRepo.save(profile);
     }
 
     private UserListItemDto map(User u) {
@@ -188,6 +195,48 @@ public class AdminUserService {
                 .role(u.getRole().name())
                 .createdAt(u.getCreatedAt() != null ? F.format(u.getCreatedAt()) : null)
                 .build();
+    }
+
+    /**
+     * Ban a user from the forum
+     */
+    @Transactional
+    public void banUser(Long userId, String reason, LocalDateTime bannedUntil, String adminEmail) {
+        User user = users.findById(userId)
+            .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+        
+        User admin = users.findByEmail(adminEmail)
+            .orElseThrow(() -> new RuntimeException("Admin not found: " + adminEmail));
+        
+        user.setIsBanned(true);
+        user.setBannedUntil(bannedUntil);
+        user.setBanReason(reason);
+        user.setBannedByAdmin(admin);
+        user.setBannedAt(LocalDateTime.now());
+        
+        users.save(user);
+        
+        log.warn("User {} banned by admin {} until {} for reason: {}", 
+            user.getEmail(), adminEmail, bannedUntil, reason);
+    }
+
+    /**
+     * Unban a user
+     */
+    @Transactional
+    public void unbanUser(Long userId, String adminEmail) {
+        User user = users.findById(userId)
+            .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+        
+        user.setIsBanned(false);
+        user.setBannedUntil(null);
+        user.setBanReason(null);
+        user.setBannedByAdmin(null);
+        user.setBannedAt(null);
+        
+        users.save(user);
+        
+        log.info("User {} unbanned by admin {}", user.getEmail(), adminEmail);
     }
 
     private static String generatePassword(int len) {

@@ -5,6 +5,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
+import com.proiect.camin.utils.MessageSendingHelper;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -159,7 +160,15 @@ public class ThreadPostsActivity extends AppCompatActivity {
                     Toast.makeText(ThreadPostsActivity.this, "Postare trimisa cu succes", Toast.LENGTH_SHORT).show();
                 } else {
                     Log.e(TAG, "Failed to create post: " + response.code());
-                    Toast.makeText(ThreadPostsActivity.this, "Eroare la trimiterea postararii", Toast.LENGTH_SHORT).show();
+                    String errorMsg = "HTTP " + response.code();
+                    try {
+                        if (response.errorBody() != null) {
+                            errorMsg = response.errorBody().string();
+                        }
+                    } catch (Exception e) {
+                        Log.w(TAG, "Could not read error body", e);
+                    }
+                    MessageSendingHelper.showSendingError(ThreadPostsActivity.this, errorMsg, () -> sendReply());
                 }
             }
 
@@ -167,7 +176,7 @@ public class ThreadPostsActivity extends AppCompatActivity {
             public void onFailure(@NonNull Call<ForumPostDto> call, @NonNull Throwable t) {
                 binding.sendButton.setEnabled(true);
                 Log.e(TAG, "Network error creating post", t);
-                Toast.makeText(ThreadPostsActivity.this, "Eroare de conexiune", Toast.LENGTH_SHORT).show();
+                MessageSendingHelper.showSendingError(ThreadPostsActivity.this, t.getMessage(), () -> sendReply());
             }
         });
     }

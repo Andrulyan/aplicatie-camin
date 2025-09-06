@@ -31,6 +31,8 @@ public class AddEditStudentDialog extends Dialog {
     private Spinner spinnerStudyLevel;
     private Spinner spinnerYear;
     private Spinner spinnerFundingType;
+    private Spinner spinnerExemption;
+    private EditText etExemptionPct;
     
     public interface OnStudentSaveListener {
         void onStudentSave(Student student);
@@ -68,6 +70,8 @@ public class AddEditStudentDialog extends Dialog {
         spinnerStudyLevel = findViewById(R.id.spinnerStudyLevel);
         spinnerYear = findViewById(R.id.spinnerYear);
         spinnerFundingType = findViewById(R.id.spinnerFundingType);
+        spinnerExemption = findViewById(R.id.spinnerExemption);
+        etExemptionPct = findViewById(R.id.etExemptionPct);
         
         // Setup study level spinner
         String[] studyLevels = {"Licență (L)", "Master (M)", "Doctorat (D)"};
@@ -109,6 +113,12 @@ public class AddEditStudentDialog extends Dialog {
         ArrayAdapter<String> fundingTypeAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, fundingTypes);
         fundingTypeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerFundingType.setAdapter(fundingTypeAdapter);
+        
+        // Setup exemption spinner
+        String[] exemptions = {"None", "Orfan 1", "Orfan 2", "Cadru Didactic", "Social"};
+        ArrayAdapter<String> exemptionAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, exemptions);
+        exemptionAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerExemption.setAdapter(exemptionAdapter);
         
         // Set dialog title
         TextView tvTitle = findViewById(R.id.tvTitle);
@@ -172,6 +182,28 @@ public class AddEditStudentDialog extends Dialog {
             } else if ("TAXA".equalsIgnoreCase(fundingType) || "taxa".equalsIgnoreCase(fundingType)) {
                 spinnerFundingType.setSelection(1);
             }
+            
+            // Set exemption spinner
+            String exemption = student.getExemption();
+            if (exemption != null) {
+                if ("none".equalsIgnoreCase(exemption)) {
+                    spinnerExemption.setSelection(0);
+                } else if ("orfan1".equalsIgnoreCase(exemption)) {
+                    spinnerExemption.setSelection(1);
+                } else if ("orfan2".equalsIgnoreCase(exemption)) {
+                    spinnerExemption.setSelection(2);
+                } else if ("cadru_didactic".equalsIgnoreCase(exemption)) {
+                    spinnerExemption.setSelection(3);
+                } else if ("social".equalsIgnoreCase(exemption)) {
+                    spinnerExemption.setSelection(4);
+                }
+            }
+            
+            // Set exemption percentage
+            Integer exemptionPct = student.getExemptionPct();
+            if (exemptionPct != null) {
+                etExemptionPct.setText(String.valueOf(exemptionPct));
+            }
         }
     }
     
@@ -233,12 +265,36 @@ public class AddEditStudentDialog extends Dialog {
         if (fundingTypePosition == 0) fundingType = "BUDGET";
         else if (fundingTypePosition == 1) fundingType = "TAXA";
         
+        // Get exemption values
+        String exemption = "none";
+        int exemptionPosition = spinnerExemption.getSelectedItemPosition();
+        if (exemptionPosition == 0) exemption = "none";
+        else if (exemptionPosition == 1) exemption = "orfan1";
+        else if (exemptionPosition == 2) exemption = "orfan2";
+        else if (exemptionPosition == 3) exemption = "cadru_didactic";
+        else if (exemptionPosition == 4) exemption = "social";
+        
+        Integer exemptionPct = 0;
+        String exemptionPctStr = etExemptionPct.getText().toString().trim();
+        if (!exemptionPctStr.isEmpty()) {
+            try {
+                exemptionPct = Integer.parseInt(exemptionPctStr);
+                if (exemptionPct < 0 || exemptionPct > 100) {
+                    etExemptionPct.setError("Procentul trebuie să fie între 0 și 100");
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                etExemptionPct.setError("Procentul trebuie să fie un număr valid");
+                return;
+            }
+        }
+        
         // Create or update student
         Student newStudent;
         if (student == null) {
-            newStudent = new Student(0L, email, fullName, field, studyLevel, year, fundingType, "STUDENT", null);
+            newStudent = new Student(0L, email, fullName, field, studyLevel, year, fundingType, "STUDENT", null, exemption, exemptionPct);
         } else {
-            newStudent = new Student(student.getId(), email, fullName, field, studyLevel, year, fundingType, "STUDENT", student.getCreatedAt());
+            newStudent = new Student(student.getId(), email, fullName, field, studyLevel, year, fundingType, "STUDENT", student.getCreatedAt(), exemption, exemptionPct);
         }
         
         Log.d("AddEditStudentDialog", "Sending student to save: " + newStudent.toString());

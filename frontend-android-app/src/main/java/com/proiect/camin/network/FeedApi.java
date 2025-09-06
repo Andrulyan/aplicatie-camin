@@ -7,10 +7,13 @@ import com.proiect.camin.model.dto.CreateThreadReq;
 import com.proiect.camin.model.dto.CreateTicketReq;
 import com.proiect.camin.model.dto.EventDto;
 import com.proiect.camin.model.dto.EventSignupReq;
+import com.proiect.camin.model.dto.EventSuggestionRequest;
 import com.proiect.camin.model.dto.ForumCategoryDto;
 import com.proiect.camin.model.dto.ForumPostDto;
 import com.proiect.camin.model.dto.ForumThreadDto;
 import com.proiect.camin.model.dto.PageResponse;
+
+import java.util.List;
 import com.proiect.camin.model.dto.RecommendationDto;
 import com.proiect.camin.model.dto.RoommateChoiceRequest;
 import com.proiect.camin.model.dto.RoommateGroupChoiceRequest;
@@ -21,10 +24,14 @@ import com.proiect.camin.model.dto.TicketDto;
 import java.util.List;
 import java.util.Map;
 
+import okhttp3.MultipartBody;
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Multipart;
 import retrofit2.http.POST;
+import retrofit2.http.Part;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
@@ -45,6 +52,10 @@ public interface FeedApi {
     
     @POST("/api/v1/events/{id}/signup")
     Call<Void> signupForEvent(@Path("id") Long eventId, @Body Map<String, String> statusMap);
+
+    // Event suggestions
+    @POST("/api/v1/events/suggestions")
+    Call<Map<String, Object>> suggestEvent(@Body EventSuggestionRequest request);
 
     // Forum
     @GET("/api/v1/forum/categories")
@@ -83,13 +94,25 @@ public interface FeedApi {
     // Tickets
     @POST("/api/v1/tickets")
     Call<TicketDto> createTicket(@Body CreateTicketReq request);
-
+    
     @GET("/api/v1/tickets/mine")
     Call<PageResponse<TicketDto>> getMyTickets(@Query("page") int page, @Query("size") int size);
+    
+    @GET("/api/v1/admin/tickets")
+    Call<PageResponse<TicketDto>> getAllTickets();
 
     @GET("/api/v1/tickets/{id}")
     Call<TicketDto> getTicketById(@Path("id") Long ticketId);
 
     @POST("/api/v1/tickets/{id}/comments")
     Call<TicketCommentDto> addComment(@Path("id") Long ticketId, @Body CreateCommentReq request);
+
+    // Upload attachment to ticket
+    @Multipart
+    @POST("/api/v1/tickets/{id}/attachments")
+    Call<TicketAttachmentDto> uploadAttachment(@Path("id") Long ticketId, @Part MultipartBody.Part file);
+
+    // Download attachment from ticket
+    @GET("/api/v1/tickets/{ticketId}/attachments/{attachmentId}")
+    Call<ResponseBody> downloadAttachment(@Path("ticketId") Long ticketId, @Path("attachmentId") Long attachmentId);
 }

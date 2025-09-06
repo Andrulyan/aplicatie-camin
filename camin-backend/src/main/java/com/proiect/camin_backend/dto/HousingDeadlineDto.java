@@ -8,8 +8,10 @@ import java.time.LocalDateTime;
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class HousingDeadlineDto {
     
-    @NotNull(message = "Deadline is required")
+    @NotNull(message = "Deadline cannot be null")
     private LocalDateTime deadline;
     
-    private boolean isPassed;
+    private String formattedDeadline;
+    
+    private boolean isActive;
 }

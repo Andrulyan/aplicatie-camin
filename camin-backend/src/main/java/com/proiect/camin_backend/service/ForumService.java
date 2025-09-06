@@ -121,6 +121,90 @@ public class ForumService {
         return mapThreadToDto(thread);
     }
 
+    /**
+     * Admin: Get all threads with optional filtering
+     */
+    @Transactional(readOnly = true)
+    public Page<ForumThreadDto> getAllThreadsForAdmin(Long categoryId, String authorEmail, Pageable pageable) {
+        Page<ForumThread> threads;
+        
+        if (categoryId != null && authorEmail != null) {
+            // Filter by both category and author
+            threads = threadRepository.findByCategoryIdAndAuthorEmailContainingIgnoreCaseOrderByUpdatedAtDesc(
+                categoryId, authorEmail, pageable);
+        } else if (categoryId != null) {
+            // Filter by category only
+            threads = threadRepository.findByCategoryIdOrderByUpdatedAtDesc(categoryId, pageable);
+        } else if (authorEmail != null) {
+            // Filter by author only  
+            threads = threadRepository.findByAuthorEmailContainingIgnoreCaseOrderByUpdatedAtDesc(
+                authorEmail, pageable);
+        } else {
+            // No filters - get all
+            threads = threadRepository.findAllByOrderByUpdatedAtDesc(pageable);
+        }
+        
+        return threads.map(this::mapThreadToDto);
+    }
+
+    /**
+     * Admin: Get all posts with optional filtering
+     */
+    @Transactional(readOnly = true)
+    public Page<ForumPostDto> getAllPostsForAdmin(Long threadId, String authorEmail, Pageable pageable) {
+        Page<ForumPost> posts;
+        
+        if (threadId != null && authorEmail != null) {
+            // Filter by both thread and author
+            posts = postRepository.findByThreadIdAndAuthorEmailContainingIgnoreCaseOrderByCreatedAtDesc(
+                threadId, authorEmail, pageable);
+        } else if (threadId != null) {
+            // Filter by thread only
+            posts = postRepository.findByThreadIdOrderByCreatedAtDesc(threadId, pageable);
+        } else if (authorEmail != null) {
+            // Filter by author only
+            posts = postRepository.findByAuthorEmailContainingIgnoreCaseOrderByCreatedAtDesc(
+                authorEmail, pageable);
+        } else {
+            // No filters - get all recent posts
+            posts = postRepository.findAllByOrderByCreatedAtDesc(pageable);
+        }
+        
+        return posts.map(this::mapPostToDto);
+    }
+
+    /**
+     * Admin: Delete a thread and all its posts
+     */
+    @Transactional
+    public void deleteThread(Long threadId) {
+        ForumThread thread = threadRepository.findById(threadId)
+                .orElseThrow(() -> new ResourceNotFoundException("Forum thread", threadId));
+        
+        // Posts are deleted automatically due to CASCADE
+        threadRepository.delete(thread);
+        
+        log.warn("Admin deleted forum thread: {} (ID: {})", thread.getTitle(), threadId);
+    }
+
+    /**
+     * Admin: Delete a specific post
+     */
+    @Transactional
+    public void deletePost(Long postId) {
+        ForumPost post = postRepository.findById(postId)
+                .orElseThrow(() -> new ResourceNotFoundException("Forum post", postId));
+        
+        ForumThread thread = post.getThread();
+        postRepository.delete(post);
+        
+        // Update thread's updatedAt timestamp to reflect the change
+        thread.setUpdatedAt(java.time.LocalDateTime.now());
+        threadRepository.save(thread);
+        
+        log.warn("Admin deleted forum post: ID {} from thread: {}", postId, thread.getTitle());
+    }
+
     // Mapping methods
     private ForumCategoryDto mapCategoryToDto(ForumCategory category) {
         return ForumCategoryDto.builder()

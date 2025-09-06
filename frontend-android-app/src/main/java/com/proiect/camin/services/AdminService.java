@@ -10,6 +10,9 @@ import com.proiect.camin.model.dto.AdminDashboardDto;
 import com.proiect.camin.model.dto.ImportSummaryDto;
 import com.proiect.camin.model.dto.RoomSearchResultDto;
 import com.proiect.camin.model.dto.RoomOccupantDto;
+import com.proiect.camin.model.dto.TicketDto;
+import com.proiect.camin.model.dto.TicketCommentDto;
+import com.proiect.camin.model.dto.EventDto;
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
@@ -955,6 +958,975 @@ public class AdminService {
                 } else {
                     callback.onError("Eroare de rețea: " + t.getMessage());
                 }
+            }
+        });
+    }
+    
+    // Housing Deadline Management Methods
+    public void getHousingDeadline(AdminCallback<com.proiect.camin.model.dto.HousingDeadlineDto> callback) {
+        // Check connectivity first
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        // Check if backend is available
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getHousingDeadline().enqueue(new Callback<com.proiect.camin.model.dto.HousingDeadlineDto>() {
+            @Override
+            public void onResponse(Call<com.proiect.camin.model.dto.HousingDeadlineDto> call, 
+                                 Response<com.proiect.camin.model.dto.HousingDeadlineDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Failed to get housing deadline: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<com.proiect.camin.model.dto.HousingDeadlineDto> call, Throwable t) {
+                Log.e(TAG, "Error getting housing deadline", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+    
+    public void updateHousingDeadline(com.proiect.camin.model.dto.HousingDeadlineDto deadline, 
+                                     AdminCallback<com.proiect.camin.model.dto.HousingDeadlineDto> callback) {
+        // Check connectivity first
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        // Check if backend is available
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.setHousingDeadline(deadline).enqueue(new Callback<com.proiect.camin.model.dto.HousingDeadlineDto>() {
+            @Override
+            public void onResponse(Call<com.proiect.camin.model.dto.HousingDeadlineDto> call, 
+                                 Response<com.proiect.camin.model.dto.HousingDeadlineDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Failed to update housing deadline: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<com.proiect.camin.model.dto.HousingDeadlineDto> call, Throwable t) {
+                Log.e(TAG, "Error updating housing deadline", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+
+    // Ticket Management
+    public void getTicketDetails(Long ticketId, AdminCallback<TicketDto> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getTicketDetails(ticketId).enqueue(new Callback<TicketDto>() {
+            @Override
+            public void onResponse(Call<TicketDto> call, Response<TicketDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Eroare la încărcarea ticket-ului: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<TicketDto> call, Throwable t) {
+                Log.e(TAG, "Error getting ticket details", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+    
+    public void updateTicketStatus(Long ticketId, String newStatus, AdminCallback<TicketDto> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        // Use proper DTO instead of Map
+        com.proiect.camin.model.dto.TicketStatusUpdateDto statusUpdate = new com.proiect.camin.model.dto.TicketStatusUpdateDto(newStatus);
+        
+        adminApi.updateTicketStatus(ticketId, statusUpdate).enqueue(new Callback<TicketDto>() {
+            @Override
+            public void onResponse(Call<TicketDto> call, Response<TicketDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Eroare la actualizarea statusului: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<TicketDto> call, Throwable t) {
+                Log.e(TAG, "Error updating ticket status", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+    
+    public void getTicketComments(Long ticketId, AdminCallback<List<TicketCommentDto>> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getTicketComments(ticketId).enqueue(new Callback<List<TicketCommentDto>>() {
+            @Override
+            public void onResponse(Call<List<TicketCommentDto>> call, Response<List<TicketCommentDto>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Eroare la încărcarea comentariilor: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<List<TicketCommentDto>> call, Throwable t) {
+                Log.e(TAG, "Error getting ticket comments", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+    
+    public void addTicketComment(Long ticketId, String commentText, AdminCallback<TicketCommentDto> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        // Use proper DTO with correct field name
+        com.proiect.camin.model.dto.CreateCommentReq commentRequest = new com.proiect.camin.model.dto.CreateCommentReq(commentText);
+        
+        adminApi.addTicketComment(ticketId, commentRequest).enqueue(new Callback<TicketCommentDto>() {
+            @Override
+            public void onResponse(Call<TicketCommentDto> call, Response<TicketCommentDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Eroare la adăugarea comentariului: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<TicketCommentDto> call, Throwable t) {
+                Log.e(TAG, "Error adding ticket comment", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+    
+    // Event Management
+    public void getEventDetails(Long eventId, AdminCallback<EventDto> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getEventDetails(eventId).enqueue(new Callback<EventDto>() {
+            @Override
+            public void onResponse(Call<EventDto> call, Response<EventDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Eroare la încărcarea evenimentului: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<EventDto> call, Throwable t) {
+                Log.e(TAG, "Error getting event details", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+    
+    public void updateEvent(Long eventId, com.proiect.camin.model.dto.EventCreateDto eventCreateDto, AdminCallback<com.proiect.camin.model.dto.EventDto> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.updateEvent(eventId, eventCreateDto).enqueue(new retrofit2.Callback<com.proiect.camin.model.dto.EventDto>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.proiect.camin.model.dto.EventDto> call,
+                                   retrofit2.Response<com.proiect.camin.model.dto.EventDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-a putut actualiza evenimentul: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<com.proiect.camin.model.dto.EventDto> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+
+    public void updateEventStatus(Long eventId, String newStatus, AdminCallback<EventDto> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        Map<String, String> statusUpdate = Map.of("status", newStatus);
+        
+        adminApi.updateEventStatus(eventId, statusUpdate).enqueue(new Callback<EventDto>() {
+            @Override
+            public void onResponse(Call<EventDto> call, Response<EventDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Eroare la actualizarea statusului eveniment: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<EventDto> call, Throwable t) {
+                Log.e(TAG, "Error updating event status", t);
+                if (!connectivityService.isConnected()) {
+                    callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+                } else if (!connectivityService.isBackendAvailable()) {
+                    callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+                } else {
+                    callback.onError("Eroare de rețea: " + t.getMessage());
+                }
+            }
+        });
+    }
+    
+    // Housing Requests Management Methods
+    public void getAllHousingRequests(int page, int size, AdminCallback<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.HousingRequestDto>> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        // Don't send chooseOwnRoommate parameter at all to avoid null string conversion issues
+        adminApi.getAllHousingRequests(page, size).enqueue(new retrofit2.Callback<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.HousingRequestDto>>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.HousingRequestDto>> call,
+                                   retrofit2.Response<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.HousingRequestDto>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-au putut încărca cererile de cazare: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.HousingRequestDto>> call, Throwable t) {
+                String errorMessage = t.getMessage();
+                if (errorMessage != null && errorMessage.length() > 100) {
+                    errorMessage = errorMessage.substring(0, 97) + "...";
+                }
+                callback.onError("Eroare de conexiune: " + errorMessage);
+            }
+        });
+    }
+
+    public void getHousingRequestsForAI(AdminCallback<java.util.List<com.proiect.camin.model.dto.HousingRequestDto>> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getHousingRequestsForAI().enqueue(new retrofit2.Callback<java.util.List<com.proiect.camin.model.dto.HousingRequestDto>>() {
+            @Override
+            public void onResponse(retrofit2.Call<java.util.List<com.proiect.camin.model.dto.HousingRequestDto>> call,
+                                   retrofit2.Response<java.util.List<com.proiect.camin.model.dto.HousingRequestDto>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-au putut încărca cererile de cazare: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<java.util.List<com.proiect.camin.model.dto.HousingRequestDto>> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+    
+    public void updateHousingRequestStatus(Long requestId, String newStatus, AdminCallback<com.proiect.camin.model.dto.HousingRequestDto> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        java.util.Map<String, String> statusUpdate = new java.util.HashMap<>();
+        statusUpdate.put("status", newStatus);
+        
+        adminApi.updateHousingRequestStatus(requestId, statusUpdate).enqueue(new retrofit2.Callback<com.proiect.camin.model.dto.HousingRequestDto>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.proiect.camin.model.dto.HousingRequestDto> call,
+                                   retrofit2.Response<com.proiect.camin.model.dto.HousingRequestDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-a putut actualiza cererea: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<com.proiect.camin.model.dto.HousingRequestDto> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+    
+    // Payments Management Methods  
+    public void getOverduePayments(AdminCallback<java.util.List<com.proiect.camin.model.dto.PaymentDto>> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getOverduePayments().enqueue(new retrofit2.Callback<java.util.List<com.proiect.camin.model.dto.PaymentDto>>() {
+            @Override
+            public void onResponse(retrofit2.Call<java.util.List<com.proiect.camin.model.dto.PaymentDto>> call, 
+                                   retrofit2.Response<java.util.List<com.proiect.camin.model.dto.PaymentDto>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-au putut încărca plățile restante: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<java.util.List<com.proiect.camin.model.dto.PaymentDto>> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+    
+    public void sendPaymentReminder(Long paymentId, AdminCallback<Void> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.sendPaymentReminder(paymentId).enqueue(new retrofit2.Callback<java.util.Map<String, String>>() {
+            @Override
+            public void onResponse(retrofit2.Call<java.util.Map<String, String>> call,
+                                   retrofit2.Response<java.util.Map<String, String>> response) {
+                if (response.isSuccessful()) {
+                    callback.onSuccess(null);
+                } else {
+                    callback.onError("Nu s-a putut trimite reminder-ul: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<java.util.Map<String, String>> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+    
+    public void markPaymentAsPaid(Long paymentId, AdminCallback<com.proiect.camin.model.dto.PaymentDto> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        java.util.Map<String, String> paymentDetails = new java.util.HashMap<>();
+        paymentDetails.put("method", "ADMIN_MANUAL");
+        
+        adminApi.markPaymentAsPaid(paymentId, paymentDetails).enqueue(new retrofit2.Callback<com.proiect.camin.model.dto.PaymentDto>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.proiect.camin.model.dto.PaymentDto> call,
+                                   retrofit2.Response<com.proiect.camin.model.dto.PaymentDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-a putut marca plata: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<com.proiect.camin.model.dto.PaymentDto> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+    
+    public void extendPaymentDeadline(Long paymentId, String newDeadline, AdminCallback<com.proiect.camin.model.dto.PaymentDto> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        java.util.Map<String, String> deadlineRequest = new java.util.HashMap<>();
+        deadlineRequest.put("newDeadline", newDeadline);
+        
+        adminApi.extendPaymentDeadline(paymentId, deadlineRequest).enqueue(new retrofit2.Callback<com.proiect.camin.model.dto.PaymentDto>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.proiect.camin.model.dto.PaymentDto> call,
+                                   retrofit2.Response<com.proiect.camin.model.dto.PaymentDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-a putut extinde termenul: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<com.proiect.camin.model.dto.PaymentDto> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+
+    // Forum Moderation Methods
+    public void getAllForumThreads(int page, int size, Long categoryId, String authorEmail, 
+                                   AdminCallback<PageResponse<com.proiect.camin.model.dto.ForumThreadDto>> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getAllForumThreads(page, size, categoryId, authorEmail).enqueue(
+            new retrofit2.Callback<PageResponse<com.proiect.camin.model.dto.ForumThreadDto>>() {
+                @Override
+                public void onResponse(retrofit2.Call<PageResponse<com.proiect.camin.model.dto.ForumThreadDto>> call,
+                                       retrofit2.Response<PageResponse<com.proiect.camin.model.dto.ForumThreadDto>> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        callback.onSuccess(response.body());
+                    } else {
+                        callback.onError("Nu s-au putut încărca thread-urile: HTTP " + response.code());
+                    }
+                }
+                
+                @Override
+                public void onFailure(retrofit2.Call<PageResponse<com.proiect.camin.model.dto.ForumThreadDto>> call, Throwable t) {
+                    callback.onError("Eroare de conexiune: " + t.getMessage());
+                }
+            });
+    }
+
+    public void getAllForumPosts(int page, int size, Long threadId, String authorEmail,
+                                 AdminCallback<PageResponse<com.proiect.camin.model.dto.ForumPostDto>> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getAllForumPosts(page, size, threadId, authorEmail).enqueue(
+            new retrofit2.Callback<PageResponse<com.proiect.camin.model.dto.ForumPostDto>>() {
+                @Override
+                public void onResponse(retrofit2.Call<PageResponse<com.proiect.camin.model.dto.ForumPostDto>> call,
+                                       retrofit2.Response<PageResponse<com.proiect.camin.model.dto.ForumPostDto>> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        callback.onSuccess(response.body());
+                    } else {
+                        callback.onError("Nu s-au putut încărca posturile: HTTP " + response.code());
+                    }
+                }
+                
+                @Override
+                public void onFailure(retrofit2.Call<PageResponse<com.proiect.camin.model.dto.ForumPostDto>> call, Throwable t) {
+                    callback.onError("Eroare de conexiune: " + t.getMessage());
+                }
+            });
+    }
+
+    public void deleteForumThread(Long threadId, AdminCallback<Void> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.deleteForumThread(threadId).enqueue(new retrofit2.Callback<Void>() {
+            @Override
+            public void onResponse(retrofit2.Call<Void> call, retrofit2.Response<Void> response) {
+                if (response.isSuccessful()) {
+                    callback.onSuccess(null);
+                } else {
+                    callback.onError("Nu s-a putut șterge thread-ul: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<Void> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+
+    public void deleteForumPost(Long postId, AdminCallback<Void> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.deleteForumPost(postId).enqueue(new retrofit2.Callback<Void>() {
+            @Override
+            public void onResponse(retrofit2.Call<Void> call, retrofit2.Response<Void> response) {
+                if (response.isSuccessful()) {
+                    callback.onSuccess(null);
+                } else {
+                    callback.onError("Nu s-a putut șterge postul: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<Void> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+
+    public void banUser(Long userId, String reason, String duration, AdminCallback<String> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        java.util.Map<String, Object> banRequest = new java.util.HashMap<>();
+        banRequest.put("reason", reason);
+        banRequest.put("duration", duration);
+        
+        adminApi.banUser(userId, banRequest).enqueue(new retrofit2.Callback<java.util.Map<String, String>>() {
+            @Override
+            public void onResponse(retrofit2.Call<java.util.Map<String, String>> call,
+                                   retrofit2.Response<java.util.Map<String, String>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    String message = response.body().get("message");
+                    callback.onSuccess(message != null ? message : "Utilizator banat cu succes");
+                } else {
+                    callback.onError("Nu s-a putut bana utilizatorul: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<java.util.Map<String, String>> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+
+    public void unbanUser(Long userId, AdminCallback<String> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.unbanUser(userId).enqueue(new retrofit2.Callback<java.util.Map<String, String>>() {
+            @Override
+            public void onResponse(retrofit2.Call<java.util.Map<String, String>> call,
+                                   retrofit2.Response<java.util.Map<String, String>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    String message = response.body().get("message");
+                    callback.onSuccess(message != null ? message : "Utilizator debanat cu succes");
+                } else {
+                    callback.onError("Nu s-a putut debana utilizatorul: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<java.util.Map<String, String>> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+
+    // Event Management Methods
+    public void getAllEvents(int page, int size, AdminCallback<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.EventDto>> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getAllEvents(page, size).enqueue(new retrofit2.Callback<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.EventDto>>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.EventDto>> call,
+                                   retrofit2.Response<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.EventDto>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-au putut încărca evenimentele: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.EventDto>> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+
+    public void deleteEvent(Long eventId, AdminCallback<Void> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.deleteEvent(eventId).enqueue(new retrofit2.Callback<Void>() {
+            @Override
+            public void onResponse(retrofit2.Call<Void> call, retrofit2.Response<Void> response) {
+                if (response.isSuccessful()) {
+                    callback.onSuccess(null);
+                } else {
+                    callback.onError("Nu s-a putut șterge evenimentul: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<Void> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+
+    public void getEventSuggestions(int page, int size, String status, AdminCallback<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.EventSuggestionDto>> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getEventSuggestions(page, size, status).enqueue(new retrofit2.Callback<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.EventSuggestionDto>>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.EventSuggestionDto>> call,
+                                   retrofit2.Response<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.EventSuggestionDto>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-au putut încărca propunerile de evenimente: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.EventSuggestionDto>> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+
+    public void processEventSuggestion(Long suggestionId, String decision, String reason, AdminCallback<com.proiect.camin.model.dto.EventSuggestionDto> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        java.util.Map<String, String> approvalRequest = new java.util.HashMap<>();
+        // Backend expects 'action' field with 'APPROVE'/'REJECT' values
+        String action = decision.equals("APPROVED") ? "APPROVE" : 
+                       decision.equals("REJECTED") ? "REJECT" : decision;
+        approvalRequest.put("action", action);
+        approvalRequest.put("adminNotes", reason);
+        
+        adminApi.processEventSuggestion(suggestionId, approvalRequest).enqueue(new retrofit2.Callback<com.proiect.camin.model.dto.EventSuggestionDto>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.proiect.camin.model.dto.EventSuggestionDto> call,
+                                   retrofit2.Response<com.proiect.camin.model.dto.EventSuggestionDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-a putut procesa propunerea: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<com.proiect.camin.model.dto.EventSuggestionDto> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+
+    // ==================== ANNOUNCEMENTS MANAGEMENT ====================
+    
+    public void getAllAnnouncements(int page, int size, AdminCallback<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.AnnouncementDto>> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.getAllAnnouncements(page, size).enqueue(new retrofit2.Callback<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.AnnouncementDto>>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.AnnouncementDto>> call,
+                                   retrofit2.Response<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.AnnouncementDto>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-au putut încărca anunțurile: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<com.proiect.camin.model.dto.PageResponse<com.proiect.camin.model.dto.AnnouncementDto>> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+    
+    public void createAnnouncement(com.proiect.camin.model.dto.AnnouncementCreateDto announcementCreateDto, AdminCallback<com.proiect.camin.model.dto.AnnouncementDto> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.createAnnouncement(announcementCreateDto).enqueue(new retrofit2.Callback<com.proiect.camin.model.dto.AnnouncementDto>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.proiect.camin.model.dto.AnnouncementDto> call,
+                                   retrofit2.Response<com.proiect.camin.model.dto.AnnouncementDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-a putut crea anunțul: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<com.proiect.camin.model.dto.AnnouncementDto> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+    
+    public void updateAnnouncement(Long announcementId, com.proiect.camin.model.dto.AnnouncementCreateDto announcementCreateDto, AdminCallback<com.proiect.camin.model.dto.AnnouncementDto> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.updateAnnouncement(announcementId, announcementCreateDto).enqueue(new retrofit2.Callback<com.proiect.camin.model.dto.AnnouncementDto>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.proiect.camin.model.dto.AnnouncementDto> call,
+                                   retrofit2.Response<com.proiect.camin.model.dto.AnnouncementDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("Nu s-a putut actualiza anunțul: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<com.proiect.camin.model.dto.AnnouncementDto> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
+            }
+        });
+    }
+    
+    public void deleteAnnouncement(Long announcementId, AdminCallback<Void> callback) {
+        if (!connectivityService.isConnected()) {
+            callback.onError("Nu ai conexiune la internet. Verifică conexiunea și încearcă din nou.");
+            return;
+        }
+        
+        if (!connectivityService.isBackendAvailable()) {
+            callback.onError("Backend-ul nu este disponibil momentan. Încearcă mai târziu.");
+            return;
+        }
+        
+        adminApi.deleteAnnouncement(announcementId).enqueue(new retrofit2.Callback<Void>() {
+            @Override
+            public void onResponse(retrofit2.Call<Void> call, retrofit2.Response<Void> response) {
+                if (response.isSuccessful()) {
+                    callback.onSuccess(null);
+                } else {
+                    callback.onError("Nu s-a putut șterge anunțul: HTTP " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(retrofit2.Call<Void> call, Throwable t) {
+                callback.onError("Eroare de conexiune: " + t.getMessage());
             }
         });
     }

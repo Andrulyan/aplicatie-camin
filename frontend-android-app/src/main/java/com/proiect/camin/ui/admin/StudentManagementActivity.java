@@ -292,11 +292,7 @@ public class StudentManagementActivity extends AppCompatActivity {
             .show();
     }
     
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_student_management, menu);
-        return true;
-    }
+    // Menu removed - search functionality provided by main search bar
     
     @Override
     public boolean onSupportNavigateUp() {
@@ -304,13 +300,5 @@ public class StudentManagementActivity extends AppCompatActivity {
         return true;
     }
     
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.action_search) {
-            // TODO: Implement search functionality
-            Toast.makeText(this, "Cautare va fi implementata", Toast.LENGTH_SHORT).show();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
+    // Options menu handling removed - using main search bar instead
 }

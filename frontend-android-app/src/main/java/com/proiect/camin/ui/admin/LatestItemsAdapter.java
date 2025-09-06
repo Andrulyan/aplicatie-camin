@@ -1,6 +1,7 @@
 package com.proiect.camin.ui.admin;
 
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +11,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.chip.Chip;
 import com.proiect.camin.R;
 import com.proiect.camin.model.dto.AdminDashboardDto;
+import com.proiect.camin.ui.admin.TicketManagementActivity;
+import com.proiect.camin.ui.admin.EventManagementActivity;
 import java.util.List;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
@@ -125,6 +128,13 @@ public class LatestItemsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             tvCreatedAt.setText(formatTimeAgo(item.getCreatedAt()));
             chipStatus.setText(item.getStatus());
             chipCategory.setText(item.getCategory());
+            
+            // Set click listener to open ticket management
+            itemView.setOnClickListener(v -> {
+                Intent intent = new Intent(itemView.getContext(), TicketManagementActivity.class);
+                intent.putExtra("ticketId", item.getId());
+                itemView.getContext().startActivity(intent);
+            });
         }
     }
     
@@ -174,6 +184,13 @@ public class LatestItemsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             } else {
                 tvLocation.setVisibility(View.GONE);
             }
+            
+            // Set click listener to open event management
+            itemView.setOnClickListener(v -> {
+                Intent intent = new Intent(itemView.getContext(), EventManagementActivity.class);
+                intent.putExtra("eventId", item.getId());
+                itemView.getContext().startActivity(intent);
+            });
         }
     }
     

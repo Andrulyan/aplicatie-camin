@@ -2,10 +2,7 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <item
-        android:id="@+id/action_search"
-        android:icon="@android:drawable/ic_menu_search"
-        android:title="Cautare"
-        app:showAsAction="ifRoom" />
+    <!-- Search functionality is provided by the search bar in the main layout -->
+    <!-- Removed redundant search menu item to avoid confusion -->
 
 </menu>

@@ -8,12 +8,6 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
-import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
-import androidx.viewpager2.widget.ViewPager2;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
-import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.proiect.camin.R;
@@ -33,7 +27,6 @@ public class AdminDashboardActivity extends AppCompatActivity {
     private AdminService adminService;
     private AdminDashboardViewModel viewModel;
     private KpiCardsAdapter kpiAdapter;
-    private LatestItemsPagerAdapter pagerAdapter;
     
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,25 +61,14 @@ public class AdminDashboardActivity extends AppCompatActivity {
         kpiAdapter = new KpiCardsAdapter(new ArrayList<>());
         binding.rvKpiCards.setAdapter(kpiAdapter);
         
-        // Setup ViewPager for latest items
-        pagerAdapter = new LatestItemsPagerAdapter(this);
-        binding.viewPager.setAdapter(pagerAdapter);
-        
-        // Setup tabs
-        new TabLayoutMediator(binding.tabLayout, binding.viewPager,
-                (tab, position) -> {
-                    switch (position) {
-                        case 0: tab.setText("Cereri"); break;
-                        case 1: tab.setText("Tichete"); break;
-                        case 2: tab.setText("Plati Restante"); break;
-                        case 3: tab.setText("Evenimente"); break;
-                    }
-                }).attach();
-        
         // Setup quick action buttons
         binding.btnImportCsv.setOnClickListener(v -> startImportCsv());
         binding.btnCreateEvent.setOnClickListener(v -> startCreateEvent());
         binding.btnRunAi.setOnClickListener(v -> startAiAssignment());
+        binding.btnHousingDeadline.setOnClickListener(v -> manageHousingDeadline());
+        
+        // Setup management sections button
+        binding.btnOpenManagement.setOnClickListener(v -> openManagementSections());
     }
     
     private void setupSwipeRefresh() {
@@ -261,6 +243,132 @@ public class AdminDashboardActivity extends AppCompatActivity {
         startActivity(intent);
     }
     
+    private void manageHousingDeadline() {
+        Log.d(TAG, "Managing housing deadline");
+        showHousingDeadlineDialog();
+    }
+    
+    private void showHousingDeadlineDialog() {
+        // First, get current deadline
+        adminService.getHousingDeadline(new AdminService.AdminCallback<com.proiect.camin.model.dto.HousingDeadlineDto>() {
+            @Override
+            public void onSuccess(com.proiect.camin.model.dto.HousingDeadlineDto deadline) {
+                runOnUiThread(() -> showDeadlineEditDialog(deadline));
+            }
+            
+            @Override
+            public void onError(String error) {
+                runOnUiThread(() -> {
+                    // Show dialog with no current deadline
+                    showDeadlineEditDialog(null);
+                });
+            }
+        });
+    }
+    
+    private void showDeadlineEditDialog(com.proiect.camin.model.dto.HousingDeadlineDto currentDeadline) {
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+        builder.setTitle("Gestionare Termen Limita Cazare");
+        
+        String message = "Termen limita actual: ";
+        if (currentDeadline != null && currentDeadline.getFormattedDeadline() != null) {
+            message += currentDeadline.getFormattedDeadline();
+            message += currentDeadline.isActive() ? " (ACTIV)" : " (EXPIRAT)";
+        } else {
+            message += "Nu este setat";
+        }
+        message += "\n\nDoriti sa modificati termenul limita?";
+        
+        builder.setMessage(message);
+        builder.setPositiveButton("Modifica", (dialog, which) -> showDateTimePicker(currentDeadline));
+        builder.setNeutralButton("Anuleaza", null);
+        
+        if (currentDeadline != null) {
+            builder.setNegativeButton("Elimina", (dialog, which) -> removeDeadline());
+        }
+        
+        builder.show();
+    }
+    
+    private void showDateTimePicker(com.proiect.camin.model.dto.HousingDeadlineDto currentDeadline) {
+        java.util.Calendar calendar = java.util.Calendar.getInstance();
+        
+        // Set to next month by default if no current deadline
+        if (currentDeadline == null) {
+            calendar.add(java.util.Calendar.MONTH, 1);
+        }
+        
+        android.app.DatePickerDialog datePickerDialog = new android.app.DatePickerDialog(
+                this,
+                (view, year, month, dayOfMonth) -> {
+                    // After date selected, show time picker
+                    android.app.TimePickerDialog timePickerDialog = new android.app.TimePickerDialog(
+                            this,
+                            (timeView, hourOfDay, minute) -> {
+                                // Create new deadline
+                                java.util.Calendar newDeadline = java.util.Calendar.getInstance();
+                                newDeadline.set(year, month, dayOfMonth, hourOfDay, minute, 0);
+                                updateHousingDeadline(newDeadline);
+                            },
+                            23,  // default 23:59
+                            59,
+                            true
+                    );
+                    timePickerDialog.setTitle("Selectati ora limita");
+                    timePickerDialog.show();
+                },
+                calendar.get(java.util.Calendar.YEAR),
+                calendar.get(java.util.Calendar.MONTH),
+                calendar.get(java.util.Calendar.DAY_OF_MONTH)
+        );
+        
+        datePickerDialog.setTitle("Selectati data limita");
+        datePickerDialog.show();
+    }
+    
+    private void updateHousingDeadline(java.util.Calendar deadline) {
+        // Convert Calendar to ISO string for backend
+        java.text.SimpleDateFormat isoFormat = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.getDefault());
+        String deadlineStr = isoFormat.format(deadline.getTime());
+        
+        com.proiect.camin.model.dto.HousingDeadlineDto dto = new com.proiect.camin.model.dto.HousingDeadlineDto();
+        dto.setDeadline(deadlineStr);
+        
+        adminService.updateHousingDeadline(dto, new AdminService.AdminCallback<com.proiect.camin.model.dto.HousingDeadlineDto>() {
+            @Override
+            public void onSuccess(com.proiect.camin.model.dto.HousingDeadlineDto result) {
+                runOnUiThread(() -> {
+                    Toast.makeText(AdminDashboardActivity.this, 
+                        "Termen limita actualizat: " + result.getFormattedDeadline(), 
+                        Toast.LENGTH_LONG).show();
+                });
+            }
+            
+            @Override
+            public void onError(String error) {
+                runOnUiThread(() -> {
+                    Toast.makeText(AdminDashboardActivity.this, 
+                        "Eroare la actualizarea termenului: " + error, 
+                        Toast.LENGTH_LONG).show();
+                });
+            }
+        });
+    }
+    
+    private void removeDeadline() {
+        // Remove deadline by setting it far in the future
+        java.util.Calendar farFuture = java.util.Calendar.getInstance();
+        farFuture.add(java.util.Calendar.YEAR, 10);
+        
+        updateHousingDeadline(farFuture);
+    }
+    
+    private void openManagementSections() {
+        Log.d(TAG, "Opening ManagementSectionsActivity");
+        Intent intent = new Intent(this, ManagementSectionsActivity.class);
+        startActivity(intent);
+    }
+    
     @Override
     public boolean onSupportNavigateUp() {
         onBackPressed();
@@ -271,35 +379,5 @@ public class AdminDashboardActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         binding = null;
-    }
-    
-    // ViewPager adapter for latest items tabs
-    private static class LatestItemsPagerAdapter extends FragmentStateAdapter {
-        
-        public LatestItemsPagerAdapter(FragmentActivity activity) {
-            super(activity);
-        }
-        
-        @Override
-        public Fragment createFragment(int position) {
-            // Each fragment will get data directly from shared ViewModel
-            switch (position) {
-                case 0:
-                    return LatestItemsFragment.newInstance(LatestItemsAdapter.REQUEST_TYPE);
-                case 1:
-                    return LatestItemsFragment.newInstance(LatestItemsAdapter.TICKET_TYPE);
-                case 2:
-                    return LatestItemsFragment.newInstance(LatestItemsAdapter.PAYMENT_TYPE);
-                case 3:
-                    return LatestItemsFragment.newInstance(LatestItemsAdapter.EVENT_TYPE);
-                default:
-                    return LatestItemsFragment.newInstance(LatestItemsAdapter.REQUEST_TYPE);
-            }
-        }
-        
-        @Override
-        public int getItemCount() {
-            return 4; // 4 tabs: Requests, Tickets, Payments, Events
-        }
     }
 }

@@ -1,16 +1,21 @@
 package com.proiect.camin.model;
 
+import com.google.gson.annotations.SerializedName;
 import java.math.BigDecimal;
 
 public class Room {
     private Long id;
+    @SerializedName("dormId")
     private Long dormId; // Backend uses dorm object, but we'll use dormId for simplicity
+    @SerializedName("dormName")
     private String dormName; // Read-only field for UI
+    @SerializedName("number")
     private String roomNumber; // Maps to backend 'number'
     private String building; // Legacy field, maps to dorm name
     private Integer floor;
     private Integer capacity;
     private Integer occupiedSlots; // Maps to backend 'bedsOccupied'
+    @SerializedName("bedsOccupied")
     private Integer bedsOccupied; // New field to match backend
     private Integer availableBeds; // Computed field
     private Double monthlyRent; // Changed from BigDecimal to Double for compatibility

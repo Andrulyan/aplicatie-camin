@@ -56,6 +56,10 @@ public class PreferenceProfile {
     @Column(name = "w_bedtime", nullable = false)
     private Integer wBedtime = 5; // weight 1-10
 
+    @Version
+    @Column(name = "version", nullable = false)
+    private Integer version = 0;
+
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;

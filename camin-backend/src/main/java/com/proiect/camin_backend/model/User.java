@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
@@ -62,4 +63,37 @@ public class User {
     @Builder.Default
     @Column(name="created_at")
     private Instant createdAt = Instant.now();
+
+    // User blocking/banning system
+    @Builder.Default
+    @Column(name="is_banned", nullable=false)
+    private Boolean isBanned = false;
+
+    @Column(name="banned_until")
+    private LocalDateTime bannedUntil;
+
+    @Column(name="ban_reason", columnDefinition = "TEXT")
+    private String banReason;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="banned_by_admin_id")
+    private User bannedByAdmin;
+
+    @Column(name="banned_at")
+    private LocalDateTime bannedAt;
+
+    /**
+     * Check if user is currently banned
+     */
+    public boolean isCurrentlyBanned() {
+        if (!Boolean.TRUE.equals(isBanned)) {
+            return false;
+        }
+        // If bannedUntil is null, it's a permanent ban
+        if (bannedUntil == null) {
+            return true;
+        }
+        // Check if ban has expired
+        return LocalDateTime.now().isBefore(bannedUntil);
+    }
 }

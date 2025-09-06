@@ -1,21 +1,47 @@
 package com.proiect.camin.model.dto;
 
-import java.time.LocalDateTime;
+import com.google.gson.annotations.SerializedName;
 
 public class HousingDeadlineDto {
-    private LocalDateTime deadline;
-    private boolean isPassed;
+    
+    @SerializedName("deadline")
+    private String deadline; // ISO date string from backend
+    
+    @SerializedName("formattedDeadline")
+    private String formattedDeadline;
+    
+    @SerializedName("active")
+    private boolean isActive;
     
     public HousingDeadlineDto() {}
     
-    public HousingDeadlineDto(LocalDateTime deadline, boolean isPassed) {
+    public HousingDeadlineDto(String deadline, String formattedDeadline, boolean isActive) {
         this.deadline = deadline;
-        this.isPassed = isPassed;
+        this.formattedDeadline = formattedDeadline;
+        this.isActive = isActive;
     }
     
-    public LocalDateTime getDeadline() { return deadline; }
-    public void setDeadline(LocalDateTime deadline) { this.deadline = deadline; }
+    public String getDeadline() {
+        return deadline;
+    }
     
-    public boolean isPassed() { return isPassed; }
-    public void setPassed(boolean isPassed) { this.isPassed = isPassed; }
+    public void setDeadline(String deadline) {
+        this.deadline = deadline;
+    }
+    
+    public String getFormattedDeadline() {
+        return formattedDeadline;
+    }
+    
+    public void setFormattedDeadline(String formattedDeadline) {
+        this.formattedDeadline = formattedDeadline;
+    }
+    
+    public boolean isActive() {
+        return isActive;
+    }
+    
+    public void setActive(boolean active) {
+        isActive = active;
+    }
 }

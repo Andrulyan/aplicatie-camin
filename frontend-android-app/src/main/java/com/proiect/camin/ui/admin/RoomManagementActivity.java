@@ -50,6 +50,7 @@ public class RoomManagementActivity extends AppCompatActivity {
     private EditText etSearch;
     private Button btnAll, btnOccupied, btnPartial, btnVacant;
     private String currentFilter = "ALL";
+    private String currentDormFilter = "ALL"; // New filter for dorms
     
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -259,10 +260,21 @@ public class RoomManagementActivity extends AppCompatActivity {
         // Add search and filter menu items dynamically using constant IDs
         menu.add(0, 1001, 0, "Căutare").setIcon(android.R.drawable.ic_menu_search)
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
-        menu.add(0, 1002, 0, "Toate");
-        menu.add(0, 1003, 0, "Ocupate");
-        menu.add(0, 1004, 0, "Parțial");
-        menu.add(0, 1005, 0, "Libere");
+        
+        // Status filters
+        menu.add(0, 1002, 0, "Status: Toate");
+        menu.add(0, 1003, 0, "Status: Ocupate");
+        menu.add(0, 1004, 0, "Status: Parțial");
+        menu.add(0, 1005, 0, "Status: Libere");
+        
+        // Dorm filters  
+        menu.add(0, 1007, 0, "Cămin: Toate");
+        menu.add(0, 1008, 0, "Cămin: P22");
+        menu.add(0, 1009, 0, "Cămin: P3");
+        menu.add(0, 1010, 0, "Cămin: P16");
+        menu.add(0, 1011, 0, "Cămin: P6");
+        menu.add(0, 1012, 0, "Cămin: P5");
+        
         menu.add(0, 1006, 0, "Auto-name Rooms").setIcon(android.R.drawable.ic_menu_edit)
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
         
@@ -294,6 +306,24 @@ public class RoomManagementActivity extends AppCompatActivity {
         } else if (itemId == 1005) { // action_filter_vacant
             applyFilter("VACANT");
             return true;
+        } else if (itemId == 1007) { // dorm_filter_all
+            applyDormFilter("ALL");
+            return true;
+        } else if (itemId == 1008) { // dorm_filter_p22
+            applyDormFilter("P22");
+            return true;
+        } else if (itemId == 1009) { // dorm_filter_p3
+            applyDormFilter("P3");
+            return true;
+        } else if (itemId == 1010) { // dorm_filter_p16
+            applyDormFilter("P16");
+            return true;
+        } else if (itemId == 1011) { // dorm_filter_p6
+            applyDormFilter("P6");
+            return true;
+        } else if (itemId == 1012) { // dorm_filter_p5
+            applyDormFilter("P5");
+            return true;
         } else if (itemId == 1006) { // auto-name rooms
             showAutoNamingDialog();
             return true;
@@ -312,17 +342,22 @@ public class RoomManagementActivity extends AppCompatActivity {
         currentFilter = filter;
         updateChipSelection();
         
-        // Use backend filtering for real data
-        if ("OCCUPIED".equals(filter)) {
-            applyBackendFilter("OCCUPIED");
-        } else if ("PARTIAL".equals(filter)) {
-            applyBackendFilter("PARTIAL");
-        } else if ("VACANT".equals(filter)) {
-            applyBackendFilter("VACANT");
-        } else {
-            // "ALL" - load all rooms
-            loadRooms();
-        }
+        // Apply combined filter (status + dorm)
+        applyCombinedFilter();
+    }
+    
+    private void applyDormFilter(String dormFilter) {
+        currentDormFilter = dormFilter;
+        updateChipSelection();
+        
+        // Apply combined filter (status + dorm)
+        applyCombinedFilter();
+    }
+    
+    private void applyCombinedFilter() {
+        // For simplicity, use local filtering with combined logic
+        // In production, you might want to add backend endpoints for combined filtering
+        applyCurrentFilter("");
     }
     
     private void applyBackendFilter(String filterType) {
@@ -402,12 +437,17 @@ public class RoomManagementActivity extends AppCompatActivity {
     }
     
     private void updateChipSelection() {
-        // Update menu title to show current filter
-        String filterText = currentFilter.equals("ALL") ? "Toate" :
+        // Update menu title to show current filters
+        String statusText = currentFilter.equals("ALL") ? "Toate" :
                            currentFilter.equals("OCCUPIED") ? "Ocupate" :
                            currentFilter.equals("PARTIAL") ? "Parțial" : "Libere";
+        
+        String dormText = currentDormFilter.equals("ALL") ? "Toate" : currentDormFilter;
+        
+        String combinedFilter = "Status: " + statusText + " | Cămin: " + dormText;
+        
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setSubtitle("Filtru: " + filterText);
+            getSupportActionBar().setSubtitle(combinedFilter);
         }
     }
     
@@ -426,27 +466,49 @@ public class RoomManagementActivity extends AppCompatActivity {
             
             if (!matchesSearch) continue;
             
+            // Apply dorm filter
+            boolean matchesDorm = false;
+            String roomDormName = room.getDormName();
+            
+            switch (currentDormFilter) {
+                case "ALL":
+                    matchesDorm = true;
+                    break;
+                case "P22":
+                case "P3":
+                case "P16":
+                case "P6":
+                case "P5":
+                    matchesDorm = roomDormName != null && roomDormName.contains(currentDormFilter);
+                    break;
+                default:
+                    matchesDorm = true; // Fallback for unknown dorms
+                    break;
+            }
+            
+            if (!matchesDorm) continue;
+            
             // Apply status filter
-            boolean matchesFilter = false;
+            boolean matchesStatus = false;
             Integer bedsOccupied = room.getBedsOccupied() != null ? room.getBedsOccupied() : 0;
             Integer capacity = room.getCapacity() != null ? room.getCapacity() : 1;
             
             switch (currentFilter) {
                 case "ALL":
-                    matchesFilter = true;
+                    matchesStatus = true;
                     break;
                 case "OCCUPIED":
-                    matchesFilter = bedsOccupied >= capacity;
+                    matchesStatus = bedsOccupied >= capacity;
                     break;
                 case "PARTIAL":
-                    matchesFilter = bedsOccupied > 0 && bedsOccupied < capacity;
+                    matchesStatus = bedsOccupied > 0 && bedsOccupied < capacity;
                     break;
                 case "VACANT":
-                    matchesFilter = bedsOccupied == 0;
+                    matchesStatus = bedsOccupied == 0;
                     break;
             }
             
-            if (matchesFilter) {
+            if (matchesStatus) {
                 filteredRooms.add(room);
             }
         }

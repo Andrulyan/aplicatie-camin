@@ -141,7 +141,7 @@ public class HousingRequestService {
         return toDto(updated);
     }
     
-    private HousingRequestDto toDto(HousingRequest request) {
+    public HousingRequestDto toDto(HousingRequest request) {
         return HousingRequestDto.builder()
                 .id(request.getId())
                 .studentId(request.getStudent().getId())

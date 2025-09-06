@@ -144,6 +144,55 @@ public class PaymentService {
     }
     
     @Transactional(readOnly = true)
+    public List<PaymentDto> findOverduePaymentsAsDto() {
+        return findOverduePayments().stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+    
+    @Transactional(readOnly = true)
+    public List<PaymentDto> findPendingPaymentsAsDto() {
+        return findPendingPayments().stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+    
+    @Transactional(readOnly = true)
+    public List<PaymentDto> findPaidPaymentsAsDto() {
+        return findPaidPayments().stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+    
+    @Transactional(readOnly = true)
+    public PaymentDto findByIdAsDto(Long paymentId) {
+        return mapToDto(findById(paymentId));
+    }
+    
+    @Transactional
+    public PaymentDto markAsPaidAsDto(Long paymentId, String method) {
+        Payment payment = markAsPaid(paymentId, method);
+        return mapToDto(payment);
+    }
+    
+    @Transactional  
+    public PaymentDto extendDeadlineAsDto(Long paymentId, String newDeadlineStr) {
+        Payment payment = findById(paymentId);
+        LocalDate newDeadline = LocalDate.parse(newDeadlineStr);
+        payment.setDueDate(newDeadline);
+        
+        // If extending deadline, set status back to PENDING if it was OVERDUE
+        if (payment.getStatus() == PaymentStatus.OVERDUE) {
+            payment.setStatus(PaymentStatus.PENDING);
+        }
+        
+        Payment savedPayment = paymentRepository.save(payment);
+        log.info("Extended deadline for payment {} to {}", paymentId, newDeadline);
+        
+        return mapToDto(savedPayment);
+    }
+    
+    @Transactional(readOnly = true)
     public List<PaymentDto> findByStudentIdAsDto(Long studentId, String status) {
         List<Payment> payments = findByStudentId(studentId);
         

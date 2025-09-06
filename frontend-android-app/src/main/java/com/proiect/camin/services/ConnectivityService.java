@@ -9,6 +9,7 @@ import android.util.Log;
 import com.proiect.camin.model.Student;
 import com.proiect.camin.model.Room;
 import com.proiect.camin.model.Dorm;
+import com.proiect.camin.utils.Constants;
 import java.util.List;
 
 public class ConnectivityService {
@@ -74,10 +75,52 @@ public class ConnectivityService {
         return isConnected;
     }
     
+    private boolean backendAvailable = false;
+    private long lastBackendCheck = 0;
+    private static final long BACKEND_CHECK_INTERVAL = 30000; // 30 seconds
+    
     public boolean isBackendAvailable() {
-        // For now, we'll assume backend is available if we have internet
-        // In a real app, you might want to ping the backend or check a health endpoint
-        return isConnected;
+        if (!isConnected) {
+            return false;
+        }
+        
+        long currentTime = System.currentTimeMillis();
+        if (currentTime - lastBackendCheck > BACKEND_CHECK_INTERVAL) {
+            // Don't block UI, just return cached value and schedule check
+            checkBackendAvailabilityAsync();
+        }
+        
+        // TEMPORARY FIX: Always return true if we have internet connection
+        // This restores the original behavior where API calls are attempted
+        // Backend availability check is now informational only
+        return true;
+    }
+    
+    private void checkBackendAvailabilityAsync() {
+        lastBackendCheck = System.currentTimeMillis();
+        
+        // Use a simple ping to test endpoint
+        new Thread(() -> {
+            try {
+                // Use the actual base URL from Constants instead of localhost
+                String testUrl = Constants.BASE_URL + "api/test";
+                Log.d(TAG, "Testing backend availability at: " + testUrl);
+                java.net.URL url = new java.net.URL(testUrl);
+                java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(5000); // 5 second timeout
+                connection.setReadTimeout(5000);
+                
+                int responseCode = connection.getResponseCode();
+                backendAvailable = (responseCode == 200 || responseCode == 404); // 404 is also OK, means server is up
+                
+                Log.d(TAG, "Backend availability check: " + backendAvailable + " (response: " + responseCode + ")");
+                connection.disconnect();
+            } catch (Exception e) {
+                backendAvailable = false;
+                Log.w(TAG, "Backend availability check failed: " + e.getMessage());
+            }
+        }).start();
     }
     
     public AdminService getAdminService() {

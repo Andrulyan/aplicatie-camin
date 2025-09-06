@@ -22,6 +22,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/admin/tickets")
@@ -58,6 +60,44 @@ public class AdminTicketController {
             status, category, dormId, roomId, studentEmail, from, to, page, size, adminId);
         
         return ResponseEntity.ok(tickets);
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get ticket by ID", description = "Admin endpoint to retrieve a specific ticket")
+    @ApiResponse(responseCode = "200", description = "Ticket retrieved successfully")
+    @ApiResponse(responseCode = "404", description = "Ticket not found")
+    public ResponseEntity<TicketDto> getTicketById(
+            @Parameter(description = "Ticket ID") @PathVariable Long id,
+            Authentication authentication) {
+        
+        Long adminId = getUserIdFromAuth(authentication);
+        
+        try {
+            TicketDto ticket = ticketService.findByIdAsDto(id, adminId);
+            return ResponseEntity.ok(ticket);
+        } catch (Exception e) {
+            log.error("Error retrieving ticket {}: {}", id, e.getMessage());
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @GetMapping("/{id}/comments")
+    @Operation(summary = "Get ticket comments", description = "Admin endpoint to retrieve comments for a ticket")
+    @ApiResponse(responseCode = "200", description = "Comments retrieved successfully")
+    @ApiResponse(responseCode = "404", description = "Ticket not found")
+    public ResponseEntity<List<TicketCommentDto>> getTicketComments(
+            @Parameter(description = "Ticket ID") @PathVariable Long id,
+            Authentication authentication) {
+        
+        Long adminId = getUserIdFromAuth(authentication);
+        
+        try {
+            List<TicketCommentDto> comments = ticketService.getCommentsForTicket(id, adminId);
+            return ResponseEntity.ok(comments);
+        } catch (Exception e) {
+            log.error("Error retrieving comments for ticket {}: {}", id, e.getMessage());
+            return ResponseEntity.ok(new ArrayList<>()); // Return empty list instead of error
+        }
     }
 
     @PutMapping("/{id}/status")

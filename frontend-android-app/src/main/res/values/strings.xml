@@ -2,7 +2,7 @@
     <string name="app_name">CampusConnect ACS</string>
     
     <!-- Status Messages -->
-    <string name="app_starting">App is starting...</string>
+    <string name="app_starting">CampusConnect ACS se încarcă...</string>
     <string name="initializing_retrofit">Initializing Retrofit...</string>
     <string name="retrofit_success">Retrofit initialized successfully!</string>
     <string name="testing_backend">Testing backend connection...</string>
@@ -134,7 +134,7 @@
     <!-- Common UI Text -->
     <string name="welcome_text_dynamic">Bine ai venit, %s!</string>
     <string name="welcome_text">Bine ai venit!</string>
-    <string name="loading_text">Loading...</string>
+    <string name="loading_text">Se încarcă...</string>
     <string name="administration_text">Administrare</string>
     <string name="dashboard_admin_text">Dashboard Admin</string>
     <string name="student_text">Student</string>

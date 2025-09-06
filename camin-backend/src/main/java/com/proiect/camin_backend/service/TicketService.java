@@ -356,4 +356,42 @@ public class TicketService {
             .downloadUrl("/api/v1/tickets/" + attachment.getTicket().getId() + "/attachments/" + attachment.getId())
             .build();
     }
+
+    /**
+     * Admin: Get ticket by ID (for admin management)
+     */
+    public TicketDto findByIdAsDto(Long ticketId, Long adminId) {
+        User admin = userRepository.findById(adminId)
+            .orElseThrow(() -> new EntityNotFoundException("Admin not found"));
+
+        if (!Role.ADMIN.equals(admin.getRole())) {
+            throw new AccessDeniedException("Only admins can access this endpoint");
+        }
+
+        Ticket ticket = ticketRepository.findById(ticketId)
+            .orElseThrow(() -> new EntityNotFoundException("Ticket not found"));
+
+        return mapToDto(ticket);
+    }
+
+    /**
+     * Admin: Get comments for a ticket
+     */
+    public List<TicketCommentDto> getCommentsForTicket(Long ticketId, Long adminId) {
+        User admin = userRepository.findById(adminId)
+            .orElseThrow(() -> new EntityNotFoundException("Admin not found"));
+
+        if (!Role.ADMIN.equals(admin.getRole())) {
+            throw new AccessDeniedException("Only admins can access this endpoint");
+        }
+
+        // Get ticket entity
+        Ticket ticket = ticketRepository.findById(ticketId)
+            .orElseThrow(() -> new EntityNotFoundException("Ticket not found"));
+
+        List<TicketComment> comments = commentRepository.findByTicketOrderByCreatedAtAsc(ticket);
+        return comments.stream()
+                .map(this::mapCommentToDto)
+                .collect(java.util.stream.Collectors.toList());
+    }
 }

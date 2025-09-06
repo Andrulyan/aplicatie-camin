@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
     <application
         android:name=".CaminApplication"
@@ -80,7 +83,22 @@
             android:theme="@style/Theme.CampusConnect" />
             
         <activity
+            android:name=".ui.admin.CreateAnnouncementActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
             android:name=".ui.admin.AiAssignmentActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.admin.TicketManagementActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.admin.EventManagementActivity"
             android:exported="false"
             android:theme="@style/Theme.CampusConnect" />
             
@@ -96,6 +114,11 @@
             
         <activity
             android:name=".ui.admin.DormManagementActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect" />
+            
+        <activity
+            android:name=".ui.admin.ManagementSectionsActivity"
             android:exported="false"
             android:theme="@style/Theme.CampusConnect" />
             
@@ -192,6 +215,17 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+        
+        <!-- FileProvider for camera image capture -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.proiect.camin.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_provider_paths" />
+        </provider>
         
     </application>
 

@@ -29,4 +29,16 @@ public interface ForumThreadRepository extends JpaRepository<ForumThread, Long> 
     
     @Query("SELECT t FROM ForumThread t WHERE t.isLocked = false ORDER BY t.updatedAt DESC")
     List<ForumThread> findRecentThreads();
+    
+    // Admin filtering methods
+    Page<ForumThread> findByCategoryIdOrderByUpdatedAtDesc(Long categoryId, Pageable pageable);
+    
+    @Query("SELECT t FROM ForumThread t WHERE LOWER(t.author.email) LIKE LOWER(CONCAT('%', :email, '%')) ORDER BY t.updatedAt DESC")
+    Page<ForumThread> findByAuthorEmailContainingIgnoreCaseOrderByUpdatedAtDesc(@Param("email") String email, Pageable pageable);
+    
+    @Query("SELECT t FROM ForumThread t WHERE t.category.id = :categoryId AND LOWER(t.author.email) LIKE LOWER(CONCAT('%', :email, '%')) ORDER BY t.updatedAt DESC")
+    Page<ForumThread> findByCategoryIdAndAuthorEmailContainingIgnoreCaseOrderByUpdatedAtDesc(
+        @Param("categoryId") Long categoryId, @Param("email") String email, Pageable pageable);
+    
+    Page<ForumThread> findAllByOrderByUpdatedAtDesc(Pageable pageable);
 }
