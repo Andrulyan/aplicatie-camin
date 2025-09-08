@@ -14,7 +14,7 @@ public class BatchCreateRequest {
     // Nullable - if null or "ALL", batch processes all dorms
     private String dormId;
     
-    @NotNull(message = "Gender is required")
+    // Optional - if null, batch processes all genders
     private Gender gender;
     
     private String algorithm = "BASELINE";

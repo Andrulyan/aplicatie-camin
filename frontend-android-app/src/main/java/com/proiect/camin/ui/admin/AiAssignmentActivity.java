@@ -81,10 +81,9 @@ public class AiAssignmentActivity extends AppCompatActivity {
         
         showLoading(true);
         
-        // Pentru "Toate caminele" (ALL), trimitem null la backend
-        // Pentru cămin specific, trimitem ID-ul căminului
-        String dormIdToSend = "ALL".equals(dormValue) ? null : dormValue;
-        AiBatchCreateDto batchCreate = new AiBatchCreateDto(dormIdToSend, null, "BASELINE");
+        // Pentru "Toate caminele" (ALL), backend va rula pe toate cererile SUBMITTED fără roommate personalizat
+        // Pentru cămin specific, doar pe acel cămin
+        AiBatchCreateDto batchCreate = new AiBatchCreateDto(dormValue, null, "BASELINE");
         
         aiService.createBatch(batchCreate, new AiAssignmentService.AiCallback<AiBatchDto>() {
             @Override

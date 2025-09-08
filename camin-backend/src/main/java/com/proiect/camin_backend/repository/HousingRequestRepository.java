@@ -57,6 +57,17 @@ public interface HousingRequestRepository extends JpaRepository<HousingRequest, 
            "ORDER BY hr.medicalPriority DESC, hr.continuity DESC, hr.backlogs ASC, hr.createdAt ASC, hr.id ASC")
     List<HousingRequest> findEligibleForAllDorms(@Param("gender") Gender gender);
     
+    @Query("SELECT hr FROM HousingRequest hr WHERE hr.status = 'SUBMITTED' AND " +
+           "(hr.dormPref1 = :dorm OR hr.dormPref2 = :dorm OR hr.dormPref3 = :dorm) AND " +
+           "hr.chooseOwnRoommate = false " +
+           "ORDER BY hr.medicalPriority DESC, hr.continuity DESC, hr.backlogs ASC, hr.createdAt ASC, hr.id ASC")
+    List<HousingRequest> findEligibleForDormAllGenders(@Param("dorm") String dorm);
+    
+    @Query("SELECT hr FROM HousingRequest hr WHERE hr.status = 'SUBMITTED' AND " +
+           "hr.chooseOwnRoommate = false " +
+           "ORDER BY hr.medicalPriority DESC, hr.continuity DESC, hr.backlogs ASC, hr.createdAt ASC, hr.id ASC")
+    List<HousingRequest> findAllEligible();
+    
     // Dashboard stats
     long countByStatus(HousingRequestStatus status);
     

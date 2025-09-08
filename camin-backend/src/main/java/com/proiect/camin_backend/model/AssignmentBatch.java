@@ -24,8 +24,8 @@ public class AssignmentBatch {
     private Dorm dorm; // Can be null for "all dorms" batch
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "gender", nullable = false)
-    private Gender gender;
+    @Column(name = "gender", nullable = true)
+    private Gender gender; // Can be null for "all genders" batch
 
     @Column(name = "algorithm", nullable = false, length = 50)
     private String algorithm; // "BASELINE"

@@ -74,14 +74,15 @@ public class AIAssignmentService {
         // Create the batch
         AssignmentBatch batch = AssignmentBatch.builder()
                 .dorm(dorm) // Can be null for "all dorms" batch
-                .gender(request.getGender())
+                .gender(request.getGender()) // Can be null for "all genders" batch
                 .algorithm(request.getAlgorithm())
                 .status(AssignmentBatchStatus.PROCESSING)
                 .build();
         
         batch = batchRepository.save(batch);
         String dormName = dorm != null ? dorm.getName() : "ALL DORMS";
-        log.info("Created assignment batch {} for dorm {} gender {}", batch.getId(), dormName, request.getGender());
+        String genderName = request.getGender() != null ? request.getGender().toString() : "ALL GENDERS";
+        log.info("Created assignment batch {} for dorm {} gender {}", batch.getId(), dormName, genderName);
         
         try {
             // Generate proposals using baseline algorithm
@@ -175,15 +176,21 @@ public class AIAssignmentService {
      * Gets eligible housing requests ordered by priority.
      */
     private List<HousingRequest> getEligibleRequests(AssignmentBatch batch) {
-        if (batch.getDorm() != null) {
+        if (batch.getDorm() != null && batch.getGender() != null) {
             // Find requests that prefer this specific dorm and match gender
             return housingRequestRepository.findEligibleForAssignment(
                     batch.getDorm().getDormCode().name(), 
                     batch.getGender()
             );
-        } else {
-            // Find all eligible requests for any dorm with matching gender
+        } else if (batch.getDorm() != null && batch.getGender() == null) {
+            // Find requests for specific dorm, all genders
+            return housingRequestRepository.findEligibleForDormAllGenders(batch.getDorm().getDormCode().name());
+        } else if (batch.getDorm() == null && batch.getGender() != null) {
+            // Find requests for all dorms, specific gender
             return housingRequestRepository.findEligibleForAllDorms(batch.getGender());
+        } else {
+            // Find all eligible requests for all dorms and all genders
+            return housingRequestRepository.findAllEligible();
         }
     }
     
@@ -191,14 +198,20 @@ public class AIAssignmentService {
      * Gets available rooms in the dorm that match gender policy.
      */
     private List<Room> getAvailableRooms(AssignmentBatch batch) {
-        GenderPolicy genderPolicy = (batch.getGender() == Gender.M) ? GenderPolicy.MALE : GenderPolicy.FEMALE;
-        
-        if (batch.getDorm() != null) {
-            // Get available rooms for specific dorm
+        if (batch.getDorm() != null && batch.getGender() != null) {
+            // Get available rooms for specific dorm and gender
+            GenderPolicy genderPolicy = (batch.getGender() == Gender.M) ? GenderPolicy.MALE : GenderPolicy.FEMALE;
             return roomRepository.findAvailableByDormAndGender(batch.getDorm().getId(), genderPolicy);
-        } else {
-            // Get available rooms from all dorms
+        } else if (batch.getDorm() != null && batch.getGender() == null) {
+            // Get available rooms for specific dorm, all genders
+            return roomRepository.findAvailableByDorm(batch.getDorm().getId());
+        } else if (batch.getDorm() == null && batch.getGender() != null) {
+            // Get available rooms from all dorms for specific gender
+            GenderPolicy genderPolicy = (batch.getGender() == Gender.M) ? GenderPolicy.MALE : GenderPolicy.FEMALE;
             return roomRepository.findAllAvailableByGender(genderPolicy);
+        } else {
+            // Get all available rooms from all dorms and all genders
+            return roomRepository.findAllAvailable();
         }
     }
     
@@ -292,9 +305,23 @@ public class AIAssignmentService {
         reasons.put("medical", request.getMedicalPriority());
         reasons.put("continuity", request.getContinuity());
         reasons.put("backlogs", request.getBacklogs());
-        reasons.put("submittedAt", request.getCreatedAt());
+        reasons.put("submittedAt", request.getCreatedAt() != null ? request.getCreatedAt().toString() : null);
         
-        return reasons.toString(); // In production, use JSON serialization
+        // Generate proper JSON
+        StringBuilder json = new StringBuilder("{");
+        boolean first = true;
+        for (Map.Entry<String, Object> entry : reasons.entrySet()) {
+            if (!first) json.append(",");
+            json.append("\"").append(entry.getKey()).append("\":");
+            if (entry.getValue() instanceof String) {
+                json.append("\"").append(entry.getValue()).append("\"");
+            } else {
+                json.append(entry.getValue());
+            }
+            first = false;
+        }
+        json.append("}");
+        return json.toString();
     }
     
     /**
@@ -308,7 +335,23 @@ public class AIAssignmentService {
         details.put("floor", room.getFloor());
         details.put("finalScore", score);
         
-        return details.toString(); // In production, use JSON serialization
+        // Generate proper JSON
+        StringBuilder json = new StringBuilder("{");
+        boolean first = true;
+        for (Map.Entry<String, Object> entry : details.entrySet()) {
+            if (!first) json.append(",");
+            json.append("\"").append(entry.getKey()).append("\":");
+            if (entry.getValue() instanceof String) {
+                json.append("\"").append(entry.getValue()).append("\"");
+            } else if (entry.getValue() instanceof Boolean || entry.getValue() instanceof Number) {
+                json.append(entry.getValue());
+            } else {
+                json.append("\"").append(entry.getValue()).append("\"");
+            }
+            first = false;
+        }
+        json.append("}");
+        return json.toString();
     }
     
     /**
