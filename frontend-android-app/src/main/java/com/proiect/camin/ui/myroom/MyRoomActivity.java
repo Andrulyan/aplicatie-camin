@@ -71,9 +71,28 @@ public class MyRoomActivity extends AppCompatActivity {
     }
     
     private void setupRecyclerView() {
-        adapter = new RoommatesAdapter();
+        adapter = new RoommatesAdapter(this::openChatWithRoommate);
         binding.recyclerViewRoommates.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerViewRoommates.setAdapter(adapter);
+    }
+    
+    private void openChatWithRoommate(RoomAssignmentDetailsDto.RoommateDto roommate) {
+        // 💬 OPEN REAL CHAT ACTIVITY
+        RoomAssignmentDetailsDto roomDetails = viewModel.getRoomDetails().getValue();
+        if (roomDetails == null) {
+            Toast.makeText(this, "Nu pot încărca informațiile camerei", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Navigate to ChatActivity
+        android.content.Intent chatIntent = com.proiect.camin.ui.chat.ChatActivity.newIntent(
+                this,
+                roommate.getStudentId(),
+                roommate.getStudentName(),
+                roomDetails.getRoomId()
+        );
+        
+        startActivity(chatIntent);
     }
     
     private void setupViewModel() {

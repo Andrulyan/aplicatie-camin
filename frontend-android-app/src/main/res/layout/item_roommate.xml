@@ -76,6 +76,18 @@
 
             </LinearLayout>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMessage"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                app:icon="@drawable/ic_chat"
+                app:iconTint="@color/primary"
+                android:contentDescription="Trimite mesaj"
+                android:visibility="visible"
+                tools:visibility="visible" />
+                
             <TextView
                 android:id="@+id/textCurrentUser"
                 android:layout_width="wrap_content"

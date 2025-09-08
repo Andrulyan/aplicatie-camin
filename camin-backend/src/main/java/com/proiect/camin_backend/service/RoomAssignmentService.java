@@ -45,7 +45,9 @@ public class RoomAssignmentService {
         List<RoomAssignment> roomAssignments = roomAssignmentRepository
                 .findActiveByRoomId(studentAssignment.getRoom().getId(), LocalDate.now());
         
+        // 🔧 FIX: Filter out current user from roommates list (show only actual roommates)
         List<RoomAssignmentDetailsDto.RoommateDto> roommates = roomAssignments.stream()
+                .filter(assignment -> !assignment.getStudent().getId().equals(studentId)) // Exclude current user
                 .map(assignment -> {
                     User student = assignment.getStudent();
                     return RoomAssignmentDetailsDto.RoommateDto.builder()
@@ -56,7 +58,7 @@ public class RoomAssignmentService {
                             .studyLevel(student.getStudyLevel())
                             .year(student.getYear())
                             .assignedFrom(assignment.getFromDate())
-                            .isCurrentUser(student.getId().equals(studentId))
+                            .isCurrentUser(false) // Always false since we filtered out current user
                             .build();
                 })
                 .collect(Collectors.toList());

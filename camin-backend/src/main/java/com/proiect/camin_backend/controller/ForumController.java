@@ -1,6 +1,8 @@
 package com.proiect.camin_backend.controller;
 
 import com.proiect.camin_backend.dto.*;
+import com.proiect.camin_backend.model.User;
+import com.proiect.camin_backend.repository.UserRepository;
 import com.proiect.camin_backend.service.ForumService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -31,6 +33,7 @@ import java.util.List;
 public class ForumController {
     
     private final ForumService forumService;
+    private final UserRepository userRepository;
 
     @GetMapping("/categories")
     @Operation(summary = "Get all forum categories")
@@ -99,10 +102,9 @@ public class ForumController {
     }
 
     // Helper method to get current user ID
-    // In a real implementation, you would have a UserService to get user by email
     private Long getCurrentUserId(UserDetails userDetails) {
-        // This is a simplified approach - in practice, you'd inject UserService
-        // and get the user by email to retrieve the ID
-        return 1L; // Placeholder - should be replaced with actual implementation
+        User user = userRepository.findByEmail(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found: " + userDetails.getUsername()));
+        return user.getId();
     }
 }

@@ -23,7 +23,10 @@
     
     <!-- On Colors -->
     <color name="on_primary">#FFFFFF</color>
+    <color name="on_primary_container">#1B006D</color>
     <color name="on_secondary">#000000</color>
+    <color name="secondary_container">#C9E6FF</color>
+    <color name="on_secondary_container">#001E2F</color>
     <color name="on_background">#000000</color>
     <color name="on_surface">#000000</color>
     <color name="on_surface_variant">#49454F</color>

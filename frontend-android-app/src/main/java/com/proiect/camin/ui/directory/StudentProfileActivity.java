@@ -15,6 +15,7 @@ import com.proiect.camin.databinding.ActivityStudentProfileBinding;
 import com.proiect.camin.model.dto.StudentProfileDto;
 import com.proiect.camin.network.RetrofitProvider;
 import com.proiect.camin.network.StudentApi;
+import com.proiect.camin.ui.chat.ChatActivity;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -156,10 +157,10 @@ public class StudentProfileActivity extends AppCompatActivity {
     
     private void showPrivateMessageOptions() {
         // TODO: Implement DM functionality from package 3
-        // For now, show placeholder
+        // For now, show placeholder since backend only allows roommate chats
         Toast.makeText(this, 
             "Funcționalitate în dezvoltare: Mesaj privat\n" +
-            "Hook-uri pregătite pentru DM din pachetul 3", 
+            "Momentan doar roommates pot să comunice", 
             Toast.LENGTH_LONG).show();
         
         // Future implementation:

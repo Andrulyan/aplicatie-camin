@@ -101,7 +101,7 @@ public class CreateThreadActivity extends AppCompatActivity {
     }
 
     private void createFirstPost(Long threadId, String content) {
-        CreatePostReq request = new CreatePostReq(content);
+        CreatePostReq request = new CreatePostReq(threadId, content);
         Call<ForumPostDto> call = feedApi.createPost(threadId, request);
         
         call.enqueue(new Callback<ForumPostDto>() {

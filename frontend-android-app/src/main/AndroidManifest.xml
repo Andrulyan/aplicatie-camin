@@ -207,6 +207,12 @@
             android:exported="false"
             android:theme="@style/Theme.CampusConnect" />
             
+        <activity
+            android:name=".ui.chat.ChatActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusConnect"
+            android:windowSoftInputMode="adjustResize" />
+            
         <!-- Firebase Cloud Messaging Service -->
         <service
             android:name=".service.MyFirebaseMessagingService"

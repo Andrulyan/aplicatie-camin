@@ -17,8 +17,23 @@ public class RoommatesAdapter extends ListAdapter<RoomAssignmentDetailsDto.Roomm
     
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     
+    public interface OnMessageClickListener {
+        void onMessageClick(RoomAssignmentDetailsDto.RoommateDto roommate);
+    }
+    
+    private OnMessageClickListener messageClickListener;
+    
     public RoommatesAdapter() {
         super(DIFF_CALLBACK);
+    }
+    
+    public RoommatesAdapter(OnMessageClickListener messageClickListener) {
+        super(DIFF_CALLBACK);
+        this.messageClickListener = messageClickListener;
+    }
+    
+    public void setOnMessageClickListener(OnMessageClickListener listener) {
+        this.messageClickListener = listener;
     }
     
     private static final DiffUtil.ItemCallback<RoomAssignmentDetailsDto.RoommateDto> DIFF_CALLBACK = 
@@ -56,7 +71,7 @@ public class RoommatesAdapter extends ListAdapter<RoomAssignmentDetailsDto.Roomm
     
     @Override
     public void onBindViewHolder(@NonNull RoommateViewHolder holder, int position) {
-        holder.bind(getItem(position));
+        holder.bind(getItem(position), messageClickListener);
     }
     
     static class RoommateViewHolder extends RecyclerView.ViewHolder {
@@ -67,7 +82,7 @@ public class RoommatesAdapter extends ListAdapter<RoomAssignmentDetailsDto.Roomm
             this.binding = binding;
         }
         
-        public void bind(RoomAssignmentDetailsDto.RoommateDto roommate) {
+        public void bind(RoomAssignmentDetailsDto.RoommateDto roommate, OnMessageClickListener messageClickListener) {
             binding.textStudentName.setText(roommate.getStudentName());
             binding.textStudentEmail.setText(roommate.getStudentEmail());
             
@@ -94,10 +109,19 @@ public class RoommatesAdapter extends ListAdapter<RoomAssignmentDetailsDto.Roomm
                 binding.textCurrentUser.setVisibility(android.view.View.VISIBLE);
                 binding.cardView.setStrokeColor(0xFF2196F3); // Blue border for current user
                 binding.cardView.setStrokeWidth(2);
+                binding.btnMessage.setVisibility(android.view.View.GONE); // Hide message button for self
             } else {
                 binding.textCurrentUser.setVisibility(android.view.View.GONE);
                 binding.cardView.setStrokeWidth(0);
+                binding.btnMessage.setVisibility(android.view.View.VISIBLE); // Show message button for roommates
             }
+            
+            // Set click listener for message button
+            binding.btnMessage.setOnClickListener(v -> {
+                if (messageClickListener != null) {
+                    messageClickListener.onMessageClick(roommate);
+                }
+            });
         }
     }
 }

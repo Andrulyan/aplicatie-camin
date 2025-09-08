@@ -25,6 +25,7 @@ import com.proiect.camin.model.Dorm;
 import com.proiect.camin.network.StudentApi;
 import com.proiect.camin.services.AdminService;
 import com.proiect.camin.services.ConnectivityService;
+import com.proiect.camin.ui.chat.ChatActivity;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -34,7 +35,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class DirectoryActivity extends AppCompatActivity implements DirectoryAdapter.OnStudentClickListener {
+public class DirectoryActivity extends AppCompatActivity implements DirectoryAdapter.OnStudentClickListener, DirectoryAdapter.OnMessageClickListener {
     
     private static final String TAG = "DirectoryActivity";
     private static final int PAGE_SIZE = 20;
@@ -88,6 +89,7 @@ public class DirectoryActivity extends AppCompatActivity implements DirectoryAda
     private void setupRecyclerView() {
         adapter = new DirectoryAdapter(new ArrayList<>());
         adapter.setOnStudentClickListener(this);
+        adapter.setOnMessageClickListener(this);
         binding.recyclerViewStudents.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerViewStudents.setAdapter(adapter);
         
@@ -337,6 +339,19 @@ public class DirectoryActivity extends AppCompatActivity implements DirectoryAda
         // Open student profile activity
         Intent intent = StudentProfileActivity.newIntent(this, student.getId(), student.getFullName());
         startActivity(intent);
+    }
+    
+    @Override
+    public void onMessageClick(StudentDirectoryDto student) {
+        // TODO: Direct messaging not yet implemented - backend only allows roommate chats
+        Toast.makeText(this, 
+            "Funcționalitate în dezvoltare: Mesaje directe\n" +
+            "Momentan doar roommates pot să comunice", 
+            Toast.LENGTH_LONG).show();
+        
+        // Future implementation:
+        // Intent chatIntent = ChatActivity.newIntent(this, student.getId(), student.getFullName(), null);
+        // startActivity(chatIntent);
     }
     
     @Override

@@ -17,9 +17,14 @@ public class DirectoryAdapter extends RecyclerView.Adapter<DirectoryAdapter.Stud
     
     private List<StudentDirectoryDto> students;
     private OnStudentClickListener listener;
+    private OnMessageClickListener messageClickListener;
     
     public interface OnStudentClickListener {
         void onStudentClick(StudentDirectoryDto student);
+    }
+    
+    public interface OnMessageClickListener {
+        void onMessageClick(StudentDirectoryDto student);
     }
     
     public DirectoryAdapter(List<StudentDirectoryDto> students) {
@@ -28,6 +33,10 @@ public class DirectoryAdapter extends RecyclerView.Adapter<DirectoryAdapter.Stud
     
     public void setOnStudentClickListener(OnStudentClickListener listener) {
         this.listener = listener;
+    }
+    
+    public void setOnMessageClickListener(OnMessageClickListener listener) {
+        this.messageClickListener = listener;
     }
     
     public void setStudents(List<StudentDirectoryDto> students) {
@@ -58,7 +67,7 @@ public class DirectoryAdapter extends RecyclerView.Adapter<DirectoryAdapter.Stud
     @Override
     public void onBindViewHolder(@NonNull StudentViewHolder holder, int position) {
         StudentDirectoryDto student = students.get(position);
-        holder.bind(student);
+        holder.bind(student, messageClickListener);
         
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
@@ -80,7 +89,7 @@ public class DirectoryAdapter extends RecyclerView.Adapter<DirectoryAdapter.Stud
             this.binding = binding;
         }
         
-        public void bind(StudentDirectoryDto student) {
+        public void bind(StudentDirectoryDto student, OnMessageClickListener messageClickListener) {
             binding.tvStudentName.setText(student.getFullName());
             
             // Display academic info
@@ -105,6 +114,13 @@ public class DirectoryAdapter extends RecyclerView.Adapter<DirectoryAdapter.Stud
             } else {
                 binding.ivGenderIcon.setVisibility(View.GONE);
             }
+            
+            // Set message button click listener
+            binding.btnMessage.setOnClickListener(v -> {
+                if (messageClickListener != null) {
+                    messageClickListener.onMessageClick(student);
+                }
+            });
         }
     }
 }

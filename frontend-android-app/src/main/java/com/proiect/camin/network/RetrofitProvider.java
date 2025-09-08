@@ -58,6 +58,10 @@ public final class RetrofitProvider {
     public static StudentApi getStudentApi(Context context) {
         return get(context).create(StudentApi.class);
     }
+
+    public static ChatApi getChatApi(Context context) {
+        return get(context).create(ChatApi.class);
+    }
     
     // Create AuthApi without authenticator to avoid circular dependency
     private static AuthApi createAuthApiWithoutAuthenticator(Context context) {
