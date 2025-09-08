@@ -48,7 +48,8 @@ public class Constants {
         }
         
         // Returneaza imediat IP-ul curent cunoscut (fallback rapid)
-        return "http://192.168.104.211:8080/";
+        // SCHIMBĂ CU IP-UL TĂU REAL sau folosește 10.0.2.2 pentru emulator
+        return "http://10.0.2.2:8080/";  // Pentru emulator
     }
     
     // Cauta backend-ul pe IP-uri comune din retea (versiune rapida)
