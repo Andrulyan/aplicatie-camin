@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -294,7 +295,7 @@ public class AIAssignmentService {
         Random random = new Random(seed);
         score = score.add(BigDecimal.valueOf(random.nextDouble() * 0.1));
         
-        return score.setScale(6, BigDecimal.ROUND_HALF_UP);
+        return score.setScale(6, RoundingMode.HALF_UP);
     }
     
     /**
@@ -518,8 +519,8 @@ public class AIAssignmentService {
     private BatchDto mapBatchToDto(AssignmentBatch batch) {
         return new BatchDto(
                 batch.getId(),
-                batch.getDorm().getId(),
-                batch.getDorm().getName(),
+                batch.getDorm() != null ? batch.getDorm().getId() : null,
+                batch.getDorm() != null ? batch.getDorm().getName() : "ALL DORMS",
                 batch.getGender(),
                 batch.getAlgorithm(),
                 batch.getStatus(),
