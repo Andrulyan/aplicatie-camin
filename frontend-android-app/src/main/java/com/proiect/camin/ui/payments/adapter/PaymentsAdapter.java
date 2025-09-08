@@ -21,8 +21,18 @@ public class PaymentsAdapter extends ListAdapter<PaymentDto, PaymentsAdapter.Pay
     private static final DateTimeFormatter DATETIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final NumberFormat CURRENCY_FORMAT = NumberFormat.getCurrencyInstance(new Locale("ro", "RO"));
     
+    public interface OnPaymentClickListener {
+        void onPaymentClick(PaymentDto payment);
+    }
+    
+    private OnPaymentClickListener onPaymentClickListener;
+    
     public PaymentsAdapter() {
         super(DIFF_CALLBACK);
+    }
+    
+    public void setOnPaymentClickListener(OnPaymentClickListener listener) {
+        this.onPaymentClickListener = listener;
     }
     
     private static final DiffUtil.ItemCallback<PaymentDto> DIFF_CALLBACK = new DiffUtil.ItemCallback<PaymentDto>() {
@@ -47,7 +57,7 @@ public class PaymentsAdapter extends ListAdapter<PaymentDto, PaymentsAdapter.Pay
     
     @Override
     public void onBindViewHolder(@NonNull PaymentViewHolder holder, int position) {
-        holder.bind(getItem(position));
+        holder.bind(getItem(position), onPaymentClickListener);
     }
     
     static class PaymentViewHolder extends RecyclerView.ViewHolder {
@@ -58,7 +68,7 @@ public class PaymentsAdapter extends ListAdapter<PaymentDto, PaymentsAdapter.Pay
             this.binding = binding;
         }
         
-        public void bind(PaymentDto payment) {
+        public void bind(PaymentDto payment, OnPaymentClickListener listener) {
             binding.textMonth.setText(payment.getMonthName() != null ? payment.getMonthName() : "Luna " + payment.getMonth());
             binding.textAmount.setText(CURRENCY_FORMAT.format(payment.getAmount()));
             binding.textDueDate.setText("Scadență: " + payment.getDueDate().format(DATE_FORMATTER));
@@ -77,6 +87,18 @@ public class PaymentsAdapter extends ListAdapter<PaymentDto, PaymentsAdapter.Pay
             int statusColor = getStatusColor(payment.getStatus());
             binding.textStatus.setTextColor(statusColor);
             binding.cardView.setStrokeColor(statusColor);
+            
+            // Show/hide payment button based on status
+            if ("PENDING".equals(payment.getStatus())) {
+                binding.btnPay.setVisibility(android.view.View.VISIBLE);
+                binding.btnPay.setOnClickListener(v -> {
+                    if (listener != null) {
+                        listener.onPaymentClick(payment);
+                    }
+                });
+            } else {
+                binding.btnPay.setVisibility(android.view.View.GONE);
+            }
             
             // Show payment details if paid
             if ("PAID".equals(payment.getStatus()) && payment.getPaidAt() != null) {

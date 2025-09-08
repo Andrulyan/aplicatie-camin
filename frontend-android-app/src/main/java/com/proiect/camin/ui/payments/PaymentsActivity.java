@@ -47,6 +47,17 @@ public class PaymentsActivity extends AppCompatActivity {
     
     private void setupRecyclerView() {
         adapter = new PaymentsAdapter();
+        adapter.setOnPaymentClickListener(payment -> {
+            // Show confirmation dialog before payment
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Confirmare plată")
+                .setMessage("Dorești să plătești " + payment.getAmount() + " RON pentru " + payment.getMonthName() + "?")
+                .setPositiveButton("Plătește", (dialog, which) -> {
+                    viewModel.payPayment(payment.getId());
+                })
+                .setNegativeButton("Anulează", null)
+                .show();
+        });
         binding.recyclerViewPayments.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerViewPayments.setAdapter(adapter);
     }

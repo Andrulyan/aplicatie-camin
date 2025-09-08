@@ -290,6 +290,37 @@ public class StudentController {
         log.info("Exported {} payments for student {} as {}", payments.size(), id, format.toUpperCase());
     }
     
+    @PostMapping("/{id}/payments/{paymentId}/pay")
+    @Operation(summary = "Simulate payment for a student payment")
+    public ResponseEntity<PaymentDto> payPayment(
+            @PathVariable Long id,
+            @PathVariable Long paymentId,
+            @RequestBody(required = false) Map<String, String> paymentData,
+            Authentication authentication) {
+        // Access control: students can only pay their own payments
+        validateStudentSelfAccess(id, authentication);
+        
+        // Extract payment method from request body, default to "Simulare Plata"
+        String method = (paymentData != null && paymentData.containsKey("method")) ? 
+                       paymentData.get("method") : "Simulare Plata";
+        
+        // Verify payment belongs to student
+        PaymentDto payment = paymentService.findByIdAsDto(paymentId);
+        if (!payment.getStudentId().equals(id)) {
+            throw new AccessDeniedException("You can only pay your own payments");
+        }
+        
+        // Verify payment is in PENDING status
+        if (!"PENDING".equals(payment.getStatus())) {
+            throw new IllegalStateException("Payment is already processed or cannot be paid");
+        }
+        
+        PaymentDto paidPayment = paymentService.markAsPaidAsDto(paymentId, method);
+        log.info("Student {} paid payment {} using method: {}", id, paymentId, method);
+        
+        return ResponseEntity.ok(paidPayment);
+    }
+    
     @PostMapping("/{id}/roommate-choice")
     @Operation(summary = "Confirm roommate choice and attempt room assignment")
     public ResponseEntity<Map<String, Object>> confirmRoommateChoice(

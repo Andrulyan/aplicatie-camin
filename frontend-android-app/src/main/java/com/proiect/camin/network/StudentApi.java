@@ -40,6 +40,9 @@ public interface StudentApi {
     
     @GET("api/v1/students/{id}/payments/export")
     Call<ResponseBody> exportPayments(@Path("id") Long studentId, @Query("format") String format);
+    
+    @POST("api/v1/students/{id}/payments/{paymentId}/pay")
+    Call<PaymentDto> payPayment(@Path("id") Long studentId, @Path("paymentId") Long paymentId, @Body java.util.Map<String, String> paymentData);
 
     // Preferences endpoints
     @GET("api/v1/students/{id}/preferences")

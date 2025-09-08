@@ -98,6 +98,19 @@
 
         </LinearLayout>
 
+        <!-- Payment button (visible only for pending payments) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="💳 Plătește acum"
+            android:textSize="14sp"
+            style="@style/Widget.Material3.Button"
+            app:icon="@drawable/ic_payments"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
         <!-- Payment details (visible only when paid) -->
         <TextView
             android:id="@+id/textPaidAt"

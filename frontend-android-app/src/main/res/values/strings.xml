@@ -162,6 +162,10 @@
     <string name="recommendations_card_title">Recomandari studenti</string>
     <string name="housing_request_readonly_banner">Cererea nu mai poate fi modificata dupa trecerea termenului</string>
     
+    <!-- Payment Strings -->
+    <string name="error_payment_failed">Eroare la procesarea plății: %d</string>
+    <string name="error_network_payment">Eroare de rețea la plată: %s</string>
+
     <!-- Accessibility Labels -->
     <string name="accessibility_toolbar">Bară de navigație</string>
     <string name="accessibility_theme_follow_system">Setează tema să urmeze sistemul</string>

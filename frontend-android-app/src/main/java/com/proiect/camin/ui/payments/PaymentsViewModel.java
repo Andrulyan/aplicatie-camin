@@ -15,7 +15,9 @@ import com.proiect.camin.network.RetrofitProvider;
 import com.proiect.camin.network.StudentApi;
 import com.proiect.camin.utils.Constants;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -128,6 +130,40 @@ public class PaymentsViewModel extends AndroidViewModel {
             public void onFailure(Call<okhttp3.ResponseBody> call, Throwable t) {
                 loading.setValue(false);
                 error.setValue(getApplication().getString(R.string.error_network_export, t.getMessage()));
+            }
+        });
+    }
+    
+    public void payPayment(Long paymentId) {
+        Long studentId = tokenStore.getUserId();
+        if (studentId == null) {
+            error.setValue(getApplication().getString(R.string.error_not_authenticated));
+            return;
+        }
+        
+        loading.setValue(true);
+        
+        // Create payment data with method
+        Map<String, String> paymentData = new HashMap<>();
+        paymentData.put("method", "Simulare Plata Online");
+        
+        studentApi.payPayment(studentId, paymentId, paymentData).enqueue(new Callback<PaymentDto>() {
+            @Override
+            public void onResponse(Call<PaymentDto> call, Response<PaymentDto> response) {
+                loading.setValue(false);
+                if (response.isSuccessful() && response.body() != null) {
+                    // Reload payments to refresh the list with updated payment
+                    loadPayments();
+                    // You could also show a success message here
+                } else {
+                    error.setValue(getApplication().getString(R.string.error_payment_failed, response.code()));
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<PaymentDto> call, Throwable t) {
+                loading.setValue(false);
+                error.setValue(getApplication().getString(R.string.error_network_payment, t.getMessage()));
             }
         });
     }
