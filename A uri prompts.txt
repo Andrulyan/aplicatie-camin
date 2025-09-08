@@ -1,3 +1,67 @@
+@Implementare funcționalități pentru Pachetul 3  
+ Hai sa ne uitam la partea de student acum.
+
+1. Daca intru la preferintele mele zice ca nu s au incarcat.. "Nu s au putut incarca preferintele", adica toate la zero, sunt resetate. De asemenea, eu daca ma loghez si deloghez as vrea daca pun bifa pe  de exemplu "Important pentru alegerea colegului"  sau pe fumator sa dau da, vreau ca la urmatoarea logare sa ramana tot asa, bifate, nu de tot, evident ca poate ma razgandesc, dar ma refer la persistenta, stii, sa se salveze, chiar daca dau salveaza preferintele mai jos si vad acum ca nu se salveaza si primesc eroarea: 
+
+2025-09-06T20:24:42.009+03:00  WARN 38736 --- [0.0-8080-exec-4] c.p.c.exception.GlobalExceptionHandler   : Data integrity violation [247cd209-b717-421e-b4b1-96425af12d6d]: A different object with the same identifier value was already associated with the session: [com.proiect.camin_backend.model.PreferenceProfile#11]
+
+
+PAi da pe mine ma intereseaza sa le pot edita, chiar daca exista deja o salvare.
+
+2.cum vezi in poza, la cererea de cazare asa arata, scrie ca e deja alocat, insa nu pot edita cererea daca vreau, stii
+3. camera, contractele mele si platitle mele, daca apas pe ele zice eroare 403, iar in backend la intellijd zice rejecting acces, dar eu ca student ar trebui sa am acces. 
+Pre-authenticated entry point called. Rejecting access
+din ce am vazut, am student-controller si acolo am astea
+GET /api/v1/students/11/contracts  si asa mai departe pt payments.
+ sigur apeleaza bine?
+
+
+4. in Threads nu pot sa trimit mesajje in posturi. Nici sa creez threaduri nu merge, da eroare de jos, adica deci in forum, la events, general, support nu pot sa trimit mesaje in oricare post de acolo.
+alidation error [273e073f-34f0-4b81-9c57-35a5f4323751]: Validation failed for argument [1] in public org.springframework.http.ResponseEntity<com.proiect.camin_backend.dto.ForumThreadDto> com.proiect.camin_backend.controller.ForumController.createThread(java.lang.Long,com.proiect.camin_backend.dto.ForumThreadCreateRequest,org.springframework.security.core.userdetails.UserDetails): [Field error in object 'forumThreadCreateRequest' on field 'categoryId': rejected value [null]; codes [NotNull.forumThreadCreateRequest.categoryId,NotNull.categoryId,NotNull.java.lang.Long,NotNull]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [forumThreadCreateRequest.categoryId,categoryId]; arguments []; default message [categoryId]]; default message [Category ID is required]] 
+
+
+5. observ ca daca propun un eveniment, stau eu si scriu acolo si dupa aceea crapa aplicatia in timp ce scriu, da freeze, doar in sectiunea aia, si zice campusconnect acs isnt responding . close app sau wait, dau wait si uite ce imi da in logcat 025-09-06 21:07:11.036 24968-24968 InputConnectionWrapper  com...gle.android.inputmethod.latin  E  InputConnectionWrapper.waitForInputConnectionFutureInternal():1690 Failed to get the input connection call's result. (Ask Gemini). Dar se pare ca e sporadic, deci ignora momentan.
+
+6.  Acum, cel mai important lucru pe care il faci prima data, sectiunea de recomandari colegi de camera. Eu am mai zis cum vreau. 
+Deci dupa ce am pus preferintele, le am salvat, ma duc la cererea de cazare (care arata cum se vede in poza), care as vrea sa fie editabila, selectez caminele, cele 3 optiuni, prima obligatorie (sa imi spui cum lucreaza algoritmul pentru )
+Asa cum vezi in poza aia cu recomandari si unde scrie tip camera, camera de 2 sau camera de 4 persoane.   Dupa cum vezi, imi recomanda la studenti mai multe optiuni si vad ca scrie preferintele de camin nu coincid, dar nu inteleg in ce perspectiva nu coincid, la ordine caminelor sau ce? Eu vreau sa imi recomande ok, fara sa scrie aia cu nu coincid, asta inseamna ca nu ne potrivim, nu? Ma gandesc ca daca cel putin unul dintre noi avem cel putin o intersectie de camine ne putem "combina", asta pe langa preferinte. DE asemnea nu inteleg ce inseamna impact 14.0 ala de acolo la ora de culcare sau la curatenie ce inseamna 8.0, sunt niste date ambiguu, vreau mai specific, pentru ca in timp real daca cineva vede asa se simte confuz. 
+
+De asemenea observ o greseala mare, face mai multe repartizari decat trebuie, adica daca are o  recomandare de student si a bifat o si dupa i s a repartizat o camera, ar trebui sa fie gata. Se poate face alta doar daca schimb preferintele si nu a trecut perioada de cereri de cazare. Insa aici pentru studentul alexandru.balan@stud.acs.upb.ro m a lasat sa fac de cate ori se poate selectii si culmea, au dat succes si apar si in baza de date la tabelul room_assignments, deci nu e ok. Adica daca am facut o cerere, am selectat ca vreau coleg de camera personalizat, imi da recomandari, aleg colegul sau colegii si ne repartizeaza undeva. Deci e important ca dupa ce am facut aceasta repartizare acest student si colegul de camera sau colegii sa nu mai fie inclusi in alte recomandari la alti studenti, stii.
+
+De asemenea daca fac asa nu inteleg, daca eu am bifat ca vreau coleg, imi gaseste colegi, il selectez si gata, repartizare? Faza e ca nu ar trebui si ca acel coleg sa vrea cu mine coleg? Adica cumva sa i vina lui, dupa ce aleg eu, sa i vina o notificare sau mesaj unde sa accepte sau nu si dupa aceea se face repartizarea, dar parca e prea complicat asa. 
+
+Pana la urma daca stau sa ma gandesc, ideea e ca se face o repartitie pe baza de preferinte personale si cat de mult conteaza pentru un student acele preferinte in alegerea colegului. Daca noi facem asa si gasim colegi, inseamna ca si acei colegi ar vrea sa stea in camera cu mine si ceilalti, nu? E buna logica? Si de aceea dupa ce se gasesc intre ei deja se repartizeaza in camera de 2 sau 4, in functie de cum au ales. Aici ar mai fi chestia, cum se tine cont de camin, e intersectie sau cum, adica daca caminul primul pe care il pui in cererea de cazare este P22, al doilea e P16 al treilea e P6, iar un alt coleg a selectat P16, P3, P5, deci intersectia lor ar fi la P16, nu? Pentru ca ei s au gasit pe baza de preferinte si e fain asa. Iar eu intrucat am acele tabele in baza de date deja prepopulate de exemplu cu cereri de cazare,preferinte si useri e pentru a demonstra cum functioneaza totul, ok? Ca modific preferinte ulterior e altceva.
+
+
+
+Deci e clar, m am lamurit cum facem. 
+1. Ma loghez ca student.
+2. Imi vad profilul, imi vad preferintele(rezolva eroarea aia de la 1 cu incarcare preferinte), le modific cum vreau, aleg daca vreau sa conteze pentru alegerea colegului de camera si dau salvare cerere. Intrebarea vine, daca am preference_profile, cum imi dau seama daca eu pentru un student vreau sa aiba bifa sau cum fac, ca vreau sa functioneze???
+3. Acum intreb
+4. De asemenea as vrea ca acest tab de recomandari colegi sa fie in prima pagina dupa ce te loghezi ca student, adica dupa butonul cerere de cazare sa apara sub el un buton recomandare colegi si acolo sa se intample "magia". Adica nu mai vreau sa apara tocmai dincolo la seed&sesizari, la recomandari si jos in pagina. vezi in poza atasata. deci dupa cerere de cazare sa apara acel buton. Apropo, sa faci pagina asta de dashboard camin adaptiva, responsiva, pentru ca am vazut ca pe telefon nu pot sa vad setari tema si logout, pentru ca e cam jos, cred.
+Deci sa imi apara acolo dupa ce trimit cererea de cazare, 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 You are a senior full-stack pair-programmer for the project “CampusConnect ACS”.
 Goal: Audit → Fix → Test all flows below, with atomic patches and explicit diffs. 
 Ask for CONFIRM at the end of each step before applying code changes.

@@ -254,4 +254,23 @@ public interface AdminApi {
 
         @DELETE("api/v1/admin/announcements/{id}")
         Call<Void> deleteAnnouncement(@Path("id") Long announcementId);
+        
+        // 🎬 Demo Controls - Live presentation management
+        @GET("api/v1/admin/demo/stats")
+        Call<Map<String, Object>> getDemoStatistics();
+        
+        @GET("api/v1/admin/demo/reset-types")
+        Call<Map<String, Object>> getDemoResetTypes();
+        
+        @POST("api/v1/admin/demo/validate/{resetType}")
+        Call<Map<String, Object>> validateReset(@Path("resetType") String resetType);
+        
+        @POST("api/v1/admin/demo/reset/{resetType}")
+        Call<Map<String, Object>> executeReset(@Path("resetType") String resetType, @Query("confirmed") boolean confirmed);
+        
+        @POST("api/v1/admin/demo/quick-reset")
+        Call<Map<String, Object>> executeQuickReset(@Query("confirmed") boolean confirmed);
+        
+        @POST("api/v1/admin/demo/scenarios/{scenario}")
+        Call<Map<String, Object>> executeDemoScenario(@Path("scenario") String scenario, @Query("confirmed") boolean confirmed);
 }

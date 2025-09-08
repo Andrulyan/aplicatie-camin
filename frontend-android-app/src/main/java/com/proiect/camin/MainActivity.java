@@ -64,7 +64,7 @@ public class MainActivity extends AppCompatActivity {
             String debugInfo = getString(R.string.debug_info) + "\n\n" +
                 getString(R.string.debug_android_version, android.os.Build.VERSION.RELEASE) + "\n" +
                 getString(R.string.debug_sdk_level, android.os.Build.VERSION.SDK_INT) + "\n" +
-                getString(R.string.debug_backend_url, Constants.BASE_URL) + "\n" +
+                getString(R.string.debug_backend_url, Constants.getBaseUrl()) + "\n" +
                 getString(R.string.debug_package, getPackageName()) + "\n" +
                 getString(R.string.debug_build_type, BuildConfig.DEBUG ? "DEBUG" : "RELEASE") + "\n" +
                 getString(R.string.debug_device, android.os.Build.MANUFACTURER, android.os.Build.MODEL) + "\n" +
@@ -132,10 +132,10 @@ public class MainActivity extends AppCompatActivity {
                 // Display debugging information
                 String debugMsg = getString(R.string.debug_info) + "\n\n" +
                     "Connection: " + connectionType + "\n" +
-                    getString(R.string.debug_backend_url, Constants.BASE_URL) + "\n" +
-                    "Test endpoint: " + Constants.BASE_URL + "api/test\n" +
-                    "Rooms endpoint: " + Constants.BASE_URL + "api/v1/rooms\n" +
-                    "Auth endpoint: " + Constants.BASE_URL + "api/v1/auth/login\n" +
+                    getString(R.string.debug_backend_url, Constants.getBaseUrl()) + "\n" +
+                    "Test endpoint: " + Constants.getBaseUrl() + "api/test\n" +
+                    "Rooms endpoint: " + Constants.getBaseUrl() + "api/v1/rooms\n" +
+                    "Auth endpoint: " + Constants.getBaseUrl() + "api/v1/auth/login\n" +
                     "Network Info:\n" +
                     "  - WiFi: " + (NetworkUtils.isWifiConnected(this) ? "YES" : "NO") + "\n" +
                     "  - Mobile: " + (NetworkUtils.isMobileConnected(this) ? "YES" : "NO") + "\n" +
@@ -184,10 +184,10 @@ public class MainActivity extends AppCompatActivity {
         tvStatus.setText(getString(R.string.testing_backend));
 
         tvRoomsList.setText("🔄 Se testează conexiunea la backend...\n\n" +
-            "Endpoint testat: " + Constants.BASE_URL + "api/test\n" +
+            "Endpoint testat: " + Constants.getBaseUrl() + "api/test\n" +
             "Status: Se verifică...\n\n" +
             "🔍 DEBUG INFO:\n" +
-            "• URL complet: " + Constants.BASE_URL + "api/test\n" +
+            "• URL complet: " + Constants.getBaseUrl() + "api/test\n" +
             "• Metoda: GET\n" +
             "• Headers: Accept: application/json\n" +
             "• Timeout: 30 secunde\n" +
@@ -267,7 +267,7 @@ public class MainActivity extends AppCompatActivity {
                             tvStatus.setText("❌ Backend: Eroare " + response.code());
                             tvRoomsList.setText("🔴 EROARE la testarea backend-ului!\n\n" +
                                 "Cod răspuns: " + response.code() + "\n" +
-                                "Endpoint: " + Constants.BASE_URL + "api/test\n" +
+                                "Endpoint: " + Constants.getBaseUrl() + "api/test\n" +
                                 "URL complet: " + call.request().url() + "\n" +
                                 "Răspuns primit:\n" + errorBody + "\n\n" +
                                 "💡 Verifică:\n" +
@@ -289,7 +289,7 @@ public class MainActivity extends AppCompatActivity {
                             tvStatus.setText("❌ Backend: Eroare " + response.code());
                             tvRoomsList.setText("🔴 EROARE la testarea backend-ului!\n\n" +
                                 "Cod răspuns: " + response.code() + "\n" +
-                                "Endpoint: " + Constants.BASE_URL + "api/test\n\n" +
+                                "Endpoint: " + Constants.getBaseUrl() + "api/test\n\n" +
                                 "Nu s-a putut citi răspunsul: " + e.getMessage() + "\n\n" +
                                 "🔍 DEBUG:\n" +
                                 "• Tip eroare: " + e.getClass().getSimpleName() + "\n" +
@@ -311,7 +311,7 @@ public class MainActivity extends AppCompatActivity {
 
                     tvStatus.setText("❌ Backend: Eroare de conexiune");
                     tvRoomsList.setText("🔴 EROARE de conexiune la backend!\n\n" +
-                        "Endpoint: " + Constants.BASE_URL + "api/test\n" +
+                        "Endpoint: " + Constants.getBaseUrl() + "api/test\n" +
                         "Eroare: " + errorMessage + "\n" +
                         "URL: " + call.request().url() + "\n\n" +
                         "💡 Verifică:\n" +
@@ -349,7 +349,7 @@ public class MainActivity extends AppCompatActivity {
      */
     private void loadRooms() {
         tvRoomsList.setText("🔄 Se încarcă camerele din backend...\n\n" +
-            "Endpoint: " + Constants.BASE_URL + "api/v1/rooms\n" +
+            "Endpoint: " + Constants.getBaseUrl() + "api/v1/rooms\n" +
             "Metoda: GET\n" +
             "Tip răspuns așteptat: List<Room>\n\n" +
             "🔍 DEBUG:\n" +
@@ -412,7 +412,7 @@ public class MainActivity extends AppCompatActivity {
 
                             tvRoomsList.setText("❌ Eroare la încărcarea camerelor!\n\n" +
                                 "Cod răspuns: " + response.code() + "\n" +
-                                "Endpoint: " + Constants.BASE_URL + "api/v1/rooms\n" +
+                                "Endpoint: " + Constants.getBaseUrl() + "api/v1/rooms\n" +
                                 "URL complet: " + call.request().url() + "\n" +
                                 "Răspuns primit:\n" + errorBody + "\n\n" +
                                 "💡 Verifică:\n" +
@@ -476,7 +476,7 @@ public class MainActivity extends AppCompatActivity {
                         "💡 Verifică:\n" +
                         solutionText + "\n\n" +
                         "🔍 Detalii tehnice:\n" +
-                        "• Endpoint: " + Constants.BASE_URL + "api/v1/rooms\n" +
+                        "• Endpoint: " + Constants.getBaseUrl() + "api/v1/rooms\n" +
                         "• Tip eroare: " + t.getClass().getSimpleName() + "\n" +
                         "• Mesaj complet: " + errorMessage + "\n" +
                         "• Stack trace: " + Log.getStackTraceString(t) + "\n" +
@@ -527,7 +527,7 @@ public class MainActivity extends AppCompatActivity {
             tvRoomsList.setText("📋 NU EXISTĂ CAMERE ÎN BAZA DE DATE\n\n" +
                 "💡 Pentru a adăuga camere:\n" +
                 "• Folosește Postman\n" +
-                "• POST " + Constants.BASE_URL + "api/v1/rooms\n" +
+                "• POST " + Constants.getBaseUrl() + "api/v1/rooms\n" +
                 "• Sau adaugă direct din backend\n\n" +
                 "🎯 URMĂTORUL PAS:\n" +
                 "Să implementăm ecranul de adăugare camere!");

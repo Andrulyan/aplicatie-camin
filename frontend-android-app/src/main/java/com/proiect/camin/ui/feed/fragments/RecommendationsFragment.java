@@ -116,43 +116,16 @@ public class RecommendationsFragment extends Fragment implements Recommendations
         call.enqueue(new Callback<List<RecommendationDto>>() {
             @Override
             public void onResponse(@NonNull Call<List<RecommendationDto>> call, @NonNull Response<List<RecommendationDto>> response) {
+                isLoading = false;
+                binding.progressBar.setVisibility(View.GONE);
+                binding.swipeRefresh.setRefreshing(false);
+
                 if (response.isSuccessful() && response.body() != null) {
                     List<RecommendationDto> threadRecs = response.body();
                     for (RecommendationDto rec : threadRecs) {
                         rec.getReasons().put("type", "thread");
                     }
                     adapter.addSection("Forum threads recomandate", threadRecs);
-                }
-                
-                // Load roommate recommendations
-                loadRoommateRecommendations(studentId);
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<List<RecommendationDto>> call, @NonNull Throwable t) {
-                Log.e(TAG, "Network error loading thread recommendations", t);
-                loadRoommateRecommendations(studentId);
-            }
-        });
-    }
-
-    private void loadRoommateRecommendations(Long studentId) {
-        Call<List<RecommendationDto>> call = feedApi.getRoommateRecommendations(studentId, 3, 2); // Default to pairs in feed view
-        call.enqueue(new Callback<List<RecommendationDto>>() {
-            @Override
-            public void onResponse(@NonNull Call<List<RecommendationDto>> call, @NonNull Response<List<RecommendationDto>> response) {
-                isLoading = false;
-                binding.progressBar.setVisibility(View.GONE);
-                binding.swipeRefresh.setRefreshing(false);
-
-                if (response.isSuccessful() && response.body() != null) {
-                    List<RecommendationDto> roommateRecs = response.body();
-                    for (RecommendationDto rec : roommateRecs) {
-                        rec.getReasons().put("type", "roommate");
-                    }
-                    adapter.addSection("Colegi de camera potriviti", roommateRecs);
-                } else {
-                    Log.e(TAG, "Failed to load roommate recommendations: " + response.code());
                 }
 
                 if (adapter.getItemCount() == 0) {
@@ -165,7 +138,7 @@ public class RecommendationsFragment extends Fragment implements Recommendations
                 isLoading = false;
                 binding.progressBar.setVisibility(View.GONE);
                 binding.swipeRefresh.setRefreshing(false);
-                Log.e(TAG, "Network error loading roommate recommendations", t);
+                Log.e(TAG, "Network error loading thread recommendations", t);
                 Toast.makeText(getContext(), "Eroare de conexiune", Toast.LENGTH_SHORT).show();
             }
         });
@@ -183,9 +156,8 @@ public class RecommendationsFragment extends Fragment implements Recommendations
 
     @Override
     public void onRoommateRecommendationClick(RecommendationDto recommendation) {
-        // Navigate to detailed roommate recommendations screen
-        Intent intent = RoommateRecommendationsActivity.getIntent(requireContext());
-        startActivity(intent);
+        // Roommate recommendations are now handled by dedicated dashboard button
+        // This method is kept for adapter compatibility but should not be called
     }
     
     private void showJoinEventDialog(Long eventId, String eventTitle) {
@@ -229,9 +201,37 @@ public class RecommendationsFragment extends Fragment implements Recommendations
     private void showRoommateCompatibilityDialog(RecommendationDto recommendation) {
         StringBuilder details = new StringBuilder();
         details.append("Coleg recomandat: ").append(recommendation.getTitle()).append("\n\n");
-        details.append("Compatibilitate: ").append(String.format("%.1f%%", recommendation.getScore() * 100)).append("\n");
-        details.append("Scor = similaritate ponderata a preferintelor tale; >0.7 = compatibilitate mare.\n\n");
-        details.append("Detalii compatibilitate:\n");
+        details.append("🎯 Compatibilitate: ").append(String.format("%.1f%%", recommendation.getScore() * 100)).append("\n");
+        
+        // Show clear user-friendly explanations first
+        Object userFriendlyExplanations = recommendation.getReasons().get("userFriendlyExplanations");
+        if (userFriendlyExplanations instanceof java.util.List) {
+            java.util.List<String> explanations = (java.util.List<String>) userFriendlyExplanations;
+            details.append("\n✨ Analiză compatibilitate:\n");
+            for (String explanation : explanations) {
+                details.append("• ").append(explanation).append("\n");
+            }
+        }
+        
+        // Show dorm intersection information
+        Object dormMessage = recommendation.getReasons().get("dormMessage");
+        if (dormMessage != null) {
+            details.append("\n🏠 ").append(dormMessage.toString()).append("\n");
+        }
+        
+        // Add overall compatibility explanation
+        double score = recommendation.getScore();
+        if (score >= 0.8) {
+            details.append("\n📊 Compatibilitate foarte bună - sunteți foarte asemănători!\n");
+        } else if (score >= 0.6) {
+            details.append("\n📊 Compatibilitate bună - diferențe minore care se pot adapta.\n");
+        } else if (score >= 0.4) {
+            details.append("\n📊 Compatibilitate moderată - vor fi necesare compromisuri.\n");
+        } else {
+            details.append("\n📊 Compatibilitate scăzută - diferențe importante de preferințe.\n");
+        }
+        
+        details.append("\n💻 Detalii tehnice (pentru nerzi 🤓):\n");
         
         for (Map.Entry<String, Object> entry : recommendation.getReasons().entrySet()) {
             if (!"type".equals(entry.getKey()) && entry.getValue() != null) {

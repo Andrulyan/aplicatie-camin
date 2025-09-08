@@ -23,6 +23,7 @@ public class RoommateChoiceService {
     private final HousingRequestRepository housingRequestRepository;
     private final RoomAssignmentRepository roomAssignmentRepository;
     private final RoomRepository roomRepository;
+    private final DormRepository dormRepository;
     private final ContractService contractService;
     private final PaymentService paymentService;
     
@@ -30,87 +31,141 @@ public class RoommateChoiceService {
      * Confirms roommate choice between two students and attempts to assign them to a room.
      * If no suitable room is available, creates a waitlist entry.
      */
+    @Transactional  // Ensure atomic operation to prevent race conditions
     public Map<String, Object> confirmRoommateChoice(Long studentId, Long peerId) {
-        log.info("Processing roommate choice: student {} chose peer {}", studentId, peerId);
-        
-        // Get both users
-        User student = userRepository.findById(studentId)
-                .orElseThrow(() -> new ResourceNotFoundException("Student", studentId));
-        User peer = userRepository.findById(peerId)
-                .orElseThrow(() -> new ResourceNotFoundException("Peer student", peerId));
-        
-        // Validate both are students
-        if (student.getRole() != Role.STUDENT || peer.getRole() != Role.STUDENT) {
-            throw new IllegalArgumentException("Both users must be students");
-        }
-        
-        // Validate same gender
-        if (student.getGender() != peer.getGender()) {
-            throw new IllegalArgumentException("Same-gender policy violation: cannot pair " + 
-                student.getGender() + " with " + peer.getGender());
-        }
-        
-        // Validate both are unassigned
-        boolean studentAssigned = roomAssignmentRepository.existsByStudentIdAndToDateIsNull(studentId);
-        boolean peerAssigned = roomAssignmentRepository.existsByStudentIdAndToDateIsNull(peerId);
-        
-        if (studentAssigned) {
-            throw new ResourceConflictException("Student is already assigned to a room");
-        }
-        if (peerAssigned) {
-            throw new ResourceConflictException("Peer student is already assigned to a room");
-        }
-        
-        // Get housing requests to find dorm preferences
-        List<HousingRequest> studentRequests = housingRequestRepository.findByStudentId(studentId);
-        List<HousingRequest> peerRequests = housingRequestRepository.findByStudentId(peerId);
-        
-        HousingRequest studentRequest = studentRequests.stream()
-                .filter(hr -> hr.getStatus() == HousingRequestStatus.SUBMITTED || hr.getStatus() == HousingRequestStatus.PROPOSED)
-                .findFirst().orElse(null);
-        
-        HousingRequest peerRequest = peerRequests.stream()
-                .filter(hr -> hr.getStatus() == HousingRequestStatus.SUBMITTED || hr.getStatus() == HousingRequestStatus.PROPOSED)
-                .findFirst().orElse(null);
-        
-        // Find common dorm preferences (priority order 1→3)
-        List<String> commonDorms = findCommonDormPreferences(studentRequest, peerRequest);
-        
-        // Try to find available room with common dorm preferences
-        Room assignedRoom = findAvailableRoom(student.getGender(), commonDorms);
+        log.info("🔒 Processing roommate choice: student {} chose peer {}", studentId, peerId);
         
         Map<String, Object> result = new HashMap<>();
         result.put("studentId", studentId);
         result.put("peerId", peerId);
-        result.put("studentName", student.getFullName());
-        result.put("peerName", peer.getFullName());
-        result.put("commonDorms", commonDorms);
+        result.put("success", false);
+        result.put("assigned", false);
         
-        if (assignedRoom != null) {
-            // SUCCESS: Create room assignments for both students
-            createRoomAssignments(student, peer, assignedRoom);
+        // 🛡️ RACE CONDITION PROTECTION: Lock the processing with synchronized block
+        String lockKey = studentId < peerId ? studentId + "-" + peerId : peerId + "-" + studentId;
+        
+        synchronized (lockKey.intern()) {
+            // Get both users
+            User student = userRepository.findById(studentId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Student", studentId));
+            User peer = userRepository.findById(peerId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Peer student", peerId));
             
-            result.put("success", true);
-            result.put("assigned", true);
-            result.put("roomNumber", assignedRoom.getNumber());
-            result.put("dormName", assignedRoom.getDorm().getName());
-            result.put("message", "Felicitări! Ați fost repartizați împreună în camera " + 
-                assignedRoom.getNumber() + " din căminul " + assignedRoom.getDorm().getName());
+            // Validate both are students
+            if (student.getRole() != Role.STUDENT || peer.getRole() != Role.STUDENT) {
+                throw new IllegalArgumentException("Both users must be students");
+            }
             
-            log.info("Successfully assigned roommate pair {} and {} to room {}", 
-                studentId, peerId, assignedRoom.getNumber());
+            // Validate same gender
+            if (student.getGender() != peer.getGender()) {
+                throw new IllegalArgumentException("Same-gender policy violation: cannot pair " + 
+                    student.getGender() + " with " + peer.getGender());
+            }
+            
+            // 🔒 ENHANCED VALIDATION: Double-check assignments with fresh DB query
+            boolean studentAssigned = roomAssignmentRepository.existsByStudentIdAndToDateIsNull(studentId);
+            boolean peerAssigned = roomAssignmentRepository.existsByStudentIdAndToDateIsNull(peerId);
+            
+            if (studentAssigned) {
+                result.put("message", "Tu ești deja repartizat într-o cameră!");
+                return result;
+            }
+            
+            if (peerAssigned) {
+                result.put("message", student.getFullName() + " este deja repartizat într-o cameră!");
+                return result;
+            }
+
+            result.put("studentName", student.getFullName());
+            result.put("peerName", peer.getFullName());
+
+            // Get housing requests to determine dorm preferences and room size
+            HousingRequest studentRequest = housingRequestRepository.findByStudentId(studentId)
+                    .stream()
+                    .filter(hr -> hr.getStatus() == HousingRequestStatus.SUBMITTED)
+                    .findFirst()
+                    .orElse(null);
+
+            HousingRequest peerRequest = housingRequestRepository.findByStudentId(peerId)
+                    .stream()
+                    .filter(hr -> hr.getStatus() == HousingRequestStatus.SUBMITTED)  
+                    .findFirst()
+                    .orElse(null);
+
+            if (studentRequest == null || peerRequest == null) {
+                result.put("message", "Unul dintre voi nu are o cerere de cazare activă.");
+                return result;
+            }
+
+            // Determine room size preferences
+            Integer studentRoomSizePref = studentRequest.getRoomSizePref();
+            Integer peerRoomSizePref = peerRequest.getRoomSizePref();
+
+            // Determine common dorm preferences
+            List<String> commonDorms = findCommonDormPreferences(studentRequest, peerRequest);
+            result.put("commonDorms", commonDorms);
+
+            // Find available room with preferences
+            Optional<Room> availableRoom = findAvailableRoom(commonDorms, student.getGender(), 
+                                                            studentRoomSizePref, peerRoomSizePref);
+
+            if (availableRoom.isPresent()) {
+                Room room = availableRoom.get();
                 
-        } else {
-            // NO ROOM AVAILABLE: Put on waitlist
-            result.put("success", true);
-            result.put("assigned", false);
-            result.put("waitlisted", true);
-            result.put("message", "Perechea voastră a fost înregistrată cu succes! " +
-                "Momentan nu există camere libere în căminurile preferate, dar veți fi contactați " +
-                "imediat ce se eliberează o cameră potrivită.");
-            
-            log.info("Roommate pair {} and {} added to waitlist - no available rooms", studentId, peerId);
-        }
+                // Create assignments for both students
+                LocalDate startDate = LocalDate.now();
+                LocalDate endDate = startDate.plusMonths(10); // Academic year
+                
+                RoomAssignment studentAssignment = RoomAssignment.builder()
+                        .student(student)
+                        .room(room)
+                        .fromDate(startDate)
+                        .build();
+                
+                RoomAssignment peerAssignment = RoomAssignment.builder()
+                        .student(peer)
+                        .room(room)
+                        .fromDate(startDate)
+                        .build();
+                
+                roomAssignmentRepository.save(studentAssignment);
+                roomAssignmentRepository.save(peerAssignment);
+                
+                // Update room occupancy
+                room.setBedsOccupied(room.getBedsOccupied() + 2);
+                roomRepository.save(room);
+                
+                // Create contracts for both students
+                contractService.createContract(student, room, startDate, endDate);
+                contractService.createContract(peer, room, startDate, endDate);
+                
+                // Update housing request status
+                studentRequest.setStatus(HousingRequestStatus.ASSIGNED);
+                peerRequest.setStatus(HousingRequestStatus.ASSIGNED);
+                housingRequestRepository.save(studentRequest);
+                housingRequestRepository.save(peerRequest);
+                
+                result.put("success", true);
+                result.put("assigned", true);
+                result.put("roomNumber", room.getNumber());
+                result.put("dormName", room.getDorm().getDormCode().name());
+                result.put("message", String.format("Felicitări! Ați fost repartizați în camera %s din căminul %s", 
+                        room.getNumber(), room.getDorm().getDormCode().name()));
+                
+                log.info("Successfully assigned roommate pair: {} and {} to room {}", studentId, peerId, room.getNumber());
+                
+            } else {
+                // No room available - add to waitlist
+                result.put("success", true);
+                result.put("assigned", false);
+                result.put("waitlisted", true);
+                result.put("message", "Perechea voastră a fost înregistrată cu succes! " +
+                    "Momentan nu există camere libere în căminurile preferate, dar veți fi contactați " +
+                    "imediat ce se eliberează o cameră potrivită.");
+                
+                log.info("Roommate pair {} and {} added to waitlist - no available rooms", studentId, peerId);
+            }
+        } // End of synchronized block
         
         return result;
     }
@@ -131,10 +186,10 @@ public class RoommateChoiceService {
         List<String> prefs2 = Arrays.asList(req2.getDormPref1(), req2.getDormPref2(), req2.getDormPref3())
                 .stream().filter(Objects::nonNull).collect(Collectors.toList());
         
-        // Find common preferences in priority order (check preference 1 first, then 2, then 3)
-        for (String pref1 : prefs1) {
-            if (prefs2.contains(pref1) && !result.contains(pref1)) {
-                result.add(pref1);
+        // Find intersection in priority order of first student
+        for (String pref : prefs1) {
+            if (prefs2.contains(pref) && !result.contains(pref)) {
+                result.add(pref);
             }
         }
         
@@ -143,83 +198,100 @@ public class RoommateChoiceService {
     }
     
     /**
-     * Finds an available room for the given gender, preferring common dorms.
+     * Finds an available room based on dorm preferences, gender, and room size preferences.
+     * Prioritizes room size and dorm preferences.
      */
-    private Room findAvailableRoom(Gender gender, List<String> preferredDorms) {
+    private Optional<Room> findAvailableRoom(List<String> dormPreferences, Gender gender, 
+                                           Integer studentRoomSizePref, Integer peerRoomSizePref) {
+        
         GenderPolicy genderPolicy = (gender == Gender.M) ? GenderPolicy.MALE : GenderPolicy.FEMALE;
         
-        // First try: Look for rooms in preferred dorms
-        for (String dormCode : preferredDorms) {
-            Room room = roomRepository.findAvailableRoomsByDormCodeAndGenderPolicy(dormCode, genderPolicy)
-                    .stream()
-                    .filter(r -> r.getAvailableBeds() >= 2) // Need space for both students
-                    .findFirst()
-                    .orElse(null);
-            
-            if (room != null) {
-                log.debug("Found room {} in preferred dorm {}", room.getNumber(), dormCode);
-                return room;
+        // Determine preferred room capacity using helper method
+        int preferredCapacity = determinePreferredRoomCapacity(studentRoomSizePref, peerRoomSizePref);
+        
+        log.debug("Looking for room with capacity {} for gender {} in dorms {}", 
+                 preferredCapacity, genderPolicy, dormPreferences);
+        
+        // First try: preferred capacity in preferred dorms
+        for (String dormCode : dormPreferences) {
+            try {
+                DormCode code = DormCode.valueOf(dormCode);
+                List<Room> dormRooms = roomRepository.findAvailableByDormAndGender(
+                        dormRepository.findByDormCode(code).map(Dorm::getId).orElse(null), genderPolicy);
+                
+                Optional<Room> room = dormRooms.stream()
+                        .filter(r -> r.getCapacity() == preferredCapacity && r.getAvailableBeds() >= 2)
+                        .findFirst();
+                        
+                if (room.isPresent()) {
+                    log.debug("Found preferred room: {} in dorm {}", room.get().getNumber(), dormCode);
+                    return room;
+                }
+            } catch (IllegalArgumentException | NullPointerException e) {
+                log.warn("Invalid dorm code or dorm not found: {}", dormCode);
             }
         }
         
-        // Second try: Look for any available room with correct gender policy
-        return roomRepository.findAll().stream()
-                .filter(r -> r.getGenderPolicy() == genderPolicy)
-                .filter(r -> r.getAvailableBeds() >= 2)
-                .findFirst()
-                .orElse(null);
+        // Second try: any capacity in preferred dorms
+        for (String dormCode : dormPreferences) {
+            try {
+                DormCode code = DormCode.valueOf(dormCode);
+                List<Room> dormRooms = roomRepository.findAvailableByDormAndGender(
+                        dormRepository.findByDormCode(code).map(Dorm::getId).orElse(null), genderPolicy);
+                
+                Optional<Room> room = dormRooms.stream()
+                        .filter(r -> r.getAvailableBeds() >= 2)
+                        .findFirst();
+                        
+                if (room.isPresent()) {
+                    log.debug("Found alternative room: {} in dorm {}", room.get().getNumber(), dormCode);
+                    return room;
+                }
+            } catch (IllegalArgumentException | NullPointerException e) {
+                log.warn("Invalid dorm code or dorm not found: {}", dormCode);
+            }
+        }
+        
+        // Third try: preferred capacity in any dorm
+        List<Room> allRooms = roomRepository.findAvailableRooms().stream()
+                .filter(r -> r.getGenderPolicy() == genderPolicy && 
+                           r.getCapacity() == preferredCapacity && 
+                           r.getAvailableBeds() >= 2)
+                .collect(Collectors.toList());
+                
+        if (!allRooms.isEmpty()) {
+            log.debug("Found room with preferred capacity in different dorm: {}", allRooms.get(0).getNumber());
+            return Optional.of(allRooms.get(0));
+        }
+        
+        // Last try: any room with 2+ beds
+        Optional<Room> anyRoom = roomRepository.findAvailableRooms().stream()
+                .filter(r -> r.getGenderPolicy() == genderPolicy && r.getAvailableBeds() >= 2)
+                .findFirst();
+                
+        if (anyRoom.isPresent()) {
+            log.debug("Found any available room: {}", anyRoom.get().getNumber());
+        } else {
+            log.warn("No available rooms found for gender {} with 2+ beds", genderPolicy);
+        }
+        
+        return anyRoom;
     }
     
     /**
-     * Creates room assignments and contracts for both students.
+     * Determines the preferred room capacity based on both students' preferences.
+     * Returns 2 if both prefer 2, returns 4 if both prefer 4, otherwise returns 4 as default.
      */
-    private void createRoomAssignments(User student, User peer, Room room) {
-        LocalDate startDate = LocalDate.now();
-        LocalDate endDate = LocalDate.of(startDate.getYear() + 1, 6, 30); // End of academic year
+    private int determinePreferredRoomCapacity(Integer studentPref, Integer peerPref) {
+        if (studentPref == null) studentPref = 2; // Default to 2
+        if (peerPref == null) peerPref = 2; // Default to 2
         
-        // Create assignments for both students
-        RoomAssignment studentAssignment = RoomAssignment.builder()
-                .student(student)
-                .room(room)
-                .fromDate(startDate)
-                .toDate(endDate)
-                .build();
-        
-        RoomAssignment peerAssignment = RoomAssignment.builder()
-                .student(peer)
-                .room(room)
-                .fromDate(startDate)
-                .toDate(endDate)
-                .build();
-        
-        roomAssignmentRepository.save(studentAssignment);
-        roomAssignmentRepository.save(peerAssignment);
-        
-        // Update room occupancy (2 new students)
-        room.setBedsOccupied(room.getBedsOccupied() + 2);
-        roomRepository.save(room);
-        
-        // Create contracts and payments for both students
-        contractService.createContract(student, room, startDate, endDate);
-        contractService.createContract(peer, room, startDate, endDate);
-        
-        // Update housing request statuses to ASSIGNED
-        updateHousingRequestStatus(student.getId(), HousingRequestStatus.ASSIGNED);
-        updateHousingRequestStatus(peer.getId(), HousingRequestStatus.ASSIGNED);
-        
-        log.info("Created room assignments and contracts for students {} and {} in room {}", 
-                student.getId(), peer.getId(), room.getNumber());
-    }
-    
-    /**
-     * Updates housing request status for a student.
-     */
-    private void updateHousingRequestStatus(Long studentId, HousingRequestStatus status) {
-        housingRequestRepository.findByStudentId(studentId).stream()
-                .filter(hr -> hr.getStatus() == HousingRequestStatus.SUBMITTED || hr.getStatus() == HousingRequestStatus.PROPOSED)
-                .forEach(hr -> {
-                    hr.setStatus(status);
-                    housingRequestRepository.save(hr);
-                });
+        if (studentPref == 2 && peerPref == 2) {
+            return 2; // Both prefer 2-person room
+        } else if (studentPref == 4 || peerPref == 4) {
+            return 4; // At least one prefers 4-person room
+        } else {
+            return 4; // Default to 4-person room for better availability
+        }
     }
 }

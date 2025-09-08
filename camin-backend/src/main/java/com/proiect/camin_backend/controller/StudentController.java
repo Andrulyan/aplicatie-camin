@@ -1,6 +1,9 @@
 package com.proiect.camin_backend.controller;
 
 import com.proiect.camin_backend.dto.*;
+import com.proiect.camin_backend.model.Role;
+import com.proiect.camin_backend.model.User;
+import com.proiect.camin_backend.repository.UserRepository;
 import com.proiect.camin_backend.service.*;
 import com.proiect.camin_backend.service.StudentDirectoryService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,7 +14,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -39,10 +45,15 @@ public class StudentController {
     private final RoommateChoiceService roommateChoiceService;
     private final RoommateGroupChoiceService roommateGroupChoiceService;
     private final StudentDirectoryService studentDirectoryService;
+    private final UserRepository userRepository;
     
     @GetMapping("/{id}/preferences")
     @Operation(summary = "Get student preferences")
-    public ResponseEntity<PreferenceProfileDto> getPreferences(@PathVariable Long id) {
+    public ResponseEntity<PreferenceProfileDto> getPreferences(@PathVariable Long id, 
+                                                              Authentication authentication) {
+        // Access control: students can only access their own preferences, admins can access any
+        validateStudentSelfAccess(id, authentication);
+        
         PreferenceProfileDto preferences = preferenceProfileService.getByStudentId(id);
         return ResponseEntity.ok(preferences);
     }
@@ -51,7 +62,11 @@ public class StudentController {
     @Operation(summary = "Update student preferences")
     public ResponseEntity<PreferenceProfileDto> updatePreferences(
             @PathVariable Long id, 
-            @RequestBody @Valid PreferenceProfileDto dto) {
+            @RequestBody @Valid PreferenceProfileDto dto,
+            Authentication authentication) {
+        // Access control: students can only update their own preferences, admins can update any
+        validateStudentSelfAccess(id, authentication);
+        
         PreferenceProfileDto updated = preferenceProfileService.updateByStudentId(id, dto);
         return ResponseEntity.ok(updated);
     }
@@ -136,6 +151,23 @@ public class StudentController {
         return ResponseEntity.ok(requests);
     }
     
+    @GetMapping("/{id}/room-size-preference")
+    @Operation(summary = "Get student room size preference from housing request")
+    public ResponseEntity<Map<String, Object>> getRoomSizePreference(@PathVariable Long id, 
+                                                                    Authentication authentication) {
+        // Access control: students can only access their own preferences, admins can access any
+        validateStudentSelfAccess(id, authentication);
+        
+        Integer roomSizePref = housingRequestService.getRoomSizePreferenceForStudent(id);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("studentId", id);
+        response.put("roomSizePref", roomSizePref);
+        response.put("recommendationMode", roomSizePref != null && roomSizePref == 4 ? "group" : "pair");
+        
+        return ResponseEntity.ok(response);
+    }
+    
     @PutMapping("/{id}/housing-requests/{requestId}")
     @Operation(summary = "Update existing housing request for student")
     public ResponseEntity<HousingRequestDto> updateHousingRequest(
@@ -148,7 +180,11 @@ public class StudentController {
     
     @GetMapping("/{id}/current-room")
     @Operation(summary = "Get student current room assignment with roommates")
-    public ResponseEntity<RoomAssignmentDetailsDto> getCurrentRoom(@PathVariable Long id) {
+    public ResponseEntity<RoomAssignmentDetailsDto> getCurrentRoom(@PathVariable Long id, 
+                                                                 Authentication authentication) {
+        // Access control: students can only access their own room info, admins can access any
+        validateStudentSelfAccess(id, authentication);
+        
         RoomAssignmentDetailsDto roomDetails = roomAssignmentService.getCurrentRoomWithRoommates(id);
         return ResponseEntity.ok(roomDetails);
     }
@@ -165,7 +201,11 @@ public class StudentController {
     
     @GetMapping("/{id}/contracts")
     @Operation(summary = "Get student contracts")
-    public ResponseEntity<List<ContractDto>> getContracts(@PathVariable Long id) {
+    public ResponseEntity<List<ContractDto>> getContracts(@PathVariable Long id,
+                                                         Authentication authentication) {
+        // Access control: students can only access their own contracts, admins can access any
+        validateStudentSelfAccess(id, authentication);
+        
         List<ContractDto> contracts = contractService.findByStudentIdAsDto(id);
         return ResponseEntity.ok(contracts);
     }
@@ -173,7 +213,11 @@ public class StudentController {
     @GetMapping("/{id}/payments")
     @Operation(summary = "Get student payments with optional status filter")
     public ResponseEntity<List<PaymentDto>> getPayments(@PathVariable Long id,
-                                                       @RequestParam(required = false) String status) {
+                                                       @RequestParam(required = false) String status,
+                                                       Authentication authentication) {
+        // Access control: students can only access their own payments, admins can access any
+        validateStudentSelfAccess(id, authentication);
+        
         List<PaymentDto> payments = paymentService.findByStudentIdAsDto(id, status);
         return ResponseEntity.ok(payments);
     }
@@ -182,7 +226,10 @@ public class StudentController {
     @Operation(summary = "Export student contracts as CSV or PDF")
     public void exportContracts(@PathVariable Long id,
                                @RequestParam(defaultValue = "csv") String format,
-                               HttpServletResponse response) throws IOException {
+                               HttpServletResponse response,
+                               Authentication authentication) throws IOException {
+        // Access control: students can only export their own contracts, admins can export any
+        validateStudentSelfAccess(id, authentication);
         List<ContractDto> contracts = contractService.findByStudentIdAsDto(id);
         
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
@@ -213,7 +260,10 @@ public class StudentController {
     @Operation(summary = "Export student payments as CSV or PDF")
     public void exportPayments(@PathVariable Long id,
                               @RequestParam(defaultValue = "csv") String format,
-                              HttpServletResponse response) throws IOException {
+                              HttpServletResponse response,
+                              Authentication authentication) throws IOException {
+        // Access control: students can only export their own payments, admins can export any
+        validateStudentSelfAccess(id, authentication);
         List<PaymentDto> payments = paymentService.findByStudentIdAsDto(id);
         
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
@@ -256,5 +306,29 @@ public class StudentController {
             @RequestBody @Valid RoommateGroupChoiceRequest request) {
         Map<String, Object> result = roommateGroupChoiceService.confirmRoommateGroupChoice(id, request.getPeerIds());
         return ResponseEntity.ok(result);
+    }
+    
+    /**
+     * Validates that a student can only access their own data.
+     * Admins can access any student's data.
+     */
+    private void validateStudentSelfAccess(Long studentId, Authentication authentication) {
+        if (authentication == null) {
+            throw new AccessDeniedException("Authentication required");
+        }
+        
+        String email = ((UserDetails) authentication.getPrincipal()).getUsername();
+        User currentUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AccessDeniedException("User not found"));
+                
+        // Admins can access any student's data
+        if (currentUser.getRole() == Role.ADMIN) {
+            return;
+        }
+        
+        // Students can only access their own data
+        if (currentUser.getRole() == Role.STUDENT && !currentUser.getId().equals(studentId)) {
+            throw new AccessDeniedException("You can only access your own data");
+        }
     }
 }

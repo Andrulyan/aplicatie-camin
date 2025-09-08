@@ -11,8 +11,9 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.proiect.camin.data.TokenStore;
 import com.proiect.camin.model.dto.ContractDto;
-import com.proiect.camin.network.ApiClient;
+import com.proiect.camin.network.RetrofitProvider;
 import com.proiect.camin.network.StudentApi;
+import com.proiect.camin.utils.Constants;
 
 import java.util.List;
 
@@ -33,7 +34,7 @@ public class ContractsViewModel extends AndroidViewModel {
     
     public ContractsViewModel(@NonNull Application application) {
         super(application);
-        this.studentApi = ApiClient.getStudentApi();
+        this.studentApi = RetrofitProvider.getStudentApi(getApplication()); // Use authenticated API
         this.tokenStore = TokenStore.getInstance(application);
     }
     
@@ -98,7 +99,7 @@ public class ContractsViewModel extends AndroidViewModel {
                 loading.setValue(false);
                 if (response.isSuccessful() && response.body() != null) {
                     // Generate download URL from the response
-                    String baseUrl = ApiClient.getBaseUrl();
+                    String baseUrl = Constants.getBaseUrl();
                     String exportUrl = baseUrl + "/api/v1/students/" + studentId + "/contracts/export?format=" + format;
                     downloadUrl.setValue(exportUrl);
                     exportSuccess.setValue(true);

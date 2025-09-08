@@ -1,0 +1,53 @@
+{
+  "audit_id": "A24_STUDENT_UX_FIXES",
+  "timestamp": "2025-01-28T17:30:00Z",
+  "status": "AUDIT_COMPLETE",
+  "summary": "A24 identified critical student preferences Hibernate session bug and UX improvements needed for dashboard roommate recommendations placement and mobile responsiveness.",
+  "findings": {
+    "preferences_loading_critical": "🔴 CRITICAL: PreferenceProfileService.createDefaultProfile() saves to DB in @Transactional(readOnly=true) context causing Hibernate session conflicts",
+    "preferences_persistence_fail": "🔴 FAIL: User reports preferences reset between login sessions despite save attempts",  
+    "dashboard_recommendations_misplaced": "🟡 PARTIAL: Roommate recommendations currently in FeedActivity tab 4, user wants dedicated button in main dashboard after Housing Request",
+    "dashboard_mobile_scroll": "🟡 PARTIAL: Dashboard uses fixed LinearLayout - Settings/Logout buttons not visible on mobile screens"
+  },
+  "evidence": {
+    "hibernate_session_conflict": "createDefaultProfile() line 115: return preferenceProfileRepository.save(profile) called within readOnly transaction",
+    "current_dashboard_buttons": ["Profilul meu", "Preferințele mele", "Cerere de cazare", "Camera mea", "Contractele mele", "Plățile mele", "Feed & Sesizări", "Căutare studenți"],
+    "recommendations_location": "FeedActivity with 4 tabs: Anunțuri, Evenimente, Forum, Recomandări - user wants roommate recs moved to main dashboard",
+    "mobile_layout_issue": "LinearLayout without ScrollView prevents access to bottom buttons on small screens"
+  },
+  "fixes_required": {
+    "fix_preferences_loading": {
+      "description": "Fix Hibernate session management in PreferenceProfileService",
+      "files_to_modify": ["camin-backend/src/main/java/com/proiect/camin_backend/service/PreferenceProfileService.java"],
+      "approach": "Separate read and write operations, fix transaction boundaries"
+    },
+    "add_dashboard_roommate_button": {
+      "description": "Add 'Recomandări colegi' button in dashboard after 'Cerere de cazare'",
+      "files_to_modify": [
+        "frontend-android-app/src/main/res/layout/activity_dashboard.xml",
+        "frontend-android-app/src/main/java/com/proiect/camin/ui/dashboard/DashboardActivity.java"
+      ],
+      "approach": "Insert new MaterialButton and wire to RoommateRecommendationsActivity"
+    },
+    "make_dashboard_responsive": {
+      "description": "Wrap dashboard content in ScrollView for mobile compatibility",
+      "files_to_modify": ["frontend-android-app/src/main/res/layout/activity_dashboard.xml"],
+      "approach": "Add ScrollView parent to LinearLayout content"
+    },
+    "verify_preferences_persistence": {
+      "description": "Test and ensure preferences survive login/logout cycles",
+      "approach": "End-to-end testing after fixes applied"
+    }
+  },
+  "test_commands": [
+    "curl -H \"Authorization: Bearer $TOKEN\" GET /api/v1/students/1/preferences",
+    "curl -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"cleanliness\": 8, \"wCleanliness\": 9}' PUT /api/v1/students/1/preferences",
+    "mvn -q -DskipTests package",
+    "./gradlew assembleDebug"
+  ],
+  "compliance": {
+    "preferences_bug_severity": "CRITICAL - blocks core student functionality",
+    "user_experience_impact": "HIGH - affects daily student workflow",
+    "mobile_accessibility": "MEDIUM - limits mobile usability"
+  }
+}

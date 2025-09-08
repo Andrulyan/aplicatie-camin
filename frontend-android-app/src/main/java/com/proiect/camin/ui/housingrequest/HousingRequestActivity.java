@@ -16,9 +16,12 @@ import com.proiect.camin.model.dto.HousingDeadlineDto;
 import com.proiect.camin.network.RetrofitProvider;
 import com.proiect.camin.network.StudentApi;
 import com.proiect.camin.network.AdminApi;
+import com.proiect.camin.ui.myroom.RoomAssignmentDetailsDto;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import androidx.annotation.NonNull;
+import android.content.Intent;
 
 import java.util.List;
 
@@ -138,16 +141,70 @@ public class HousingRequestActivity extends AppCompatActivity {
         String statusText = "Status: " + currentRequest.getStatusDisplay();
         binding.tvCurrentStatus.setText(statusText);
         
-        String details = String.format("Cămin: %s, %s, %s\nCapacitate: %d persoane",
-                currentRequest.getDormPref1() != null ? currentRequest.getDormPref1() : "N/A",
-                currentRequest.getDormPref2() != null ? currentRequest.getDormPref2() : "N/A", 
-                currentRequest.getDormPref3() != null ? currentRequest.getDormPref3() : "N/A",
-                currentRequest.getRoomSizePref() != null ? currentRequest.getRoomSizePref() : 0);
-        binding.tvCurrentDetails.setText(details);
+        // 🔧 FIX: For ASSIGNED status, show actual room assignment instead of preferences
+        if ("ASSIGNED".equals(currentRequest.getStatus())) {
+            loadAndShowRoomAssignment();
+        } else {
+            // For other statuses, show preferences from request
+            String details = String.format("Preferințe cămin: %s, %s, %s\nCapacitate dorită: %d persoane",
+                    currentRequest.getDormPref1() != null ? currentRequest.getDormPref1() : "N/A",
+                    currentRequest.getDormPref2() != null ? currentRequest.getDormPref2() : "N/A", 
+                    currentRequest.getDormPref3() != null ? currentRequest.getDormPref3() : "N/A",
+                    currentRequest.getRoomSizePref() != null ? currentRequest.getRoomSizePref() : 0);
+            binding.tvCurrentDetails.setText(details);
+        }
         
         // Only allow editing if status allows it
         boolean canEdit = "SUBMITTED".equals(currentRequest.getStatus()) || "DRAFT".equals(currentRequest.getStatus());
         binding.btnEditRequest.setVisibility(canEdit ? View.VISIBLE : View.GONE);
+    }
+    
+    /**
+     * 🏠 Load and display actual room assignment for ASSIGNED status
+     */
+    private void loadAndShowRoomAssignment() {
+        Long studentId = tokenStore.getUserId();
+        if (studentId == null) return;
+        
+        studentApi.getCurrentRoom(studentId).enqueue(new Callback<RoomAssignmentDetailsDto>() {
+            @Override
+            public void onResponse(@NonNull Call<RoomAssignmentDetailsDto> call, @NonNull Response<RoomAssignmentDetailsDto> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    RoomAssignmentDetailsDto room = response.body();
+                    String assignmentDetails = String.format("🏠 Alocat în: %s\n📍 Camera: %s\n👥 Capacitate: %d persoane\n📅 Din: %s",
+                            room.getDormName() != null ? room.getDormName() : "N/A",
+                            room.getRoomNumber() != null ? room.getRoomNumber() : "N/A",
+                            room.getCapacity() != null ? room.getCapacity() : 0,
+                            room.getFromDate() != null ? room.getFromDate() : "N/A");
+                    binding.tvCurrentDetails.setText(assignmentDetails);
+                    
+                    // Add button to view full room details
+                    binding.btnEditRequest.setText("Vezi camera mea");
+                    binding.btnEditRequest.setVisibility(View.VISIBLE);
+                    binding.btnEditRequest.setOnClickListener(v -> {
+                        Intent intent = new Intent(HousingRequestActivity.this, com.proiect.camin.ui.myroom.MyRoomActivity.class);
+                        startActivity(intent);
+                    });
+                } else {
+                    // Fallback to preferences if room assignment not found
+                    String details = String.format("Status: Alocat\nPreferințe inițiale: %s, %s, %s",
+                            currentRequest.getDormPref1() != null ? currentRequest.getDormPref1() : "N/A",
+                            currentRequest.getDormPref2() != null ? currentRequest.getDormPref2() : "N/A", 
+                            currentRequest.getDormPref3() != null ? currentRequest.getDormPref3() : "N/A");
+                    binding.tvCurrentDetails.setText(details);
+                }
+            }
+            
+            @Override
+            public void onFailure(@NonNull Call<RoomAssignmentDetailsDto> call, @NonNull Throwable t) {
+                // Fallback to preferences on error
+                String details = String.format("Status: Alocat\nPreferințe inițiale: %s, %s, %s",
+                        currentRequest.getDormPref1() != null ? currentRequest.getDormPref1() : "N/A",
+                        currentRequest.getDormPref2() != null ? currentRequest.getDormPref2() : "N/A", 
+                        currentRequest.getDormPref3() != null ? currentRequest.getDormPref3() : "N/A");
+                binding.tvCurrentDetails.setText(details);
+            }
+        });
     }
     
     private void showCreationForm() {
@@ -171,6 +228,14 @@ public class HousingRequestActivity extends AppCompatActivity {
             binding.etDormPref2.setText(currentRequest.getDormPref2());
             binding.etDormPref3.setText(currentRequest.getDormPref3());
             binding.sliderRoomSize.setValue(currentRequest.getRoomSizePref() != null ? currentRequest.getRoomSizePref() : 2);
+            
+            // CRITICAL FIX: Populate roommate choice selection 
+            if (Boolean.TRUE.equals(currentRequest.getChooseOwnRoommate())) {
+                binding.rbRoommateYes.setChecked(true);
+            } else {
+                binding.rbRoommateNo.setChecked(true);
+            }
+            
             // Medical note removed from UI in P18 implementation
         }
     }

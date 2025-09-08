@@ -1,0 +1,40 @@
+{
+  "apply_id": "P26",
+  "timestamp": "2025-01-08T05:15:00Z",
+  "type": "PREFERENCES_UI_REFRESH_FIX", 
+  "status": "COMPLETED",
+  "summary": "Fixed checkbox persistence by adding UI refresh after save",
+  "baseline": {
+    "audit_source": "A26",
+    "root_cause": "Missing loadPreferences() call after save success",
+    "impact": "Checkboxes appeared unchecked after save until screen re-entry"
+  },
+  "implementation": {
+    "target_file": "frontend-android-app/src/main/java/com/proiect/camin/ui/preferences/PreferencesActivity.java",
+    "line_modified": 126,
+    "change": "Added loadPreferences(); call after showSuccess() in save callback",
+    "diff": "--- a/frontend-android-app/src/main/java/com/proiect/camin/ui/preferences/PreferencesActivity.java\n+++ b/frontend-android-app/src/main/java/com/proiect/camin/ui/preferences/PreferencesActivity.java\n@@ -123,6 +123,7 @@ public class PreferencesActivity extends AppCompatActivity {\n                 showLoading(false);\n                 if (response.isSuccessful()) {\n                     showSuccess(\"Preferințele au fost salvate cu succes\");\n+                    loadPreferences(); // Refresh UI cu valorile salvate de server\n                 } else {\n                     Log.e(TAG, \"Failed to save preferences: \" + response.code());\n                     showError(\"Nu s-au putut salva preferințele\");"
+  },
+  "testing": {
+    "compilation": {
+      "command": "./gradlew.bat assembleDebug",
+      "status": "BUILD SUCCESSFUL",
+      "duration": "57s",
+      "warnings": "Standard deprecation/unchecked warnings (non-critical)"
+    }
+  },
+  "fix_logic": {
+    "problem": "After saving preferences, Android UI retained old form state instead of reflecting server values",
+    "solution": "Call loadPreferences() after successful save to refresh UI with server response",
+    "user_impact": "Checkboxes now persist immediately after save without requiring screen exit/re-entry"
+  },
+  "validation_commands": [
+    "# Manual test on Android device/emulator:",
+    "1. Open Preferences screen",  
+    "2. Check 2-3 'FOARTE IMPORTANT' checkboxes",
+    "3. Press Save button",
+    "4. EXPECTED: checkboxes remain checked immediately",
+    "5. Exit and re-enter screen",
+    "6. VERIFY: checkboxes still checked (data persisted)"
+  ]
+}

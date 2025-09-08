@@ -4,10 +4,14 @@ import android.content.Context;
 import com.proiect.camin.BuildConfig;
 import com.proiect.camin.data.TokenStore;
 import com.proiect.camin.utils.Constants;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public final class RetrofitProvider {
     private static Retrofit retrofit;
@@ -25,10 +29,18 @@ public final class RetrofitProvider {
                 .addInterceptor(logging)
                 .authenticator(new TokenAuthenticator(context, authApi))
                 .build();
+                
+            // 🔧 FIX: Add custom GSON with LocalDate/LocalDateTime adapters
+            Gson gson = new GsonBuilder()
+                .setLenient()
+                .setDateFormat("yyyy-MM-dd'T'HH:mm:ss")
+                .registerTypeAdapter(LocalDate.class, new LocalDateAdapter())
+                .registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
+                .create();
             
             retrofit = new Retrofit.Builder()
-                .baseUrl(Constants.BASE_URL) // Folosește Constants.BASE_URL în loc de hardcodat
-                .addConverterFactory(GsonConverterFactory.create())
+                .baseUrl(Constants.getBaseUrl()) // Detectare automata emulator vs dispozitiv fizic
+                .addConverterFactory(GsonConverterFactory.create(gson)) // Use custom GSON
                 .client(client)
                 .build();
         }
@@ -56,10 +68,18 @@ public final class RetrofitProvider {
             .addInterceptor(new AuthInterceptor(context))
             .addInterceptor(logging)
             .build();
+            
+        // 🔧 FIX: Use same GSON configuration for consistency
+        Gson gson = new GsonBuilder()
+            .setLenient()
+            .setDateFormat("yyyy-MM-dd'T'HH:mm:ss")
+            .registerTypeAdapter(LocalDate.class, new LocalDateAdapter())
+            .registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
+            .create();
         
         Retrofit retrofit = new Retrofit.Builder()
-            .baseUrl(Constants.BASE_URL)
-            .addConverterFactory(GsonConverterFactory.create())
+            .baseUrl(Constants.getBaseUrl())
+            .addConverterFactory(GsonConverterFactory.create(gson)) // Use custom GSON
             .client(client)
             .build();
         

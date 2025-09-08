@@ -58,6 +58,9 @@ public interface StudentApi {
     @PUT("api/v1/students/{id}/housing-requests/{requestId}")
     Call<HousingRequestDto> updateHousingRequest(@Path("id") Long studentId, @Path("requestId") Long requestId, @Body HousingRequestCreateDto request);
     
+    @GET("api/v1/students/{id}/room-size-preference")
+    Call<java.util.Map<String, Object>> getRoomSizePreference(@Path("id") Long studentId);
+    
     // Student Directory endpoint
     @GET("api/v1/students/directory")
     Call<PageResponse<StudentDirectoryDto>> searchDirectory(

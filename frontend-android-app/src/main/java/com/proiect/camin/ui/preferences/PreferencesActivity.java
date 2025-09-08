@@ -21,6 +21,7 @@ public class PreferencesActivity extends AppCompatActivity {
     private ActivityPreferencesBinding binding;
     private StudentApi studentApi;
     private TokenStore tokenStore;
+    private boolean hasUnsavedChanges = false;
     
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,6 +35,17 @@ public class PreferencesActivity extends AppCompatActivity {
         setupToolbar();
         loadPreferences();
         setupSaveButton();
+        setupChangeListeners();
+    }
+    
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Auto-save quando user naviga in afara din activity
+        if (hasUnsavedChanges) {
+            Log.d(TAG, "Auto-saving preferences due to unsaved changes");
+            autoSavePreferences();
+        }
     }
     
     private void setupToolbar() {
@@ -43,6 +55,34 @@ public class PreferencesActivity extends AppCompatActivity {
     
     private void setupSaveButton() {
         binding.btnSave.setOnClickListener(v -> savePreferences());
+    }
+    
+    private void setupChangeListeners() {
+        // Track changes to mark unsaved state
+        binding.sliderCleanliness.addOnChangeListener((slider, value, fromUser) -> {
+            if (fromUser) hasUnsavedChanges = true;
+        });
+        binding.sliderQuietHours.addOnChangeListener((slider, value, fromUser) -> {
+            if (fromUser) hasUnsavedChanges = true;
+        });
+        binding.sliderAcUsage.addOnChangeListener((slider, value, fromUser) -> {
+            if (fromUser) hasUnsavedChanges = true;
+        });
+        binding.sliderSociability.addOnChangeListener((slider, value, fromUser) -> {
+            if (fromUser) hasUnsavedChanges = true;
+        });
+        
+        // Track checkbox changes
+        binding.cbCleanlinessImportant.setOnCheckedChangeListener((button, isChecked) -> hasUnsavedChanges = true);
+        binding.cbQuietHoursImportant.setOnCheckedChangeListener((button, isChecked) -> hasUnsavedChanges = true);
+        binding.cbSmokerImportant.setOnCheckedChangeListener((button, isChecked) -> hasUnsavedChanges = true);
+        binding.cbAcUsageImportant.setOnCheckedChangeListener((button, isChecked) -> hasUnsavedChanges = true);
+        binding.cbSociabilityImportant.setOnCheckedChangeListener((button, isChecked) -> hasUnsavedChanges = true);
+        binding.cbBedtimeImportant.setOnCheckedChangeListener((button, isChecked) -> hasUnsavedChanges = true);
+        
+        // Track switch and radio changes
+        binding.switchSmoker.setOnCheckedChangeListener((button, isChecked) -> hasUnsavedChanges = true);
+        binding.rgBedtime.setOnCheckedChangeListener((group, checkedId) -> hasUnsavedChanges = true);
     }
     
     private void loadPreferences() {
@@ -59,6 +99,7 @@ public class PreferencesActivity extends AppCompatActivity {
                 showLoading(false);
                 if (response.isSuccessful() && response.body() != null) {
                     populateFields(response.body());
+                    hasUnsavedChanges = false; // Reset flag după încărcarea din server
                 } else {
                     Log.e(TAG, "Failed to load preferences: " + response.code());
                     showError("Nu s-au putut încărca preferințele");
@@ -123,6 +164,8 @@ public class PreferencesActivity extends AppCompatActivity {
                 showLoading(false);
                 if (response.isSuccessful()) {
                     showSuccess("Preferințele au fost salvate cu succes");
+                    hasUnsavedChanges = false; // Reset flag după salvare
+                    loadPreferences(); // Refresh UI cu valorile salvate de server
                 } else {
                     Log.e(TAG, "Failed to save preferences: " + response.code());
                     showError("Nu s-au putut salva preferințele");
@@ -163,15 +206,18 @@ public class PreferencesActivity extends AppCompatActivity {
     }
     
     private void showLoading(boolean show) {
+        if (binding == null) return; // Prevent NPE when activity is destroyed
         binding.progressBar.setVisibility(show ? View.VISIBLE : View.GONE);
         binding.btnSave.setEnabled(!show);
     }
     
     private void showError(String message) {
+        if (binding == null) return; // Prevent NPE when activity is destroyed
         Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
     }
     
     private void showSuccess(String message) {
+        if (binding == null) return; // Prevent NPE when activity is destroyed
         Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT)
                 .setBackgroundTint(getColor(R.color.success_color))
                 .show();
@@ -211,6 +257,42 @@ public class PreferencesActivity extends AppCompatActivity {
             radioId = R.id.rbBedtimeVeryLate; // 10 → Very Late
         }
         binding.rgBedtime.check(radioId);
+    }
+    
+    /**
+     * Auto-save preferences in background without UI feedback
+     * Used when user navigates away from activity
+     */
+    private void autoSavePreferences() {
+        Long studentId = tokenStore.getUserId();
+        if (studentId == null) {
+            Log.w(TAG, "Cannot auto-save: invalid student ID");
+            return;
+        }
+        
+        PreferenceProfileDto preferences = createPreferencesFromForm();
+        if (!preferences.isValid()) {
+            Log.w(TAG, "Cannot auto-save: invalid preferences data");
+            return;
+        }
+        
+        Log.d(TAG, "Auto-saving preferences in background");
+        studentApi.updatePreferences(studentId, preferences).enqueue(new Callback<PreferenceProfileDto>() {
+            @Override
+            public void onResponse(Call<PreferenceProfileDto> call, Response<PreferenceProfileDto> response) {
+                if (response.isSuccessful()) {
+                    Log.d(TAG, "Auto-save successful");
+                    hasUnsavedChanges = false;
+                } else {
+                    Log.e(TAG, "Auto-save failed: " + response.code());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<PreferenceProfileDto> call, Throwable t) {
+                Log.e(TAG, "Auto-save error", t);
+            }
+        });
     }
 
     @Override

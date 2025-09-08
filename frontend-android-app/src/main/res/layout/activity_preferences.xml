@@ -55,7 +55,7 @@
                     android:id="@+id/cbCleanlinessImportant"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Important pentru alegerea colegului"
+                    android:text="🔥 FOARTE IMPORTANT pentru matching"
                     android:layout_marginBottom="16dp" />
 
                 <!-- Quiet Hours -->
@@ -76,7 +76,7 @@
                     android:id="@+id/cbQuietHoursImportant"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Important pentru alegerea colegului"
+                    android:text="🔥 FOARTE IMPORTANT pentru matching"
                     android:layout_marginBottom="16dp" />
 
                 <!-- Smoker -->
@@ -90,7 +90,7 @@
                     android:id="@+id/cbSmokerImportant"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Important pentru alegerea colegului"
+                    android:text="🔥 FOARTE IMPORTANT pentru matching"
                     android:layout_marginBottom="16dp" />
 
                 <!-- AC Usage -->
@@ -111,7 +111,7 @@
                     android:id="@+id/cbAcUsageImportant"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Important pentru alegerea colegului"
+                    android:text="🔥 FOARTE IMPORTANT pentru matching"
                     android:layout_marginBottom="16dp" />
 
                 <!-- Sociability -->
@@ -132,7 +132,7 @@
                     android:id="@+id/cbSociabilityImportant"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Important pentru alegerea colegului"
+                    android:text="🔥 FOARTE IMPORTANT pentru matching"
                     android:layout_marginBottom="16dp" />
 
                 <!-- Bedtime Categories -->
@@ -183,7 +183,7 @@
                     android:id="@+id/cbBedtimeImportant"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Important pentru alegerea colegului"
+                    android:text="🔥 FOARTE IMPORTANT pentru matching"
                     android:layout_marginBottom="16dp" />
 
             </LinearLayout>
@@ -194,7 +194,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="💡 Bifa 'Important pentru alegerea colegului' pentru a acorda prioritate maximă acestei preferințe în compatibilitatea cu alți studenți."
+            android:text="💡 CRUCIAL: Bifele '🔥 FOARTE IMPORTANT' controlează algoritmul AI! Bifat = CONTEAZĂ MULT în găsirea colegului compatibil. Nebifat = contează puțin. Sistemul calculează compatibilitatea pe baza acestor priorități!"
             android:textAppearance="?attr/textAppearanceCaption"
             android:background="@android:color/transparent"
             android:padding="12dp"

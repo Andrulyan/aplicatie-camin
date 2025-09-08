@@ -57,12 +57,8 @@ public class AiRecommendationController {
             @RequestParam(defaultValue = "2") int groupSize) {
         
         // Note: gender and dormId are auto-detected from student's housing request - parameters deprecated
-        if (groupSize == 3) {
-            List<RecommendationDto> recommendations = recommendationService.recommendRoommateTrios(studentId, limit);
-            return ResponseEntity.ok(recommendations);
-        } else {
-            List<RecommendationDto> recommendations = recommendationService.recommendRoommates(studentId, gender, dormId, limit);
-            return ResponseEntity.ok(recommendations);
-        }
+        // 🎯 ALWAYS USE INDIVIDUAL RECOMMENDATIONS - let user select manually
+        List<RecommendationDto> recommendations = recommendationService.recommendRoommates(studentId, gender, dormId, limit);
+        return ResponseEntity.ok(recommendations);
     }
 }

@@ -43,7 +43,7 @@ public class ApiClient {
                     .create();
                     
             retrofit = new Retrofit.Builder()
-                    .baseUrl(Constants.BASE_URL)
+                    .baseUrl(Constants.getBaseUrl())
                     .client(client)
                     .addConverterFactory(GsonConverterFactory.create(gson))
                     .build();
@@ -59,6 +59,6 @@ public class ApiClient {
     }
     
     public static String getBaseUrl() {
-        return Constants.BASE_URL;
+        return Constants.getBaseUrl();
     }
 }

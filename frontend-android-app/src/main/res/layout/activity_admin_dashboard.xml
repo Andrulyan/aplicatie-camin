@@ -199,6 +199,120 @@
 
                     </com.google.android.material.card.MaterialCardView>
 
+                    <!-- 🎬 Demo Controls Section -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
+                        app:cardCornerRadius="8dp"
+                        app:cardElevation="2dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="🔄 Resetare Sistem"
+                                android:textAppearance="?attr/textAppearanceHeadline6"
+                                android:textStyle="bold"
+                                android:layout_marginBottom="8dp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Instrumente pentru resetarea datelor și gestionarea sistemului"
+                                android:textAppearance="?attr/textAppearanceBody2"
+                                android:textColor="?android:attr/textColorSecondary"
+                                android:layout_marginBottom="16dp" />
+
+                            <!-- System Stats Display -->
+                            <TextView
+                                android:id="@+id/tvDemoStats"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Se încarcă statisticile..."
+                                android:textAppearance="?attr/textAppearanceCaption"
+                                android:background="?attr/colorSurfaceVariant"
+                                android:padding="8dp"
+                                android:layout_marginBottom="16dp"
+                                app:cornerRadius="4dp" />
+
+                            <!-- Demo Reset Buttons -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:layout_marginBottom="8dp">
+
+                                <!-- Row 1: Quick & AI Reset -->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:layout_marginBottom="8dp">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnQuickReset"
+                                        style="@style/Widget.Material3.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:layout_marginEnd="4dp"
+                                        android:text="🔄 Reset Rapid"
+                                        android:textSize="12sp" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnAiReset"
+                                        style="@style/Widget.Material3.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:layout_marginStart="4dp"
+                                        android:text="🤖 Reset AI"
+                                        android:textSize="12sp" />
+
+                                </LinearLayout>
+
+                                <!-- Row 2: Full & Room Reset -->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:layout_marginBottom="8dp">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnFullReset"
+                                        style="@style/Widget.Material3.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:layout_marginEnd="4dp"
+                                        android:text="💥 Reset Complet"
+                                        android:textSize="12sp"
+                                        app:strokeColor="?attr/colorError" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnRoomReset"
+                                        style="@style/Widget.Material3.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:layout_marginStart="4dp"
+                                        android:text="🏠 Reset Camere"
+                                        android:textSize="12sp" />
+
+                                </LinearLayout>
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
+
                     <!-- Management Sections Section -->
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"

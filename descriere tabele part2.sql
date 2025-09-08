@@ -1,6 +1,6 @@
 DESCRIBE assignment_batches;
-DESCRIBE assignment_proposals;
-DESCRIBE assignment_decisions;
+DESCRIBE proposals;
+DESCRIBE decisions;
 DESCRIBE tickets;
 DESCRIBE ticket_comments;
 DESCRIBE ticket_attachments;

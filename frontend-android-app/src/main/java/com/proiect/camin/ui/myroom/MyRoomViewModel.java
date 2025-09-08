@@ -8,7 +8,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.proiect.camin.data.TokenStore;
-import com.proiect.camin.network.ApiClient;
+import com.proiect.camin.network.RetrofitProvider;
 import com.proiect.camin.network.StudentApi;
 
 import retrofit2.Call;
@@ -26,7 +26,7 @@ public class MyRoomViewModel extends AndroidViewModel {
     
     public MyRoomViewModel(@NonNull Application application) {
         super(application);
-        this.studentApi = ApiClient.getStudentApi();
+        this.studentApi = RetrofitProvider.getStudentApi(application); // Use authenticated API
         this.tokenStore = TokenStore.getInstance(application);
     }
     
@@ -40,6 +40,15 @@ public class MyRoomViewModel extends AndroidViewModel {
     
     public LiveData<String> getError() {
         return error;
+    }
+    
+    /**
+     * Checks if student has an active room assignment
+     * @return true if student is allocated to a room, false otherwise
+     */
+    public boolean isStudentAllocated() {
+        RoomAssignmentDetailsDto currentRoom = roomDetails.getValue();
+        return currentRoom != null && currentRoom.getRoomNumber() != null && !currentRoom.getRoomNumber().isEmpty();
     }
     
     public void loadCurrentRoom() {
@@ -58,8 +67,10 @@ public class MyRoomViewModel extends AndroidViewModel {
                     roomDetails.setValue(response.body());
                 } else if (response.code() == 404) {
                     error.setValue("No active room assignment found for student");
+                    roomDetails.setValue(null); // Explicitly set to null to trigger observer
                 } else {
                     error.setValue("Eroare la încărcarea informațiilor camerei: " + response.code());
+                    roomDetails.setValue(null); // Explicitly set to null to trigger observer
                 }
             }
             
@@ -67,6 +78,7 @@ public class MyRoomViewModel extends AndroidViewModel {
             public void onFailure(Call<RoomAssignmentDetailsDto> call, Throwable t) {
                 loading.setValue(false);
                 error.setValue("Eroare de rețea: " + t.getMessage());
+                roomDetails.setValue(null); // Explicitly set to null to trigger observer
             }
         });
     }

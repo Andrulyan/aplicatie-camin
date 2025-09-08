@@ -154,27 +154,27 @@ public class RoommateRecommendationsAdapter extends RecyclerView.Adapter<Roommat
     private void setupTopReasons(ViewHolder holder, Map<String, Object> reasons) {
         StringBuilder reasonsText = new StringBuilder();
         
-        // Get top reasons if available
-        Object topReasonsObj = reasons.get("topWeightedReasons");
-        if (topReasonsObj instanceof List) {
-            List<String> topReasons = (List<String>) topReasonsObj;
+        // 🎯 PRIORITY 1: Use user-friendly explanations (MUCH BETTER UX)
+        Object userFriendlyObj = reasons.get("userFriendlyExplanations");
+        if (userFriendlyObj instanceof List) {
+            List<String> userFriendlyExplanations = (List<String>) userFriendlyObj;
             
-            for (String reason : topReasons) {
-                String impactKey = reason + "WeightedImpact";
-                Object impactObj = reasons.get(impactKey);
-                if (impactObj instanceof Number) {
-                    double impact = ((Number) impactObj).doubleValue();
-                    String factorName = formatFactorName(reason);
-                    reasonsText.append("• ").append(factorName)
-                            .append(": impact ").append(String.format("%.1f", impact))
-                            .append("\n");
-                }
+            // Show up to 3 user-friendly explanations for card view
+            int count = 0;
+            for (String explanation : userFriendlyExplanations) {
+                if (count >= 3) break; // Limit for card UI
+                reasonsText.append("• ").append(explanation).append("\n");
+                count++;
             }
-        } else {
-            // Fallback: show the most impactful factors manually
-            addReasonIfExists(reasonsText, reasons, "cleanliness", "Curățenie");
-            addReasonIfExists(reasonsText, reasons, "quietHours", "Ore liniște");
-            addReasonIfExists(reasonsText, reasons, "sociability", "Sociabilitate");
+        }
+        
+        // 🔄 PRIORITY 2: Fallback to meaningful descriptions (NO MORE AMBIGUOUS NUMBERS)
+        if (reasonsText.length() == 0) {
+            addUserFriendlyReason(reasonsText, reasons, "cleanliness", "Curățenie", "🧹");
+            addUserFriendlyReason(reasonsText, reasons, "quietHours", "Ore liniște", "🤫");
+            addUserFriendlyReason(reasonsText, reasons, "sociability", "Sociabilitate", "👥");
+            addUserFriendlyReason(reasonsText, reasons, "bedtime", "Ora de culcare", "😴");
+            addUserFriendlyReason(reasonsText, reasons, "smoker", "Fumător", "🚭");
         }
 
         if (reasonsText.length() > 0) {
@@ -186,15 +186,30 @@ public class RoommateRecommendationsAdapter extends RecyclerView.Adapter<Roommat
         }
     }
 
-    private void addReasonIfExists(StringBuilder reasonsText, Map<String, Object> reasons, 
-                                 String factorKey, String factorName) {
+    /**
+     * 🎯 Add user-friendly compatibility reason (NO MORE AMBIGUOUS NUMBERS!)
+     */
+    private void addUserFriendlyReason(StringBuilder reasonsText, Map<String, Object> reasons, 
+                                     String factorKey, String factorName, String emoji) {
         String impactKey = factorKey + "WeightedImpact";
         Object impactObj = reasons.get(impactKey);
         if (impactObj instanceof Number) {
             double impact = ((Number) impactObj).doubleValue();
-            reasonsText.append("• ").append(factorName)
-                    .append(": impact ").append(String.format("%.1f", impact))
-                    .append("\n");
+            
+            // Convert numeric impact to user-friendly message
+            String compatibility;
+            if (impact < 5.0) {
+                compatibility = "Compatibilitate foarte bună";
+            } else if (impact < 15.0) {
+                compatibility = "Compatibilitate bună";
+            } else if (impact < 25.0) {
+                compatibility = "Compatibilitate moderată";
+            } else {
+                compatibility = "Diferențe în preferințe";
+            }
+            
+            reasonsText.append("• ").append(emoji).append(" ").append(factorName)
+                    .append(": ").append(compatibility).append("\n");
         }
     }
 

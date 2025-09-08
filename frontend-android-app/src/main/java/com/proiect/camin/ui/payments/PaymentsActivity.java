@@ -71,6 +71,7 @@ public class PaymentsActivity extends AppCompatActivity {
     
     private void observeViewModel() {
         viewModel.getPayments().observe(this, payments -> {
+            if (binding == null) return; // Prevent NPE when activity is destroyed
             if (payments != null) {
                 adapter.submitList(payments);
                 binding.emptyView.setVisibility(payments.isEmpty() ? View.VISIBLE : View.GONE);
@@ -79,17 +80,20 @@ public class PaymentsActivity extends AppCompatActivity {
         });
         
         viewModel.getLoading().observe(this, loading -> {
+            if (binding == null) return; // Prevent NPE when activity is destroyed
             binding.swipeRefreshLayout.setRefreshing(loading);
             binding.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
         });
         
         viewModel.getError().observe(this, error -> {
+            if (binding == null) return; // Prevent NPE when activity is destroyed
             if (error != null) {
                 Toast.makeText(this, error, Toast.LENGTH_LONG).show();
             }
         });
         
         viewModel.getDownloadUrl().observe(this, url -> {
+            if (binding == null) return; // Prevent NPE when activity is destroyed
             if (url != null) {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setData(Uri.parse(url));
@@ -102,17 +106,20 @@ public class PaymentsActivity extends AppCompatActivity {
         });
         
         viewModel.getExportSuccess().observe(this, success -> {
+            if (binding == null) return; // Prevent NPE when activity is destroyed
             if (success) {
                 Toast.makeText(this, getString(R.string.export_success), Toast.LENGTH_SHORT).show();
             }
         });
         
         viewModel.getSelectedStatus().observe(this, status -> {
+            if (binding == null) return; // Prevent NPE when activity is destroyed
             updateFilterChips(status);
         });
     }
     
     private void updateFilterChips(String selectedStatus) {
+        if (binding == null) return; // Prevent NPE when activity is destroyed
         binding.chipAll.setChecked(selectedStatus == null);
         binding.chipPending.setChecked("PENDING".equals(selectedStatus));
         binding.chipPaid.setChecked("PAID".equals(selectedStatus));

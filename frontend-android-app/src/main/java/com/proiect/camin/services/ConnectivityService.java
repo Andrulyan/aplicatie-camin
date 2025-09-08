@@ -103,7 +103,7 @@ public class ConnectivityService {
         new Thread(() -> {
             try {
                 // Use the actual base URL from Constants instead of localhost
-                String testUrl = Constants.BASE_URL + "api/test";
+                String testUrl = Constants.getBaseUrl() + "api/test";
                 Log.d(TAG, "Testing backend availability at: " + testUrl);
                 java.net.URL url = new java.net.URL(testUrl);
                 java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();

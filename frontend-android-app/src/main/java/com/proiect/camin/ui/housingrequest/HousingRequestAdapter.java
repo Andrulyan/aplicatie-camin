@@ -70,7 +70,10 @@ public class HousingRequestAdapter extends RecyclerView.Adapter<HousingRequestAd
             tvRoomSize.setText(String.format("Capacitate: %d persoane", 
                     request.getRoomSizePref() != null ? request.getRoomSizePref() : 0));
             
-            if (request.getCreatedAt() != null) {
+            // 🔧 FIX: Show updated date instead of created date to reflect modifications
+            if (request.getUpdatedAt() != null) {
+                tvDate.setText(formatDateTime(request.getUpdatedAt()));
+            } else if (request.getCreatedAt() != null) {
                 tvDate.setText(formatDateTime(request.getCreatedAt()));
             } else {
                 tvDate.setText("Data necunoscută");

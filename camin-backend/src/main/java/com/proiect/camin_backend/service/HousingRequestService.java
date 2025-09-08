@@ -43,6 +43,24 @@ public class HousingRequestService {
                 .collect(Collectors.toList());
     }
     
+    /**
+     * Gets the room size preference from the student's active housing request.
+     * Returns null if no active request or no preference set.
+     */
+    public Integer getRoomSizePreferenceForStudent(Long studentId) {
+        List<HousingRequestStatus> activeStatuses = Arrays.asList(
+                HousingRequestStatus.SUBMITTED,
+                HousingRequestStatus.PROPOSED, 
+                HousingRequestStatus.ASSIGNED
+        );
+        
+        return housingRequestRepository.findByStudentId(studentId).stream()
+                .filter(request -> activeStatuses.contains(request.getStatus()))
+                .findFirst()
+                .map(HousingRequest::getRoomSizePref)
+                .orElse(2); // Default to 2-person room if no active request or no preference
+    }
+    
     @Transactional
     public HousingRequestDto createForStudent(Long studentId, HousingRequestCreateDto dto) {
         User student = userRepository.findById(studentId)

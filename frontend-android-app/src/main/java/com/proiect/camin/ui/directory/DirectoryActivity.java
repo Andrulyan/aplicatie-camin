@@ -21,7 +21,10 @@ import com.proiect.camin.data.TokenStore;
 import com.proiect.camin.databinding.ActivityDirectoryBinding;
 import com.proiect.camin.model.dto.PageResponse;
 import com.proiect.camin.model.dto.StudentDirectoryDto;
+import com.proiect.camin.model.Dorm;
 import com.proiect.camin.network.StudentApi;
+import com.proiect.camin.services.AdminService;
+import com.proiect.camin.services.ConnectivityService;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -40,6 +43,8 @@ public class DirectoryActivity extends AppCompatActivity implements DirectoryAda
     private StudentApi studentApi;
     private TokenStore tokenStore;
     private DirectoryAdapter adapter;
+    private AdminService adminService;
+    private ConnectivityService connectivityService;
     
     private String currentQuery = "";
     private String currentDorm = "";
@@ -76,6 +81,8 @@ public class DirectoryActivity extends AppCompatActivity implements DirectoryAda
     private void initializeServices() {
         tokenStore = TokenStore.getInstance(this);
         studentApi = RetrofitProvider.getStudentApi(this);
+        connectivityService = new ConnectivityService(this);
+        adminService = new AdminService(this);
     }
     
     private void setupRecyclerView() {
@@ -131,11 +138,8 @@ public class DirectoryActivity extends AppCompatActivity implements DirectoryAda
     }
     
     private void setupFilters() {
-        // Setup dorm filter
-        List<String> dormOptions = Arrays.asList("Toate căminele", "P14", "P15", "P16", "P17", "P18", "P19", "P20");
-        ArrayAdapter<String> dormAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, dormOptions);
-        dormAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        binding.spinnerDorm.setAdapter(dormAdapter);
+        // Setup dorm filter - load dynamically from backend
+        loadDormsForFilter();
         
         binding.spinnerDorm.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -174,6 +178,61 @@ public class DirectoryActivity extends AppCompatActivity implements DirectoryAda
     private void performSearch(String query) {
         currentQuery = query.trim();
         loadStudents(true);
+    }
+    
+    /**
+     * Load dorms from backend and populate the dorm filter spinner
+     */
+    private void loadDormsForFilter() {
+        Log.d(TAG, "Loading dorms for filter spinner");
+        
+        adminService.getDorms(new AdminService.AdminCallback<List<Dorm>>() {
+            @Override
+            public void onSuccess(List<Dorm> dorms) {
+                runOnUiThread(() -> {
+                    // Create list with "Toate căminele" as first option
+                    List<String> dormOptions = new ArrayList<>();
+                    dormOptions.add("Toate căminele");
+                    
+                    // Add active dorms only
+                    for (Dorm dorm : dorms) {
+                        if (dorm.getActive() != null && dorm.getActive() && dorm.getName() != null) {
+                            dormOptions.add(dorm.getName()); // P3, P5, P6, P16, P22
+                        }
+                    }
+                    
+                    Log.d(TAG, "Loaded " + (dormOptions.size() - 1) + " dorms: " + dormOptions);
+                    
+                    // Setup adapter with loaded dorms
+                    ArrayAdapter<String> dormAdapter = new ArrayAdapter<>(
+                            DirectoryActivity.this, 
+                            android.R.layout.simple_spinner_item, 
+                            dormOptions);
+                    dormAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                    binding.spinnerDorm.setAdapter(dormAdapter);
+                });
+            }
+            
+            @Override
+            public void onError(String error) {
+                Log.e(TAG, "Error loading dorms: " + error);
+                runOnUiThread(() -> {
+                    // Fallback to a basic list if loading fails
+                    List<String> fallbackOptions = Arrays.asList("Toate căminele", "P3", "P5", "P6", "P16", "P22");
+                    ArrayAdapter<String> fallbackAdapter = new ArrayAdapter<>(
+                            DirectoryActivity.this, 
+                            android.R.layout.simple_spinner_item, 
+                            fallbackOptions);
+                    fallbackAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                    binding.spinnerDorm.setAdapter(fallbackAdapter);
+                    
+                    // Show error message
+                    Toast.makeText(DirectoryActivity.this, 
+                            "Nu s-au putut încărca căminele. Se folosește lista de bază.", 
+                            Toast.LENGTH_SHORT).show();
+                });
+            }
+        });
     }
     
     private void loadStudents(boolean refresh) {

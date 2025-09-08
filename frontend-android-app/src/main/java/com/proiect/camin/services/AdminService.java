@@ -55,7 +55,8 @@ public class AdminService {
             return;
         }
         
-        adminApi.getStudents(0, 100).enqueue(new Callback<PageResponse<Student>>() {
+        // 🔧 FIX: Load ALL students instead of just 100
+        adminApi.getStudents(0, 10000).enqueue(new Callback<PageResponse<Student>>() {
             @Override
             public void onResponse(Call<PageResponse<Student>> call, Response<PageResponse<Student>> response) {
                 if (response.isSuccessful() && response.body() != null) {
@@ -236,7 +237,8 @@ public class AdminService {
             return;
         }
         
-        adminApi.getRooms(0, 100).enqueue(new Callback<PageResponse<Room>>() {
+        // 🔧 FIX: Load ALL rooms instead of just 100
+        adminApi.getRooms(0, 10000).enqueue(new Callback<PageResponse<Room>>() {
             @Override
             public void onResponse(Call<PageResponse<Room>> call, Response<PageResponse<Room>> response) {
                 if (response.isSuccessful() && response.body() != null) {
@@ -395,7 +397,8 @@ public class AdminService {
             return;
         }
         
-        adminApi.getDorms(0, 100).enqueue(new Callback<PageResponse<Dorm>>() {
+        // 🔧 FIX: Load ALL dorms instead of just 100
+        adminApi.getDorms(0, 10000).enqueue(new Callback<PageResponse<Dorm>>() {
             @Override
             public void onResponse(Call<PageResponse<Dorm>> call, Response<PageResponse<Dorm>> response) {
                 if (response.isSuccessful() && response.body() != null) {

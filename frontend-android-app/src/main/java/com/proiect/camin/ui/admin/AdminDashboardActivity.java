@@ -6,6 +6,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.lifecycle.ViewModelProvider;
@@ -16,9 +17,15 @@ import com.proiect.camin.model.dto.AdminDashboardDto;
 import com.proiect.camin.services.AdminService;
 import com.proiect.camin.ui.admin.fragments.LatestItemsFragment;
 import com.proiect.camin.data.TokenStore;
+import com.proiect.camin.network.RetrofitProvider;
+import com.proiect.camin.network.AdminApi;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class AdminDashboardActivity extends AppCompatActivity {
     private static final String TAG = "AdminDashboardActivity";
@@ -69,6 +76,9 @@ public class AdminDashboardActivity extends AppCompatActivity {
         
         // Setup management sections button
         binding.btnOpenManagement.setOnClickListener(v -> openManagementSections());
+        
+        // 🎬 Setup demo controls buttons
+        setupDemoControls();
     }
     
     private void setupSwipeRefresh() {
@@ -362,6 +372,208 @@ public class AdminDashboardActivity extends AppCompatActivity {
         
         updateHousingDeadline(farFuture);
     }
+    
+    // 🔄 ================== RESETARE SISTEM METHODS ==================
+    
+    /**
+     * Setup Resetare Sistem buttons and load initial statistics
+     */
+    private void setupDemoControls() {
+        // Setup button click listeners
+        binding.btnQuickReset.setOnClickListener(v -> confirmAndExecuteReset("QUICK", "🔄 Reset Rapid", "Resetează repartizările și statusul cererilor de cazare?"));
+        binding.btnAiReset.setOnClickListener(v -> confirmAndExecuteReset("AI_ONLY", "🤖 Reset AI", "Resetează doar batchurile și propunerile AI?"));
+        binding.btnFullReset.setOnClickListener(v -> confirmAndExecuteReset("FULL", "💥 Reset Complet", "⚠️ ATENȚIE: Aceasta va șterge TOATE repartizările, contractele și plățile!"));
+        binding.btnRoomReset.setOnClickListener(v -> confirmAndExecuteReset("ROOMS_ONLY", "🏠 Reset Camere", "Resetează contoarele de ocupare ale camerelor?"));
+        
+        // Load initial statistics
+        loadDemoStatistics();
+    }
+    
+    /**
+     * Load and display system statistics for demo overview
+     */
+    private void loadDemoStatistics() {
+        AdminApi adminApi = RetrofitProvider.get(this).create(AdminApi.class);
+        adminApi.getDemoStatistics().enqueue(new Callback<Map<String, Object>>() {
+            @Override
+            public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    Map<String, Object> result = response.body();
+                    Boolean success = (Boolean) result.get("success");
+                    
+                    if (success != null && success) {
+                        @SuppressWarnings("unchecked")
+                        Map<String, Object> stats = (Map<String, Object>) result.get("stats");
+                        updateDemoStatsDisplay(stats);
+                    } else {
+                        binding.tvDemoStats.setText("❌ Nu s-au putut încărca statisticile");
+                    }
+                } else {
+                    Log.e(TAG, "Failed to load demo statistics: " + response.code());
+                    binding.tvDemoStats.setText("❌ Eroare la încărcarea statisticilor (HTTP " + response.code() + ")");
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                Log.e(TAG, "Error loading demo statistics", t);
+                binding.tvDemoStats.setText("❌ Eroare de rețea la încărcarea statisticilor");
+            }
+        });
+    }
+    
+    /**
+     * Update the statistics display with current system state
+     */
+    private void updateDemoStatsDisplay(Map<String, Object> stats) {
+        if (stats == null) {
+            binding.tvDemoStats.setText("❌ Nu sunt statistici disponibile");
+            return;
+        }
+        
+        String statsText = String.format(
+            "📊 Starea Sistemului:\n" +
+            "🏠 Repartizări Active: %s | 📋 Contracte Active: %s | 💰 Plăți Pendinte: %s\n" +
+            "📝 Cereri Repartizate: %s | 🛏️ Paturi Ocupate: %s | 🤖 Batchuri AI: %s",
+            getStatValue(stats, "activeRoomAssignments"),
+            getStatValue(stats, "activeContracts"),
+            getStatValue(stats, "pendingPayments"),
+            getStatValue(stats, "assignedHousingRequests"),
+            getStatValue(stats, "occupiedBeds"),
+            getStatValue(stats, "activeBatches")
+        );
+        
+        binding.tvDemoStats.setText(statsText);
+    }
+    
+    private String getStatValue(Map<String, Object> stats, String key) {
+        Object value = stats.get(key);
+        return value != null ? value.toString() : "0";
+    }
+    
+    /**
+     * Show confirmation dialog and execute reset if confirmed
+     */
+    private void confirmAndExecuteReset(String resetType, String title, String message) {
+        new AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message + "\n\nAceastă acțiune nu poate fi anulată!")
+            .setIcon(android.R.drawable.ic_dialog_alert)
+            .setPositiveButton("✅ Confirmă", (dialog, which) -> executeReset(resetType))
+            .setNegativeButton("❌ Anulează", null)
+            .show();
+    }
+    
+    /**
+     * Execute the specified reset type
+     */
+    private void executeReset(String resetType) {
+        // Show loading state
+        setResetButtonsEnabled(false);
+        binding.tvDemoStats.setText("⏳ Se execută reset-ul " + resetType + "...");
+        
+        AdminApi adminApi = RetrofitProvider.get(this).create(AdminApi.class);
+        adminApi.executeReset(resetType, true).enqueue(new Callback<Map<String, Object>>() {
+            @Override
+            public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                setResetButtonsEnabled(true);
+                
+                if (response.isSuccessful() && response.body() != null) {
+                    Map<String, Object> result = response.body();
+                    Boolean success = (Boolean) result.get("success");
+                    
+                    if (success != null && success) {
+                        Toast.makeText(AdminDashboardActivity.this, "✅ Reset-ul s-a finalizat cu succes!", Toast.LENGTH_LONG).show();
+                        
+                        @SuppressWarnings("unchecked")
+                        Map<String, Object> resetResult = (Map<String, Object>) result.get("resetResult");
+                        showResetSummary(resetResult);
+                        
+                        // Reload statistics
+                        loadDemoStatistics();
+                        
+                        // Refresh dashboard data
+                        viewModel.refresh();
+                        
+                    } else {
+                        String error = (String) result.get("error");
+                        Toast.makeText(AdminDashboardActivity.this, "❌ Reset-ul a eșuat: " + error, Toast.LENGTH_LONG).show();
+                        binding.tvDemoStats.setText("❌ Reset-ul a eșuat: " + error);
+                    }
+                } else {
+                    Log.e(TAG, "Reset failed with HTTP " + response.code());
+                    Toast.makeText(AdminDashboardActivity.this, "❌ Reset-ul a eșuat (HTTP " + response.code() + ")", Toast.LENGTH_LONG).show();
+                    binding.tvDemoStats.setText("❌ Reset-ul a eșuat (HTTP " + response.code() + ")");
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                setResetButtonsEnabled(true);
+                Log.e(TAG, "Reset network error", t);
+                Toast.makeText(AdminDashboardActivity.this, "❌ Eroare de rețea: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                binding.tvDemoStats.setText("❌ Eroare de rețea în timpul reset-ului");
+            }
+        });
+    }
+    
+    /**
+     * Show detailed reset summary in dialog
+     */
+    private void showResetSummary(Map<String, Object> resetResult) {
+        if (resetResult == null) return;
+        
+        StringBuilder summary = new StringBuilder("🎉 Sumarul Reset-ului:\n\n");
+        
+        for (Map.Entry<String, Object> entry : resetResult.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            
+            // Skip technical fields
+            if (key.equals("success") || key.equals("resetType") || key.equals("timestamp")) continue;
+            
+            // Format the display with Romanian translations
+            String displayKey = translateResetKey(key);
+            summary.append("• ").append(displayKey).append(": ").append(value).append("\n");
+        }
+        
+        new AlertDialog.Builder(this)
+            .setTitle("✅ Reset Finalizat")
+            .setMessage(summary.toString())
+            .setPositiveButton("OK", null)
+            .show();
+    }
+    
+    /**
+     * Translate reset result keys to Romanian
+     */
+    private String translateResetKey(String key) {
+        switch (key) {
+            case "roomAssignmentsDeleted": return "Repartizări șterse";
+            case "housingRequestsReset": return "Cereri resetate";
+            case "roomsReset": return "Camere resetate";
+            case "contractsDeleted": return "Contracte șterse";
+            case "paymentsDeleted": return "Plăți șterse";
+            case "proposalsDeleted": return "Propuneri șterse";
+            case "batchesDeleted": return "Batchuri șterse";
+            default:
+                // Fallback to formatted English
+                String displayKey = key.replaceAll("([A-Z])", " $1").toLowerCase();
+                return displayKey.substring(0, 1).toUpperCase() + displayKey.substring(1);
+        }
+    }
+    
+    /**
+     * Enable/disable reset buttons (for loading state)
+     */
+    private void setResetButtonsEnabled(boolean enabled) {
+        binding.btnQuickReset.setEnabled(enabled);
+        binding.btnAiReset.setEnabled(enabled);
+        binding.btnFullReset.setEnabled(enabled);
+        binding.btnRoomReset.setEnabled(enabled);
+    }
+    
+    // ================== END RESETARE SISTEM METHODS ==================
     
     private void openManagementSections() {
         Log.d(TAG, "Opening ManagementSectionsActivity");

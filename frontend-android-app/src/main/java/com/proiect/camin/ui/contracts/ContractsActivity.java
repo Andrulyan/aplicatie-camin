@@ -66,6 +66,7 @@ public class ContractsActivity extends AppCompatActivity {
     
     private void observeViewModel() {
         viewModel.getContracts().observe(this, contracts -> {
+            if (binding == null) return; // Prevent NPE when activity is destroyed
             if (contracts != null) {
                 adapter.submitList(contracts);
                 binding.emptyView.setVisibility(contracts.isEmpty() ? View.VISIBLE : View.GONE);
@@ -74,17 +75,20 @@ public class ContractsActivity extends AppCompatActivity {
         });
         
         viewModel.getLoading().observe(this, loading -> {
+            if (binding == null) return; // Prevent NPE when activity is destroyed
             binding.swipeRefreshLayout.setRefreshing(loading);
             binding.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
         });
         
         viewModel.getError().observe(this, error -> {
+            if (binding == null) return; // Prevent NPE when activity is destroyed
             if (error != null) {
                 Toast.makeText(this, error, Toast.LENGTH_LONG).show();
             }
         });
         
         viewModel.getDownloadUrl().observe(this, url -> {
+            if (binding == null) return; // Prevent NPE when activity is destroyed
             if (url != null) {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setData(Uri.parse(url));
@@ -97,6 +101,7 @@ public class ContractsActivity extends AppCompatActivity {
         });
         
         viewModel.getExportSuccess().observe(this, success -> {
+            if (binding == null) return; // Prevent NPE when activity is destroyed
             if (success) {
                 Toast.makeText(this, getString(R.string.export_success), Toast.LENGTH_SHORT).show();
             }

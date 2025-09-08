@@ -1,0 +1,67 @@
+{
+  "apply_id": "P26B",
+  "timestamp": "2025-01-08T05:30:00Z",
+  "type": "PREFERENCES_AUTO_SAVE_NAVIGATION",
+  "status": "COMPLETED", 
+  "summary": "Fixed checkbox loss during navigation by implementing auto-save on activity pause",
+  "baseline": {
+    "previous_fix": "P26 - UI refresh after save",
+    "new_issue": "User loses checkbox state when navigating to Housing Request without saving first"
+  },
+  "problem_analysis": {
+    "root_cause": "Activity recreation clears unsaved UI state",
+    "user_flow": [
+      "1. User checks checkboxes in Preferences",
+      "2. User navigates to Housing Request WITHOUT saving",
+      "3. User submits housing request",
+      "4. User navigates back to Preferences",
+      "5. PreferencesActivity recreates → onCreate() → loadPreferences() from server",
+      "6. Server returns old values (weight=5) → checkboxes appear unchecked"
+    ],
+    "impact": "Poor UX - user loses work when navigating between screens"
+  },
+  "implementation": {
+    "target_file": "frontend-android-app/src/main/java/com/proiect/camin/ui/preferences/PreferencesActivity.java",
+    "changes": [
+      "Added hasUnsavedChanges flag to track UI modifications",
+      "Added setupChangeListeners() to monitor all UI element changes",
+      "Added onPause() lifecycle method to trigger auto-save",
+      "Added autoSavePreferences() method for background saving",
+      "Added flag reset logic after successful load/save operations"
+    ],
+    "auto_save_triggers": [
+      "Slider value changes (cleanliness, quietHours, acUsage, sociability)",
+      "Checkbox state changes (all 'FOARTE IMPORTANT' checkboxes)", 
+      "Switch changes (smoker preference)",
+      "Radio button changes (bedtime categories)"
+    ]
+  },
+  "technical_details": {
+    "lifecycle_method": "onPause()",
+    "save_mechanism": "Background HTTP call without UI feedback",
+    "change_detection": "Event listeners on all form controls",
+    "error_handling": "Logged to console, silent failure (non-blocking)"
+  },
+  "testing": {
+    "compilation": {
+      "command": "./gradlew.bat assembleDebug",
+      "status": "BUILD SUCCESSFUL", 
+      "duration": "19s",
+      "warnings": "Standard deprecation warnings (non-critical)"
+    },
+    "manual_test_flow": [
+      "1. Open Preferences screen",
+      "2. Check 2-3 'FOARTE IMPORTANT' checkboxes (don't save manually)",
+      "3. Navigate to Housing Request screen",
+      "4. Submit a housing request",
+      "5. Navigate back to Preferences",
+      "6. EXPECTED: Checkboxes remain checked (auto-saved during step 3)"
+    ]
+  },
+  "diff": "Added 70+ lines: hasUnsavedChanges flag, setupChangeListeners(), onPause() override, autoSavePreferences() method, and flag reset logic in load/save callbacks",
+  "user_impact": {
+    "before": "Checkbox state lost when navigating without manual save",
+    "after": "Checkbox state preserved automatically during navigation",
+    "ux_improvement": "Seamless navigation experience without data loss"
+  }
+}

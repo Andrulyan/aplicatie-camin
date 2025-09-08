@@ -22,7 +22,13 @@ public class PreferenceProfileService {
                 .orElseThrow(() -> new RuntimeException("Student not found"));
         
         PreferenceProfile profile = preferenceProfileRepository.findByStudentId(studentId)
-                .orElse(createDefaultProfile(student));
+                .orElse(null);
+        
+        // If profile doesn't exist, return DTO with defaults WITHOUT creating in DB
+        // The profile will be created when user first saves preferences
+        if (profile == null) {
+            return toDtoWithDefaults(studentId);
+        }
         
         return toDto(profile);
     }
@@ -33,7 +39,7 @@ public class PreferenceProfileService {
                 .orElseThrow(() -> new RuntimeException("Student not found"));
         
         PreferenceProfile profile = preferenceProfileRepository.findByStudentId(studentId)
-                .orElse(createDefaultProfile(student));
+                .orElse(createDefaultProfileInMemory(student));
         
         // Apply smart weight defaults if needed (handles incomplete UI data)
         dto.applySmartWeightDefaults();
@@ -93,8 +99,15 @@ public class PreferenceProfileService {
         return weight;
     }
     
-    private PreferenceProfile createDefaultProfile(User student) {
-        PreferenceProfile profile = PreferenceProfile.builder()
+    @Transactional
+    public PreferenceProfile createDefaultProfileTransactional(User student) {
+        PreferenceProfile profile = createDefaultProfileInMemory(student);
+        // Save in separate write transaction
+        return preferenceProfileRepository.save(profile);
+    }
+    
+    private PreferenceProfile createDefaultProfileInMemory(User student) {
+        return PreferenceProfile.builder()
                 .studentId(student.getId())
                 .student(student)
                 .cleanliness(5)
@@ -110,9 +123,6 @@ public class PreferenceProfileService {
                 .wSociability(5)
                 .wBedtime(5)
                 .build();
-        
-        // Save the profile to database to avoid optimistic locking issues
-        return preferenceProfileRepository.save(profile);
     }
     
     private PreferenceProfileDto toDto(PreferenceProfile profile) {
@@ -130,6 +140,28 @@ public class PreferenceProfileService {
                 .wAcUsage(profile.getWAcUsage())
                 .wSociability(profile.getWSociability())
                 .wBedtime(profile.getWBedtime())
+                .build();
+    }
+    
+    /**
+     * Returns a DTO with default values WITHOUT saving to database.
+     * This prevents Hibernate session conflicts in read-only transactions.
+     */
+    private PreferenceProfileDto toDtoWithDefaults(Long studentId) {
+        return PreferenceProfileDto.builder()
+                .studentId(studentId)
+                .cleanliness(5)
+                .quietHours(5)
+                .smoker(false)
+                .acUsage(5)
+                .sociability(5)
+                .bedtime(5)
+                .wCleanliness(5)
+                .wQuietHours(5)
+                .wSmoker(5)
+                .wAcUsage(5)
+                .wSociability(5)
+                .wBedtime(5)
                 .build();
     }
 }

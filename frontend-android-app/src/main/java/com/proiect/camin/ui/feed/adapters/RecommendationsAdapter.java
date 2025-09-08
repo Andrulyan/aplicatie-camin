@@ -99,27 +99,41 @@ public class RecommendationsAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             boolean isRoommate = "roommate".equals(type != null ? type.toString() : "");
             
             if (isRoommate) {
-                // For roommates, show most impactful weighted differences
-                Double cleanImpact = getDoubleValue(recommendation.getReasons().get("cleanlinessWeightedImpact"));
-                Double quietImpact = getDoubleValue(recommendation.getReasons().get("quietHoursWeightedImpact"));
-                Double socialImpact = getDoubleValue(recommendation.getReasons().get("sociabilityWeightedImpact"));
-                Boolean smokerMatch = (Boolean) recommendation.getReasons().get("smokerMatch");
-                Double smokerPenalty = getDoubleValue(recommendation.getReasons().get("smokerWeightedPenalty"));
-                
-                if (cleanImpact != null && cleanImpact > 5.0) {
-                    reasonsText.append("Curatenie: impact ").append(String.format("%.1f", cleanImpact)).append(" ");
-                }
-                if (quietImpact != null && quietImpact > 5.0) {
-                    reasonsText.append("Liniste: impact ").append(String.format("%.1f", quietImpact)).append(" ");
-                }
-                if (socialImpact != null && socialImpact > 5.0) {
-                    reasonsText.append("Sociabil: impact ").append(String.format("%.1f", socialImpact)).append(" ");
-                }
-                if (smokerMatch != null) {
-                    reasonsText.append(smokerMatch ? "Fumator: compatibil " : "Fumator: incompatibil ");
-                    if (smokerPenalty != null) {
-                        reasonsText.append("(penalizare ").append(String.format("%.1f", smokerPenalty)).append(") ");
+                // For roommates, show clear user-friendly explanations instead of ambiguous numbers
+                Object userFriendlyExplanations = recommendation.getReasons().get("userFriendlyExplanations");
+                if (userFriendlyExplanations instanceof List) {
+                    List<String> explanations = (List<String>) userFriendlyExplanations;
+                    // Show top 2 explanations in adapter view
+                    for (int i = 0; i < Math.min(2, explanations.size()); i++) {
+                        reasonsText.append(explanations.get(i));
+                        if (i < Math.min(2, explanations.size()) - 1) {
+                            reasonsText.append(" • ");
+                        }
                     }
+                } else {
+                    // Fallback to old logic if new explanations not available
+                    Double cleanImpact = getDoubleValue(recommendation.getReasons().get("cleanlinessWeightedImpact"));
+                    Double quietImpact = getDoubleValue(recommendation.getReasons().get("quietHoursWeightedImpact"));
+                    Boolean smokerMatch = (Boolean) recommendation.getReasons().get("smokerMatch");
+                    
+                    if (cleanImpact != null && cleanImpact > 5.0) {
+                        reasonsText.append("Diferențe importante la curățenie ");
+                    }
+                    if (quietImpact != null && quietImpact > 5.0) {
+                        reasonsText.append("Diferențe la ore de liniște ");
+                    }
+                    if (smokerMatch != null) {
+                        reasonsText.append(smokerMatch ? "Amândoi fumători/nefumători " : "Incompatibil la fumat ");
+                    }
+                }
+                
+                // Add dorm intersection info
+                Object dormMessage = recommendation.getReasons().get("dormMessage");
+                if (dormMessage != null && !reasonsText.toString().isEmpty()) {
+                    reasonsText.append(" • ");
+                }
+                if (dormMessage != null) {
+                    reasonsText.append(dormMessage.toString());
                 }
             } else {
                 // For events/forums, show weighted preference information
