@@ -132,6 +132,14 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
            "ORDER BY r.floor ASC, r.number ASC")
     List<Room> findAvailableByDormAndGender(@Param("dormId") Long dormId, @Param("genderPolicy") GenderPolicy genderPolicy);
     
+    // Find all available rooms by gender policy for AI assignment (all dorms)
+    @Query("SELECT r FROM Room r WHERE " +
+           "r.genderPolicy = :genderPolicy AND " +
+           "r.active = true AND " +
+           "r.bedsOccupied < r.capacity " +
+           "ORDER BY r.dorm.name ASC, r.floor ASC, r.number ASC")
+    List<Room> findAllAvailableByGender(@Param("genderPolicy") GenderPolicy genderPolicy);
+    
     // Find available rooms by dorm code (string) and gender policy  
     @Query("SELECT r FROM Room r WHERE r.dorm.name = :dormCode AND " +
            "r.genderPolicy = :genderPolicy AND " +

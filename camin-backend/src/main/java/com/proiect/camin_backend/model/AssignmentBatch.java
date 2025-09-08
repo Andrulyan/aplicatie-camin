@@ -19,9 +19,9 @@ public class AssignmentBatch {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "dorm_id", nullable = false)
-    private Dorm dorm;
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "dorm_id", nullable = true)
+    private Dorm dorm; // Can be null for "all dorms" batch
 
     @Enumerated(EnumType.STRING)
     @Column(name = "gender", nullable = false)

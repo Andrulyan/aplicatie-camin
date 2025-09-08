@@ -59,20 +59,29 @@ public class AIAssignmentService {
      * Creates a new assignment batch and generates proposals using the baseline algorithm.
      */
     public BatchDto createBatch(BatchCreateRequest request) {
-        // Validate dorm exists
-        Dorm dorm = dormRepository.findById(request.getDormId())
-                .orElseThrow(() -> new ResourceNotFoundException("Dorm", request.getDormId()));
+        // Validate dorm exists (if specified and not "ALL")
+        Dorm dorm = null;
+        if (request.getDormId() != null && !"ALL".equalsIgnoreCase(request.getDormId())) {
+            try {
+                DormCode dormCode = DormCode.valueOf(request.getDormId());
+                dorm = dormRepository.findByDormCode(dormCode)
+                        .orElseThrow(() -> new ResourceNotFoundException("Dorm with code " + request.getDormId() + " not found"));
+            } catch (IllegalArgumentException e) {
+                throw new ResourceNotFoundException("Invalid dorm code: " + request.getDormId());
+            }
+        }
         
         // Create the batch
         AssignmentBatch batch = AssignmentBatch.builder()
-                .dorm(dorm)
+                .dorm(dorm) // Can be null for "all dorms" batch
                 .gender(request.getGender())
                 .algorithm(request.getAlgorithm())
                 .status(AssignmentBatchStatus.PROCESSING)
                 .build();
         
         batch = batchRepository.save(batch);
-        log.info("Created assignment batch {} for dorm {} gender {}", batch.getId(), dorm.getName(), request.getGender());
+        String dormName = dorm != null ? dorm.getName() : "ALL DORMS";
+        log.info("Created assignment batch {} for dorm {} gender {}", batch.getId(), dormName, request.getGender());
         
         try {
             // Generate proposals using baseline algorithm
@@ -166,11 +175,16 @@ public class AIAssignmentService {
      * Gets eligible housing requests ordered by priority.
      */
     private List<HousingRequest> getEligibleRequests(AssignmentBatch batch) {
-        // Find requests that prefer this dorm and match gender
-        return housingRequestRepository.findEligibleForAssignment(
-                batch.getDorm().getDormCode().name(), 
-                batch.getGender()
-        );
+        if (batch.getDorm() != null) {
+            // Find requests that prefer this specific dorm and match gender
+            return housingRequestRepository.findEligibleForAssignment(
+                    batch.getDorm().getDormCode().name(), 
+                    batch.getGender()
+            );
+        } else {
+            // Find all eligible requests for any dorm with matching gender
+            return housingRequestRepository.findEligibleForAllDorms(batch.getGender());
+        }
     }
     
     /**
@@ -179,7 +193,13 @@ public class AIAssignmentService {
     private List<Room> getAvailableRooms(AssignmentBatch batch) {
         GenderPolicy genderPolicy = (batch.getGender() == Gender.M) ? GenderPolicy.MALE : GenderPolicy.FEMALE;
         
-        return roomRepository.findAvailableByDormAndGender(batch.getDorm().getId(), genderPolicy);
+        if (batch.getDorm() != null) {
+            // Get available rooms for specific dorm
+            return roomRepository.findAvailableByDormAndGender(batch.getDorm().getId(), genderPolicy);
+        } else {
+            // Get available rooms from all dorms
+            return roomRepository.findAllAvailableByGender(genderPolicy);
+        }
     }
     
     /**

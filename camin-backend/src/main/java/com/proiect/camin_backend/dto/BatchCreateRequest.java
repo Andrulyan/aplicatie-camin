@@ -11,8 +11,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BatchCreateRequest {
     
-    @NotNull(message = "Dorm ID is required")
-    private Long dormId;
+    // Nullable - if null or "ALL", batch processes all dorms
+    private String dormId;
     
     @NotNull(message = "Gender is required")
     private Gender gender;
