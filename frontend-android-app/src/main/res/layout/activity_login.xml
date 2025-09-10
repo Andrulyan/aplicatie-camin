@@ -7,12 +7,12 @@
     android:padding="24dp"
     tools:context=".ui.login.LoginActivity">
 
-    <!-- Logo Facultatea de Automatică și Calculatoare -->
+    <!-- Logo Generic Campus -->
     <ImageView
         android:id="@+id/ivLogo"
         android:layout_width="150dp"
         android:layout_height="120dp"
-        android:src="@drawable/acs_logo_image_only"
+        android:src="@drawable/campus_logo_generic"
         android:layout_marginTop="24dp"
         android:contentDescription="@string/accessibility_logo"
         app:layout_constraintTop_toTopOf="parent"
@@ -37,7 +37,7 @@
         android:id="@+id/tvSubtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Universitatea Politehnica București\nFacultatea de Automatică și Calculatoare"
+        android:text="Sistem Management Cămine Studențești"
         android:textSize="12sp"
         android:textColor="@color/design_default_color_secondary"
         android:gravity="center"

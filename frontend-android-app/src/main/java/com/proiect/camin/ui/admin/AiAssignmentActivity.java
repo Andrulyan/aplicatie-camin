@@ -29,6 +29,9 @@ public class AiAssignmentActivity extends AppCompatActivity {
     private static final String[] DORM_OPTIONS = {"Toate caminele", "P3", "P5", "P6", "P16", "P22"};
     private static final String[] DORM_VALUES = {"ALL", "P3", "P5", "P6", "P16", "P22"};
     
+    private static final String[] GENDER_OPTIONS = {"Toate genurile", "Bărbați", "Femei"};
+    private static final String[] GENDER_VALUES = {null, "M", "F"};
+    
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -52,11 +55,17 @@ public class AiAssignmentActivity extends AppCompatActivity {
     }
     
     private void setupViews() {
-        // Setup dorm selector (eliminăm gender selector conform specificației)
+        // Setup dorm selector
         ArrayAdapter<String> dormAdapter = new ArrayAdapter<>(
             this, android.R.layout.simple_spinner_dropdown_item, DORM_OPTIONS
         );
         binding.spinnerDorm.setAdapter(dormAdapter);
+        
+        // Setup gender selector
+        ArrayAdapter<String> genderAdapter = new ArrayAdapter<>(
+            this, android.R.layout.simple_spinner_dropdown_item, GENDER_OPTIONS
+        );
+        binding.spinnerGender.setAdapter(genderAdapter);
         
         // Setup RecyclerView
         binding.rvBatches.setLayoutManager(new LinearLayoutManager(this));
@@ -77,13 +86,15 @@ public class AiAssignmentActivity extends AppCompatActivity {
     
     private void createBatch() {
         int dormIndex = binding.spinnerDorm.getSelectedItemPosition();
+        int genderIndex = binding.spinnerGender.getSelectedItemPosition();
+        
         String dormValue = DORM_VALUES[dormIndex];
+        String genderValue = GENDER_VALUES[genderIndex];
         
         showLoading(true);
         
-        // Pentru "Toate caminele" (ALL), backend va rula pe toate cererile SUBMITTED fără roommate personalizat
-        // Pentru cămin specific, doar pe acel cămin
-        AiBatchCreateDto batchCreate = new AiBatchCreateDto(dormValue, null, "BASELINE");
+        // Backend poate procesa orice combinație: dorm specific/ALL + gender specific/ALL
+        AiBatchCreateDto batchCreate = new AiBatchCreateDto(dormValue, genderValue, "BASELINE");
         
         aiService.createBatch(batchCreate, new AiAssignmentService.AiCallback<AiBatchDto>() {
             @Override

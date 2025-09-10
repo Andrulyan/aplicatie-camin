@@ -1,10 +1,11 @@
 {
   "last_apply": "P26B",
-  "last_audit": "A26", 
+  "last_audit": "A27", 
   "previous_apply": "P26",
   "next": {
-    "type": "READY",
-    "description": "All preferences fixes completed - ready for comprehensive user testing"
+    "type": "APPLY",
+    "id": "REBRAND",
+    "description": "Ready to apply visual rebranding - remove UPB/ACS references from Android app"
   },
-  "summary": "P26B COMPLETED: Auto-save navigation fix. Checkboxes now preserve state during navigation to Housing Request without manual save."
+  "summary": "A27 AUDIT: Identificate toate referințele vizuale UPB/ACS - logo login, text universitate, nume app CampusConnect ACS, accessibility strings. Ready for rebranding cu 'OK APPLY REBRAND'."
 }

@@ -37,9 +37,7 @@ Pana la urma daca stau sa ma gandesc, ideea e ca se face o repartitie pe baza de
 Deci e clar, m am lamurit cum facem. 
 1. Ma loghez ca student.
 2. Imi vad profilul, imi vad preferintele(rezolva eroarea aia de la 1 cu incarcare preferinte), le modific cum vreau, aleg daca vreau sa conteze pentru alegerea colegului de camera si dau salvare cerere. Intrebarea vine, daca am preference_profile, cum imi dau seama daca eu pentru un student vreau sa aiba bifa sau cum fac, ca vreau sa functioneze???
-3. Acum intreb
-4. De asemenea as vrea ca acest tab de recomandari colegi sa fie in prima pagina dupa ce te loghezi ca student, adica dupa butonul cerere de cazare sa apara sub el un buton recomandare colegi si acolo sa se intample "magia". Adica nu mai vreau sa apara tocmai dincolo la seed&sesizari, la recomandari si jos in pagina. vezi in poza atasata. deci dupa cerere de cazare sa apara acel buton. Apropo, sa faci pagina asta de dashboard camin adaptiva, responsiva, pentru ca am vazut ca pe telefon nu pot sa vad setari tema si logout, pentru ca e cam jos, cred.
-Deci sa imi apara acolo dupa ce trimit cererea de cazare, 
+
 
 
 

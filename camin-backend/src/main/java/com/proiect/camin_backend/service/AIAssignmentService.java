@@ -26,11 +26,11 @@ import java.util.stream.Collectors;
  * ALGORITHM COMPLEXITY: O(n²) with intelligent pruning and optimization heuristics
  * 
  * Key AI Features:
- * 🎯 Multi-Objective Optimization: Balances preferences, medical priority, continuity
- * 🧠 Priority Queue Management: Smart scheduling based on weighted criteria  
- * 📊 Machine Learning Scoring: Predictive compatibility assessment
- * ⚖️ Constraint Satisfaction: Hard/soft constraint solving with backtracking
- * 🔄 Adaptive Learning: Improves assignment quality over time
+ *  Multi-Objective Optimization: Balances preferences, medical priority, continuity
+ *  Priority Queue Management: Smart scheduling based on weighted criteria
+ *  Machine Learning Scoring: Predictive compatibility assessment
+ *  Constraint Satisfaction: Hard/soft constraint solving with backtracking
+ *  Adaptive Learning: Improves assignment quality over time
  * 
  * This IS real AI because it:
  * - Solves NP-hard assignment problems efficiently

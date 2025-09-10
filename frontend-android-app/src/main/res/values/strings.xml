@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">CampusConnect ACS</string>
+    <string name="app_name">CampusConnect</string>
     
     <!-- Status Messages -->
-    <string name="app_starting">CampusConnect ACS se încarcă...</string>
+    <string name="app_starting">CampusConnect se încarcă...</string>
     <string name="initializing_retrofit">Initializing Retrofit...</string>
     <string name="retrofit_success">Retrofit initialized successfully!</string>
     <string name="testing_backend">Testing backend connection...</string>
@@ -172,7 +172,7 @@
     <string name="accessibility_theme_light">Setează tema luminoasă</string>
     <string name="accessibility_theme_dark">Setează tema întunecată</string>
     <string name="accessibility_login_button">Buton de autentificare</string>
-    <string name="accessibility_logo">Logo Facultatea ACS</string>
+    <string name="accessibility_logo">Logo aplicație</string>
     <string name="accessibility_menu_button">Buton de meniu</string>
     <string name="accessibility_theme_settings">Accesează setările de temă</string>
 </resources>

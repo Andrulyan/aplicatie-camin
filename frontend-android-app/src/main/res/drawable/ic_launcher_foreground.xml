@@ -21,9 +21,9 @@
             </gradient>
         </aapt:attr>
     </path>
-    <!-- ACS Logo as foreground -->
+    <!-- Campus logo as foreground -->
     <group android:translateX="54" android:translateY="54">
-        <!-- Building/Campus icon representing CampusConnect ACS -->
+        <!-- Building/Campus icon representing CampusConnect -->
         <path
             android:fillColor="#FFFFFF"
             android:pathData="M-24,-24h48v48h-48z" />
@@ -49,7 +49,7 @@
             android:fillColor="#FFF"
             android:pathData="M-4,10h8v6h-8z" />
             
-        <!-- "ACS" text representation -->
+        <!-- Campus text representation -->
         <path
             android:fillColor="#FFC107"
             android:pathData="M-18,20h36v2h-36z" />

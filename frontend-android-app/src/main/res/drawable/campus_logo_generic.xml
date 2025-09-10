@@ -1,0 +1,61 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="150dp"
+    android:height="120dp"
+    android:viewportWidth="150"
+    android:viewportHeight="120">
+    
+    <!-- Background circle -->
+    <path
+        android:fillColor="#E3F2FD"
+        android:pathData="M75,10C95.5,10 112,26.5 112,47C112,67.5 95.5,84 75,84C54.5,84 38,67.5 38,47C38,26.5 54.5,10 75,10Z" />
+    
+    <!-- Main building -->
+    <path
+        android:fillColor="#1976D2"
+        android:pathData="M55,35h40v45H55z" />
+    
+    <!-- Building windows -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M60,40h6v8h-6zM70,40h6v8h-6zM80,40h6v8h-6z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M60,52h6v8h-6zM70,52h6v8h-6zM80,52h6v8h-6z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M60,64h6v8h-6zM70,64h6v8h-6zM80,64h6v8h-6z" />
+    
+    <!-- Building entrance -->
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M70,75h10v5H70z" />
+    
+    <!-- Side buildings -->
+    <path
+        android:fillColor="#1565C0"
+        android:pathData="M45,45h8v35h-8z" />
+    <path
+        android:fillColor="#1565C0"
+        android:pathData="M97,45h8v35h-8z" />
+        
+    <!-- Side building windows -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M47,50h4v6h-4zM47,60h4v6h-4zM47,70h4v6h-4z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M99,50h4v6h-4zM99,60h4v6h-4zM99,70h4v6h-4z" />
+    
+    <!-- Campus Connect text -->
+    <path
+        android:fillColor="#1976D2"
+        android:pathData="M30,95h90v2H30z" />
+    
+    <!-- Small decorative elements (trees/landscaping) -->
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M25,75C28,70 32,75 30,80C32,82 28,85 25,80C23,82 20,78 25,75Z" />
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M125,75C128,70 132,75 130,80C132,82 128,85 125,80C123,82 120,78 125,75Z" />
+</vector>

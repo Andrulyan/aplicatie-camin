@@ -1,0 +1,75 @@
+{
+  "audit_id": "A27", 
+  "timestamp": "2024-12-30T10:00:00Z",
+  "summary": "AUDIT REBRANDING: Identificate toate referințele vizuale UPB/ACS din aplicația Android - logo, text login, nume app, accessibility strings",
+  "status": "COMPLETE",
+  "findings": {
+    "visual_references": {
+      "login_logo": {
+        "file": "frontend-android-app/src/main/res/drawable/acs_logo_image_only.png",
+        "usage": "activity_login.xml linia 15 - logo principal vizibil pe ecranul de login",
+        "action_needed": "Înlocuire cu logo neutru generic"
+      },
+      "login_text": {
+        "file": "frontend-android-app/src/main/res/layout/activity_login.xml",
+        "line": 40,
+        "content": "Universitatea Politehnica București\\nFacultatea de Automatică și Calculatoare",
+        "action_needed": "Eliminare completă sau înlocuire cu text generic"
+      },
+      "app_name": {
+        "file": "frontend-android-app/src/main/res/values/strings.xml",
+        "lines": [2, 5],
+        "current": "CampusConnect ACS",
+        "action_needed": "Redenumire la 'CampusConnect' (simplu, fără ACS)"
+      },
+      "launcher_icon": {
+        "file": "frontend-android-app/src/main/res/drawable/ic_launcher_foreground.xml",
+        "lines": [24, 26, 52],
+        "content": "Comentarii explicite referitoare la 'ACS Logo' și 'CampusConnect ACS'",
+        "action_needed": "Actualizare comentarii pentru neutralitate"
+      },
+      "accessibility": {
+        "file": "frontend-android-app/src/main/res/values/strings.xml", 
+        "line": 175,
+        "content": "Logo Facultatea ACS",
+        "action_needed": "Înlocuire cu text generic 'Logo aplicație'"
+      }
+    },
+    "functional_references": {
+      "email_domain": {
+        "files": ["LoginActivity.java", "RegisterActivity.java", "FallbackAdminService.java"],
+        "pattern": "@stud.acs.upb.ro",
+        "note": "Validări email funcționale - păstrate conform cerințelor (nu vizuale)"
+      }
+    }
+  },
+  "scope": {
+    "in_scope": [
+      "Logo-uri și imagini vizibile pe UI",
+      "Text explicit cu numele universității/facultății", 
+      "Nume aplicație și branding vizual",
+      "Comentarii din cod referitoare la ACS/UPB"
+    ],
+    "out_of_scope": [
+      "Validări funcționale email @stud.acs.upb.ro",
+      "Mock data din servicii (nu vizibil utilizatorilor)",
+      "Contracte și facturi (conform cerințelor utilizatorului)"
+    ]
+  },
+  "recommendations": {
+    "logo_replacement": {
+      "suggestion": "Logo generic cu iconografia 'building/campus' păstrând culoarea brand #1976D2",
+      "implementation": "Creare PNG nou 150x120dp pentru înlocuirea acs_logo_image_only.png"
+    },
+    "text_replacement": {
+      "login_subtitle": "Eliminare completă sau înlocuire cu 'Sistem Management Cămine Studențești'",
+      "app_name": "CampusConnect (fără ACS suffix)"
+    },
+    "minimal_changes": "Modificări minime pentru a nu afecta funcționalitatea existentă"
+  },
+  "next_steps": {
+    "apply_command": "OK APPLY REBRAND",
+    "estimated_files": 4,
+    "estimated_effort": "Low - doar modificări vizuale/text"
+  }
+}
